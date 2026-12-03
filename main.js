@@ -108,6 +108,8 @@ ipcMain.handle('read-local-tool', (_e, rel) => {
   if (!p.startsWith(__dirname)) return null;
   try { return fs.readFileSync(p, 'utf-8'); } catch { return null; }
 });
+ipcMain.handle('get-inject', () => fs.readFileSync(path.join(__dirname, 'inject-theme.js'), 'utf-8'));
+ipcMain.handle('get-dict', () => JSON.parse(fs.readFileSync(path.join(__dirname, 'i18n-data.json'), 'utf-8')));
 
 // 批量检测 URL 状态码（CMD 工具内置版）
 function checkUrl(url, redirects = 0) {

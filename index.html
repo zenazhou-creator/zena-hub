@@ -7,7 +7,8 @@
 </head><body>
 <div class="app">
   <aside class="sidebar">
-    <div class="brand"><div class="logo">Z</div><div><div class="brand-name">Zena Hub</div><div class="brand-sub">个人工具工作台</div></div></div>
+    <div class="brand"><div class="logo">Z</div><div><div class="brand-name">Zena Hub</div><div class="brand-sub" id="brandSub"></div></div></div>
+    <div class="lang-switch" id="langSwitch"></div>
     <div class="search-wrap"><input id="search" type="text" placeholder="搜索工具 / 标签…"></div>
     <nav id="nav"></nav>
     <div class="sidebar-foot"><button id="exportBtn" class="ghost">导出数据</button><div class="ver">v1.1 · 内置工具版</div></div>
@@ -35,5 +36,6 @@
   </main>
 </div>
 <div id="toast" class="toast"></div>
+<script src="i18n.js"></script>
 <script src="renderer.js"></script>
 </body></html>

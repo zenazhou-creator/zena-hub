@@ -8,5 +8,7 @@ contextBridge.exposeInMainWorld('api', {
   pickSavePath: (opts) => ipcRenderer.invoke('pick-save-path', opts),
   saveFile: (path, content) => ipcRenderer.invoke('save-file', path, content),
   readLocalTool: (rel) => ipcRenderer.invoke('read-local-tool', rel),
+  getInject: () => ipcRenderer.invoke('get-inject'),
+  getDict: () => ipcRenderer.invoke('get-dict'),
   checkUrls: (urls) => ipcRenderer.invoke('check-urls', urls)
 });
