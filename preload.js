@@ -10,5 +10,9 @@ contextBridge.exposeInMainWorld('api', {
   readLocalTool: (rel) => ipcRenderer.invoke('read-local-tool', rel),
   getInject: () => ipcRenderer.invoke('get-inject'),
   getDict: () => ipcRenderer.invoke('get-dict'),
-  checkUrls: (urls) => ipcRenderer.invoke('check-urls', urls)
+  checkUrls: (urls) => ipcRenderer.invoke('check-urls', urls),
+  winMin: () => ipcRenderer.invoke('win-min'),
+  winMax: () => ipcRenderer.invoke('win-max'),
+  winClose: () => ipcRenderer.invoke('win-close'),
+  winIsMax: () => ipcRenderer.invoke('win-is-max')
 });

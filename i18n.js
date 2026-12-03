@@ -1,8 +1,12 @@
 const I18N = {
   zh: {
     ui: {
-      brandSub: '个人工具工作台', search: '搜索工具 / 标签…', all: '全部', fav: '收藏',
-      home: '工作台', export: '导出数据', version: 'v1.2.1 · 三语版',
+      brandSub: '个人工具工作台', search: '搜索工具 / 标签', all: '全部', fav: '收藏',
+      home: '工作台', export: '导出数据', version: 'v1.3 · 三语版',
+      groupWork: '工作区', groupTopic: '按主题', groupSource: '按来源',
+      split: '分屏', theme: '皮肤', splitPane: '分屏对比', emptyPane: '空面板', emptyPaneHint: '点击顶部标签，在此面板打开工具', toastFirstOpen: '请先打开一个工具', fav: '收藏',
+      srcLocal: '内置离线', srcOnline: '在线服务', srcCode: '代码片段', srcNote: '我的笔记',
+      langTitle: '显示语言', minimize: '最小化', maximize: '最大化', close: '关闭',
       catAll: '全部工具', catFav: '你收藏的常用工具', countSuffix: '项',
       noMatch: '没有匹配的项目', openTool: '打开工具', useTool: '使用工具',
       builtin: '内置工具', online: '在线', code: '代码', note: '笔记',
@@ -69,8 +73,12 @@ const I18N = {
   },
   en: {
     ui: {
-      brandSub: 'Personal toolkit', search: 'Search tools / tags…', all: 'All', fav: 'Starred',
-      home: 'Workspace', export: 'Export data', version: 'v1.2 · Trilingual',
+      brandSub: 'Personal toolkit', search: 'Search tools / tags', all: 'All', fav: 'Starred',
+      home: 'Workspace', export: 'Export data', version: 'v1.3 · Trilingual',
+      groupWork: 'Workspace', groupTopic: 'By topic', groupSource: 'By source',
+      split: 'Split view', theme: 'Theme', splitPane: 'Split compare', emptyPane: 'Empty pane', emptyPaneHint: 'Click a tab above to open a tool here', toastFirstOpen: 'Open a tool first', fav: 'Star',
+      srcLocal: 'Built-in offline', srcOnline: 'Online', srcCode: 'Code', srcNote: 'My notes',
+      langTitle: 'Display language', minimize: 'Minimize', maximize: 'Maximize', close: 'Close',
       catAll: 'All tools', catFav: 'Your starred tools', countSuffix: 'items',
       noMatch: 'No matching items', openTool: 'Open tool', useTool: 'Use tool',
       builtin: 'Built-in', online: 'Online', code: 'Code', note: 'Note',
@@ -137,8 +145,12 @@ const I18N = {
   },
   de: {
     ui: {
-      brandSub: 'Persönliches Werkzeugset', search: 'Werkzeuge / Tags suchen…', all: 'Alle', fav: 'Favoriten',
-      home: 'Arbeitsbereich', export: 'Daten exportieren', version: 'v1.2 · Dreisprachig',
+      brandSub: 'Persönliches Werkzeugset', search: 'Werkzeuge / Tags suchen', all: 'Alle', fav: 'Favoriten',
+      home: 'Arbeitsbereich', export: 'Daten exportieren', version: 'v1.3 · Dreisprachig',
+      groupWork: 'Arbeitsbereich', groupTopic: 'Nach Thema', groupSource: 'Nach Quelle',
+      split: 'Geteilt', theme: 'Design', splitPane: 'Vergleich', emptyPane: 'Leerer Bereich', emptyPaneHint: 'Oben ein Tab wählen, um ein Werkzeug zu öffnen', toastFirstOpen: 'Zuerst ein Werkzeug öffnen', fav: 'Favorit',
+      srcLocal: 'Integriert offline', srcOnline: 'Online', srcCode: 'Code', srcNote: 'Meine Notizen',
+      langTitle: 'Anzeigesprache', minimize: 'Minimieren', maximize: 'Maximieren', close: 'Schließen',
       catAll: 'Alle Werkzeuge', catFav: 'Deine Favoriten', countSuffix: 'Einträge',
       noMatch: 'Keine passenden Einträge', openTool: 'Werkzeug öffnen', useTool: 'Werkzeug nutzen',
       builtin: 'Integriert', online: 'Online', code: 'Code', note: 'Notiz',

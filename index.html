@@ -5,37 +5,51 @@
 <title>Zena Hub</title>
 <link rel="stylesheet" href="styles.css">
 </head><body>
+<div class="titlebar" id="titlebar">
+  <div class="tb-left">
+    <div class="tb-logo">Z</div>
+    <span class="tb-app">Zena Hub</span>
+    <div class="tb-tabs" id="tabs"><div class="tab active" data-tab="home"><span class="tab-name">工作台</span></div></div>
+  </div>
+  <div class="tb-right">
+    <div class="tb-search"><span class="tb-search-ico">⌕</span><input id="search" type="text"></div>
+    <button id="splitBtn" class="tb-ico" title="分屏">▥</button>
+    <button id="exportBtn" class="tb-ico" title="导出数据">↧</button>
+    <div class="tb-menu-wrap">
+      <button id="themeBtn" class="tb-ico" title="皮肤">◐</button>
+      <div id="themeMenu" class="tb-menu"></div>
+    </div>
+    <div class="tb-menu-wrap">
+      <button id="langBtn" class="tb-lang" title="显示语言"><span id="langCur">中</span><span class="caret">▾</span></button>
+      <div id="langMenu" class="tb-menu"></div>
+    </div>
+    <div class="win-btns">
+      <button id="winMin" class="win-btn" title="最小化"><span class="wmin"></span></button>
+      <button id="winMax" class="win-btn" title="最大化"><span class="wmax"></span></button>
+      <button id="winClose" class="win-btn close" title="关闭"><span class="wclose"></span></button>
+    </div>
+  </div>
+</div>
 <div class="app">
   <aside class="sidebar">
-    <div class="brand"><div class="logo">Z</div><div><div class="brand-name">Zena Hub</div><div class="brand-sub" id="brandSub"></div></div></div>
-    <div class="lang-switch" id="langSwitch"></div>
-    <div class="search-wrap"><input id="search" type="text" placeholder="搜索工具 / 标签…"></div>
     <nav id="nav"></nav>
-    <div class="sidebar-foot"><button id="exportBtn" class="ghost">导出数据</button><div class="ver">v1.2 · 三语版</div></div>
+    <div class="sidebar-foot"><div class="ver" id="ver"></div></div>
   </aside>
   <main class="main">
-    <div id="tabs" class="tabs"><div class="tab active" data-tab="home"><span>工作台</span></div></div>
     <div id="homeView" class="view active">
       <header class="topbar">
-        <div><h1 id="catTitle">全部工具</h1><p id="catDesc">点击卡片，工具直接在应用内打开</p></div>
-        <div class="top-actions"><span id="count" class="count"></span></div>
+        <div><h1 id="catTitle">全部工具</h1><p id="catDesc">已内置 · 离线可用</p></div>
+        <span id="count" class="count"></span>
       </header>
       <div id="grid" class="grid"></div>
     </div>
     <div id="toolView" class="view">
-      <header class="toolbar">
-        <div class="tool-title"><h2 id="toolName"></h2><span id="toolBadge" class="badge"></span></div>
-        <div class="tool-actions">
-          <button id="toolBack" class="mini">返回列表</button>
-          <button id="toolExternal" class="mini">浏览器打开</button>
-          <button id="toolReload" class="mini">刷新</button>
-        </div>
-      </header>
-      <div id="toolStage" class="tool-stage"></div>
+      <div id="workspace" class="workspace"></div>
     </div>
   </main>
 </div>
 <div id="toast" class="toast"></div>
 <script src="i18n.js"></script>
+<script src="icons.js"></script>
 <script src="renderer.js"></script>
 </body></html>

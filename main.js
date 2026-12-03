@@ -14,6 +14,7 @@ function createWindow() {
     minHeight: 640,
     title: 'Zena Hub',
     icon: path.join(__dirname, 'icon.png'),
+    titleBarStyle: 'hidden',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -32,6 +33,12 @@ app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(
 
 ipcMain.handle('get-data', () => JSON.parse(fs.readFileSync(path.join(__dirname, 'data.json'), 'utf-8')));
 ipcMain.handle('open-external', (_e, url) => shell.openExternal(url));
+
+// 自绘标题栏的窗口控制
+ipcMain.handle('win-min', () => { if (win) win.minimize(); });
+ipcMain.handle('win-max', () => { if (win) { win.isMaximized() ? win.unmaximize() : win.maximize(); } });
+ipcMain.handle('win-close', () => { if (win) win.close(); });
+ipcMain.handle('win-is-max', () => !!(win && win.isMaximized()));
 
 function userDataPath() { return path.join(app.getPath('userData'), 'userdata.json'); }
 ipcMain.handle('load-userdata', () => {
