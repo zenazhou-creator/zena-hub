@@ -1,0 +1,38 @@
+{
+  "name": "zena-hub",
+  "version": "1.0.0",
+  "description": "Zena Hub - 个人工具工作台（内容聚合桌面应用）",
+  "main": "main.js",
+  "author": "zenazhou-creator",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win --x64"
+  },
+  "build": {
+    "appId": "com.zenazhou.hub",
+    "productName": "Zena Hub",
+    "icon": "icon.png",
+    "directories": { "output": "dist" },
+    "win": {
+      "target": [
+        { "target": "nsis", "arch": ["x64"] }
+      ],
+      "signAndEditExecutable": false,
+      "artifactName": "ZenaHub-${version}-Setup-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Zena Hub"
+    },
+    "files": ["main.js", "preload.js", "data.json", "index.html", "renderer.js", "styles.css", "icon.png"]
+  },
+  "devDependencies": {
+    "electron": "33.4.11",
+    "electron-builder": "24.13.3"
+  }
+}

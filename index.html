@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zena Hub</title>
+<link rel="stylesheet" href="styles.css">
+</head><body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="logo">Z</div><div><div class="brand-name">Zena Hub</div><div class="brand-sub">个人工具工作台</div></div></div>
+    <div class="search-wrap"><input id="search" type="text" placeholder="搜索工具 / 标签…"></div>
+    <nav id="nav"></nav>
+    <div class="sidebar-foot"><button id="exportBtn" class="ghost">导出数据</button></div>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <div><h1 id="catTitle">全部工具</h1><p id="catDesc">点击卡片打开工具，代码片段一键复制</p></div>
+      <div class="top-actions"><span id="count" class="count"></span></div>
+    </header>
+    <div id="grid" class="grid"></div>
+  </main>
+</div>
+<div id="toast" class="toast"></div>
+<div id="detail" class="modal hidden"><div class="modal-box">
+  <div class="modal-head"><h2 id="dTitle"></h2><button id="dClose" class="x">×</button></div>
+  <div id="dBody" class="modal-body"></div>
+</div></div>
+<script src="renderer.js"></script>
+</body></html>
