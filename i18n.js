@@ -6,7 +6,7 @@ const I18N = {
     ui: {
       brandSub: '个人工具工作台', search: '搜索工具 / 标签', all: '全部', fav: '收藏',
       importData: '导入数据', recent: '最近使用', frequent: '常用置顶', catRecent: '最近打开的工具', catFrequent: '按打开次数排序', toastImported: '数据已导入', toastImportFail: '文件格式不正确', toastNoRecent: '还没有打开记录', loadFail: '加载失败', retry: '重试', loading: '加载中…', emptyMemo: '还没有速记', newMemo: '新建速记', memoTitle: '标题', memoBody: '内容', memoSave: '保存', memoDelete: '删除', memoTip: '速记保存在本地，不会上传',
-      home: '工作台', export: '导出数据', version: 'v1.5',
+      home: '工作台', export: '导出数据', version: 'v1.6',
       groupWork: '工作区', groupTopic: '按主题', groupSource: '按来源',
       split: '分屏', theme: '皮肤', splitPane: '分屏对比', emptyPane: '空面板', emptyPaneHint: '点击顶部标签，在此面板打开工具', toastFirstOpen: '请先打开一个工具', fav: '收藏',
       srcLocal: '内置离线', srcOnline: '在线服务', srcCode: '代码片段', srcNote: '我的笔记',
@@ -22,6 +22,15 @@ const I18N = {
       toastAdded: '工具已添加', toastUpdated: '源码已更新', toastDeleted: '已删除', toastReset: '已恢复内置版本',
       toastFetchFail: '抓取失败，请手动填写', toastNeedUrl: '请先填网址', backupMemos: '备份速记到文件', restoreMemos: '从文件恢复速记',
       toastBackedUp: '速记已备份', toastRestored: '速记已恢复', urlPlaceholder: 'https://example.com/tool.html',
+      tkRegex: '正则测试', tkJson: 'JSON 格式化', tkDedupe: '文本去重', tkStamp: '时间戳转换', tkInput: '输入内容', tkPattern: '正则表达式', tkFlags: '标志位', tkMatch: '匹配结果', tkNoMatch: '无匹配', tkFormat: '格式化 / 压缩', tkDedupeTip: '每行一条，保留首次出现', tkDedupeRun: '去重', tkStampNow: '当前时间戳', tkStampToDate: '时间戳 → 日期', tkDateToStamp: '日期 → 时间戳', tkStampTip: '秒 / 毫秒自动识别', tkCopy: '复制结果', tkMin: '压缩',
+      ccSearch: '搜索命令…', ccCopy: '复制', ccEmpty: '没有匹配的命令',
+      hmTitle: '最近 30 天使用热力图', hmTip: '颜色越深表示当天打开次数越多', hmTotal: '总打开次数', hmDays: '活跃天数', hmTop: '最常用工具', hmNone: '还没有使用记录',
+      todoTitle: '我的待办', todoNew: '添加任务', todoPlaceholder: '要做什么？', todoEmpty: '还没有任务', todoDone: '完成', todoUndo: '撤销', todoClear: '清除已完成',
+      tzNow: '当前时间', tzCn: '中国 · 北京', tzDe: '德国 · 柏林', tzDiff: '时差', tzSummer: '夏令时', tzWinter: '冬令时', tzHint: '德国时间会自动按夏令时/冬令时切换',
+      bmTitle: '从书签导入工具', bmTip: '选择 Chrome / Edge 导出的书签 HTML 文件，自动识别链接并生成工具卡片', bmPick: '选择书签文件', bmFound: '找到 N 个链接', bmImport: '导入 N 个工具', bmSkip: '已跳过重复', bmDone: '已导入 N 个工具', bmNone: '没有找到可用链接', bmFilters: 'HTML 文件',
+      scTitle: '工作场景', scTip: '保存当前打开的标签和分屏布局，一键恢复', scNew: '保存当前场景', scName: '场景名称', scEmpty: '还没有保存的场景', scLoad: '切换', scDel: '删除', scSaved: '场景已保存', scLoaded: '场景已切换', scTabs: '标签', scPanes: '面板',
+      qlTitle: '常用平台入口', qlTip: '点击直接在应用内打开，登录状态会保留', qlEmpty: '还没有入口', qlAdd: '添加入口',
+      ikTitle: '图片压缩与转换', ikTip: '图片只在本地处理，不会上传', ikPick: '选择图片', ikQuality: '压缩质量', ikScale: '缩放比例', ikFormat: '输出格式', ikRun: '开始处理', ikResult: '处理结果', ikDownload: '下载', ikEmpty: '先选择一张图片', ikDone: '处理完成', ikOriginal: '原图', ikPreview: '预览',
       descBuiltin: '已内置 · 离线可用', descOnline: '在线工具',
       toastCopied: '已复制到剪贴板', toastFaved: '已收藏', toastUnfaved: '已取消收藏',
       toastNoUrl: '先输入网址', toastChecking: '检测中…', toastDone: '完成',
@@ -43,6 +52,15 @@ const I18N = {
       }
     },
     tools: {
+      textkit: ['文本工具箱', '正则测试 · JSON 格式化 · 去重 · 时间戳'],
+      cmdcheat: ['命令速查', 'yt-dlp / ffmpeg / git 常用命令可搜索复制'],
+      heatmap: ['使用热力图', '查看最近 30 天工具使用分布'],
+      todo: ['轻待办', '本地保存的简单任务清单'],
+      timezone: ['中德时区换算', '中国与德国时间实时对照'],
+      bookmarks: ['书签批量导入', '从 Chrome / Edge 书签一次导入工具'],
+      scenes: ['工作场景快照', '保存并一键切换标签与分屏布局'],
+      quicklinks: ['常用入口', '常用平台后台一键打开'],
+      imagekit: ['图片压缩转换', '本地压缩、转换格式与调整尺寸'],
       gautm: ['Google UTM 生成器', 'Google 官方 campaign URL builder'],
       memos: ['我的速记', '多条速记，本地保存'],
       utm: ['UTM 生成', '生成带 UTM 参数的追踪链接'],
@@ -91,7 +109,7 @@ const I18N = {
     ui: {
       brandSub: 'Personal toolkit', search: 'Search tools / tags', all: 'All', fav: 'Starred',
       importData: 'Import data', recent: 'Recent', frequent: 'Most used', catRecent: 'Recently opened tools', catFrequent: 'Sorted by usage', toastImported: 'Data imported', toastImportFail: 'Invalid file format', toastNoRecent: 'No history yet', loadFail: 'Failed to load', retry: 'Retry', loading: 'Loading…', emptyMemo: 'No memos yet', newMemo: 'New memo', memoTitle: 'Title', memoBody: 'Content', memoSave: 'Save', memoDelete: 'Delete', memoTip: 'Memos are saved locally, never uploaded',
-      home: 'Workspace', export: 'Export data', version: 'v1.5',
+      home: 'Workspace', export: 'Export data', version: 'v1.6',
       groupWork: 'Workspace', groupTopic: 'By topic', groupSource: 'By source',
       split: 'Split view', theme: 'Theme', splitPane: 'Split compare', emptyPane: 'Empty pane', emptyPaneHint: 'Click a tab above to open a tool here', toastFirstOpen: 'Open a tool first', fav: 'Star',
       srcLocal: 'Built-in offline', srcOnline: 'Online', srcCode: 'Code', srcNote: 'My notes',
@@ -107,6 +125,15 @@ const I18N = {
       toastAdded: 'Tool added', toastUpdated: 'Source updated', toastDeleted: 'Deleted', toastReset: 'Built-in restored',
       toastFetchFail: 'Fetch failed, fill manually', toastNeedUrl: 'Enter a URL first', backupMemos: 'Back up memos', restoreMemos: 'Restore memos',
       toastBackedUp: 'Memos backed up', toastRestored: 'Memos restored', urlPlaceholder: 'https://example.com/tool.html',
+      tkRegex: 'Regex tester', tkJson: 'JSON format', tkDedupe: 'Dedupe lines', tkStamp: 'Timestamp converter', tkInput: 'Input', tkPattern: 'Pattern', tkFlags: 'Flags', tkMatch: 'Matches', tkNoMatch: 'No match', tkFormat: 'Format / minify', tkDedupeTip: 'One item per line, keep first occurrence', tkDedupeRun: 'Dedupe', tkStampNow: 'Current timestamp', tkStampToDate: 'Timestamp → date', tkDateToStamp: 'Date → timestamp', tkStampTip: 'Seconds / milliseconds auto-detected', tkCopy: 'Copy result', tkMin: 'Minify',
+      ccSearch: 'Search commands…', ccCopy: 'Copy', ccEmpty: 'No matching commands',
+      hmTitle: 'Usage heatmap, last 30 days', hmTip: 'Darker means more opens that day', hmTotal: 'Total opens', hmDays: 'Active days', hmTop: 'Most used', hmNone: 'No usage yet',
+      todoTitle: 'My to-do list', todoNew: 'Add task', todoPlaceholder: 'What needs doing?', todoEmpty: 'No tasks yet', todoDone: 'Done', todoUndo: 'Undo', todoClear: 'Clear completed',
+      tzNow: 'Current time', tzCn: 'China · Beijing', tzDe: 'Germany · Berlin', tzDiff: 'Time difference', tzSummer: 'Summer time', tzWinter: 'Winter time', tzHint: 'Germany switches between CEST and CET automatically',
+      bmTitle: 'Import tools from bookmarks', bmTip: 'Choose a Chrome / Edge bookmarks HTML file; links become tool cards', bmPick: 'Choose bookmarks file', bmFound: 'N links found', bmImport: 'Import N tools', bmSkip: 'Duplicates skipped', bmDone: 'N tools imported', bmNone: 'No links found', bmFilters: 'HTML files',
+      scTitle: 'Workspace scenes', scTip: 'Save current tabs and split layout, restore with one click', scNew: 'Save current scene', scName: 'Scene name', scEmpty: 'No saved scenes', scLoad: 'Switch', scDel: 'Delete', scSaved: 'Scene saved', scLoaded: 'Scene switched', scTabs: 'tabs', scPanes: 'panes',
+      qlTitle: 'Quick links', qlTip: 'Open inside the app; login state is kept', qlEmpty: 'No links yet', qlAdd: 'Add link',
+      ikTitle: 'Image compression & conversion', ikTip: 'Images are processed locally, never uploaded', ikPick: 'Choose image', ikQuality: 'Quality', ikScale: 'Scale', ikFormat: 'Output format', ikRun: 'Process', ikResult: 'Result', ikDownload: 'Download', ikEmpty: 'Choose an image first', ikDone: 'Done', ikOriginal: 'Original', ikPreview: 'Preview',
       descBuiltin: 'Built in · works offline', descOnline: 'Online tool',
       toastCopied: 'Copied to clipboard', toastFaved: 'Starred', toastUnfaved: 'Unstarred',
       toastNoUrl: 'Enter URLs first', toastChecking: 'Checking…', toastDone: 'Done',
@@ -128,6 +155,15 @@ const I18N = {
       }
     },
     tools: {
+      textkit: ['Text toolkit', 'Regex, JSON format, dedupe, timestamp'],
+      cmdcheat: ['Command cheat sheet', 'Searchable yt-dlp / ffmpeg / git commands'],
+      heatmap: ['Usage heatmap', 'Tool usage over the last 30 days'],
+      todo: ['Quick to-do', 'Simple task list saved locally'],
+      timezone: ['CN/DE time', 'Live China and Germany time converter'],
+      bookmarks: ['Import bookmarks', 'Import tools from Chrome / Edge bookmarks'],
+      scenes: ['Workspace scenes', 'Save and switch tabs and split layouts'],
+      quicklinks: ['Quick links', 'One-click access to frequently used dashboards'],
+      imagekit: ['Image converter', 'Local compression, format and resize'],
       gautm: ['Google UTM builder', 'Official Google campaign URL builder'],
       memos: ['My memos', 'Multiple notes saved locally'],
       utm: ['UTM generator', 'Build tracking links with UTM parameters'],
@@ -176,7 +212,7 @@ const I18N = {
     ui: {
       brandSub: 'Persönliches Werkzeugset', search: 'Werkzeuge / Tags suchen', all: 'Alle', fav: 'Favoriten',
       importData: 'Daten importieren', recent: 'Zuletzt', frequent: 'Häufig', catRecent: 'Kürzlich geöffnete Werkzeuge', catFrequent: 'Nach Nutzung sortiert', toastImported: 'Daten importiert', toastImportFail: 'Ungültiges Dateiformat', toastNoRecent: 'Noch kein Verlauf', loadFail: 'Laden fehlgeschlagen', retry: 'Erneut versuchen', loading: 'Lädt…', emptyMemo: 'Noch keine Notizen', newMemo: 'Neue Notiz', memoTitle: 'Titel', memoBody: 'Inhalt', memoSave: 'Speichern', memoDelete: 'Löschen', memoTip: 'Notizen bleiben lokal und werden nie hochgeladen',
-      home: 'Arbeitsbereich', export: 'Daten exportieren', version: 'v1.5',
+      home: 'Arbeitsbereich', export: 'Daten exportieren', version: 'v1.6',
       groupWork: 'Arbeitsbereich', groupTopic: 'Nach Thema', groupSource: 'Nach Quelle',
       split: 'Geteilt', theme: 'Design', splitPane: 'Vergleich', emptyPane: 'Leerer Bereich', emptyPaneHint: 'Oben ein Tab wählen, um ein Werkzeug zu öffnen', toastFirstOpen: 'Zuerst ein Werkzeug öffnen', fav: 'Favorit',
       srcLocal: 'Integriert offline', srcOnline: 'Online', srcCode: 'Code', srcNote: 'Meine Notizen',
@@ -192,6 +228,15 @@ const I18N = {
       toastAdded: 'Werkzeug hinzugefügt', toastUpdated: 'Quelle aktualisiert', toastDeleted: 'Gelöscht', toastReset: 'Standard wiederhergestellt',
       toastFetchFail: 'Abruf fehlgeschlagen, bitte manuell füllen', toastNeedUrl: 'Zuerst URL eingeben', backupMemos: 'Notizen sichern', restoreMemos: 'Notizen wiederherstellen',
       toastBackedUp: 'Notizen gesichert', toastRestored: 'Notizen wiederhergestellt', urlPlaceholder: 'https://example.com/tool.html',
+      tkRegex: 'Regex-Test', tkJson: 'JSON formatieren', tkDedupe: 'Zeilen entduplizieren', tkStamp: 'Zeitstempel umrechnen', tkInput: 'Eingabe', tkPattern: 'Muster', tkFlags: 'Flags', tkMatch: 'Treffer', tkNoMatch: 'Kein Treffer', tkFormat: 'Formatieren / minimieren', tkDedupeTip: 'Ein Eintrag pro Zeile, erste Beibehaltung', tkDedupeRun: 'Entfernen', tkStampNow: 'Aktueller Zeitstempel', tkStampToDate: 'Zeitstempel → Datum', tkDateToStamp: 'Datum → Zeitstempel', tkStampTip: 'Sekunden / Millisekunden automatisch erkannt', tkCopy: 'Ergebnis kopieren', tkMin: 'Minimieren',
+      ccSearch: 'Befehle suchen…', ccCopy: 'Kopieren', ccEmpty: 'Keine passenden Befehle',
+      hmTitle: 'Nutzungs-Heatmap, letzte 30 Tage', hmTip: 'Dunkler = mehr Öffnungen an diesem Tag', hmTotal: 'Öffnungen gesamt', hmDays: 'Aktive Tage', hmTop: 'Meist genutzt', hmNone: 'Noch keine Nutzung',
+      todoTitle: 'Meine Aufgaben', todoNew: 'Aufgabe hinzufügen', todoPlaceholder: 'Was ist zu tun?', todoEmpty: 'Noch keine Aufgaben', todoDone: 'Erledigt', todoUndo: 'Rückgängig', todoClear: 'Erledigte löschen',
+      tzNow: 'Aktuelle Zeit', tzCn: 'China · Peking', tzDe: 'Deutschland · Berlin', tzDiff: 'Zeitunterschied', tzSummer: 'Sommerzeit', tzWinter: 'Winterzeit', tzHint: 'Deutschland wechselt automatisch zwischen CEST und CET',
+      bmTitle: 'Werkzeuge aus Lesezeichen importieren', bmTip: 'Chrome / Edge Lesezeichen-HTML wählen, Links werden zu Werkzeugkarten', bmPick: 'Lesezeichen-Datei wählen', bmFound: 'N Links gefunden', bmImport: 'N Werkzeuge importieren', bmSkip: 'Duplikate übersprungen', bmDone: 'N Werkzeuge importiert', bmNone: 'Keine Links gefunden', bmFilters: 'HTML-Dateien',
+      scTitle: 'Arbeits-Szenarien', scTip: 'Aktuelle Tabs und Aufteilung speichern, mit einem Klick wiederherstellen', scNew: 'Aktuelles Szenario speichern', scName: 'Szenario-Name', scEmpty: 'Keine gespeicherten Szenarien', scLoad: 'Wechseln', scDel: 'Löschen', scSaved: 'Szenario gespeichert', scLoaded: 'Szenario gewechselt', scTabs: 'Tabs', scPanes: 'Bereiche',
+      qlTitle: 'Schnellzugriff', qlTip: 'Direkt in der App öffnen, Anmeldung bleibt erhalten', qlEmpty: 'Noch keine Einträge', qlAdd: 'Eintrag hinzufügen',
+      ikTitle: 'Bildkomprimierung & -konvertierung', ikTip: 'Bilder werden lokal verarbeitet und nie hochgeladen', ikPick: 'Bild wählen', ikQuality: 'Qualität', ikScale: 'Skalierung', ikFormat: 'Ausgabeformat', ikRun: 'Verarbeiten', ikResult: 'Ergebnis', ikDownload: 'Herunterladen', ikEmpty: 'Zuerst ein Bild wählen', ikDone: 'Fertig', ikOriginal: 'Original', ikPreview: 'Vorschau',
       descBuiltin: 'Integriert · offline nutzbar', descOnline: 'Online-Werkzeug',
       toastCopied: 'In die Zwischenablage kopiert', toastFaved: 'Zu Favoriten hinzugefügt', toastUnfaved: 'Aus Favoriten entfernt',
       toastNoUrl: 'Zuerst URLs eingeben', toastChecking: 'Prüfe…', toastDone: 'Fertig',
@@ -213,6 +258,15 @@ const I18N = {
       }
     },
     tools: {
+      textkit: ['Text-Werkzeugkiste', 'Regex, JSON, Duplikate, Zeitstempel'],
+      cmdcheat: ['Befehle nachschlagen', 'Durchsuchbare yt-dlp / ffmpeg / git Befehle'],
+      heatmap: ['Nutzungs-Heatmap', 'Werkzeugnutzung der letzten 30 Tage'],
+      todo: ['Kleine Aufgaben', 'Einfache Aufgabenliste, lokal gespeichert'],
+      timezone: ['CN/DE Zeit', 'Live-Umrechnung China und Deutschland'],
+      bookmarks: ['Lesezeichen importieren', 'Werkzeuge aus Chrome / Edge Lesezeichen'],
+      scenes: ['Arbeits-Szenarien', 'Tabs und geteilte Layouts speichern und wechseln'],
+      quicklinks: ['Schnellzugriff', 'Häufig genutzte Dashboards direkt öffnen'],
+      imagekit: ['Bildkonverter', 'Lokal komprimieren, konvertieren, skalieren'],
       gautm: ['Google UTM-Generator', 'Offizieller Google Campaign-URL-Builder'],
       memos: ['Meine Notizen', 'Mehrere Notizen, lokal gespeichert'],
       utm: ['UTM-Generator', 'Tracking-Links mit UTM-Parametern erzeugen'],
@@ -255,6 +309,24 @@ const I18N = {
     }
   }
 };
+
+// renderer.js 的面板会同时用 tr('tk').tkInput 和 tr('tk').input 两种写法。
+// 这里按前缀从已有扁平键自动生成对象词典，三语文案仍只维护一处。
+const PANEL_PREFIXES = ['tk', 'cc', 'hm', 'todo', 'tz', 'bm', 'sc', 'ql', 'ik'];
+['zh', 'en', 'de'].forEach(lang => {
+  const ui = I18N[lang].ui;
+  PANEL_PREFIXES.forEach(prefix => {
+    const group = {};
+    Object.keys(ui).forEach(key => {
+      if (!key.startsWith(prefix) || key.length <= prefix.length) return;
+      const rest = key.slice(prefix.length);
+      const short = rest[0].toLowerCase() + rest.slice(1);
+      group[key] = ui[key];
+      group[short] = ui[key];
+    });
+    ui[prefix] = group;
+  });
+});
 
 // 页面层翻译词典：中文标签 -> {en, de}
 // 用于注入工具页，替换 DOM 文本节点与动态生成的文字。

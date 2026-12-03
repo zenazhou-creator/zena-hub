@@ -1,6 +1,8 @@
-let DATA, USER = { favorites: [], notes: {}, usage: {}, memos: [], customItems: [], overrides: {}, metaOverrides: {}, tabs: null, panes: null };
+let DATA, USER = { favorites: [], notes: {}, usage: {}, history: {}, memos: [], todos: [], scenes: [], quicklinks: [], customItems: [], overrides: {}, metaOverrides: {}, tabs: null, panes: null };
 let currentCat = '全部', keyword = '';
 let LANG = getLang(), THEME = 'lilac';
+const LOCALE = { zh: 'zh-CN', en: 'en-US', de: 'de-DE' };
+function locale() { return LOCALE[LANG] || 'zh-CN'; }
 let INJECT_JS = '', injectDict = {};
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -35,6 +37,7 @@ function descOf(item) {
   return tt(item.id, 1, LANG) || item.note || String(item.content || '').slice(0, 100);
 }
 function srcOf(item) {
+  if (item.type === 'panel') return 'local';
   if (item.mode === 'local') return 'local';
   if (item.mode === 'online') return 'online';
   if (item.type === 'code' || item.type === 'memo') return 'code';
@@ -65,6 +68,9 @@ async function init() {
   if (!Array.isArray(USER.customItems)) USER.customItems = [];
   if (!USER.overrides || typeof USER.overrides !== 'object') USER.overrides = {};
   if (!USER.metaOverrides || typeof USER.metaOverrides !== 'object') USER.metaOverrides = {};
+  if (!USER.history || typeof USER.history !== 'object') USER.history = {};
+  if (!Array.isArray(USER.todos)) USER.todos = [];
+  if (!Array.isArray(USER.scenes)) USER.scenes = [];
   if (USER.lang && LANGS.includes(USER.lang)) LANG = USER.lang;
   else { LANG = 'zh'; setLang('zh'); }
   if (USER.theme && THEMES.includes(USER.theme)) THEME = USER.theme;
@@ -172,6 +178,10 @@ function recordUsage(id) {
   const u = USER.usage[id] || { count: 0, last: 0 };
   u.count++; u.last = Date.now();
   USER.usage[id] = u;
+  const d = new Date(), key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  USER.history[key] = (USER.history[key] || 0) + 1;
+  const cutoff = new Date(); cutoff.setDate(cutoff.getDate() - 60);
+  Object.keys(USER.history).forEach(k => { if (new Date(k) < cutoff) delete USER.history[k]; });
 }
 function recentIds() {
   return Object.entries(USER.usage).sort((a, b) => (b[1].last || 0) - (a[1].last || 0)).slice(0, 8).map(x => x[0]);
@@ -443,6 +453,7 @@ function renderPaneContent(p, stageArg) {
       holder.appendChild(w); stage.appendChild(holder);
     }
   } else if (item.type === 'memo') renderMemos(stage, item);
+  else if (item.type === 'panel') renderBuiltinPanel(stage, item);
   else if (['cmdcheck', 'ximpression', 'importrange'].includes(item.id)) renderPanel(stage, item);
   else renderNote(stage, item);
 }
@@ -551,6 +562,301 @@ async function copy(text) {
   try { await navigator.clipboard.writeText(text); toast(tr('toastCopied')); }
   catch { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); toast(tr('toastCopied')); }
 }
+/* ===== 内置功能面板（文本/命令/热力图/待办/时区/导入/场景/入口/图片） ===== */
+function panelShell(stage, title, tip, body, extra = '') {
+  stage.classList.add('panel');
+  stage.innerHTML = `<div class="panel-box wide"><h3>${esc(title)}</h3><p class="hint">${esc(tip)}</p>${extra}${body}</div>`;
+}
+function renderBuiltinPanel(stage, item) {
+  const map = {
+    textkit: renderTextKit, cmdcheat: renderCmdCheat, heatmap: renderHeatmap,
+    todo: renderTodo, timezone: renderTimezone, bookmarks: renderBookmarkImport,
+    scenes: renderScenes, quicklinks: renderQuickLinks, imagekit: renderImageKit
+  };
+  const fn = map[item.id];
+  if (fn) fn(stage, item); else renderNote(stage, item);
+}
+
+function renderTextKit(stage) {
+  const p = tr('tk'), tabs = ['regex', 'json', 'dedupe', 'stamp'];
+  let cur = 'regex';
+  const body = `<div class="tk-tabs">${tabs.map(k => `<button data-tk="${k}" class="${k === cur ? 'active' : ''}">${esc(p[k])}</button>`).join('')}</div><div id="tkBody"></div>`;
+  panelShell(stage, nameOf(DATA.items.find(x => x.id === 'textkit')), descOf(DATA.items.find(x => x.id === 'textkit')), body);
+  const show = () => {
+    stage.querySelectorAll('[data-tk]').forEach(b => b.classList.toggle('active', b.dataset.tk === cur));
+    const b = $('#tkBody');
+    if (cur === 'regex') {
+      b.innerHTML = `<div class="tk-row"><label>${esc(p.pattern)}<input id="tkPat" type="text" placeholder="\\d+"></label><label style="width:90px">${esc(p.flags)}<input id="tkFlags" type="text" placeholder="gi" style="width:80px"></label></div>
+        <textarea id="tkText" placeholder="${esc(p.tkInput)}">${esc(USER.notes.tk_text || '')}</textarea>
+        <div class="panel-actions"><button class="pmini" id="tkRun">${esc(p.tkMatch)}</button><button class="pmini" id="tkCopy">${esc(p.tkCopy)}</button></div><div id="tkOut" class="result"></div>`;
+      const pat = $('#tkPat'), flags = $('#tkFlags'), text = $('#tkText');
+      text.oninput = () => { USER.notes.tk_text = text.value; saveUser(); };
+      const run = () => {
+        try {
+          const re = new RegExp(pat.value, flags.value.includes('g') ? flags.value : flags.value + 'g');
+          const out = [...text.value.matchAll(re)].map((m, i) => `${i + 1}. ${m[0]}  @${m.index}`);
+          $('#tkOut').textContent = out.length ? out.join('\n') : p.tkNoMatch;
+        } catch (e) { $('#tkOut').textContent = e.message; }
+      };
+      $('#tkRun').onclick = run; $('#tkCopy').onclick = () => copy($('#tkOut').textContent);
+    } else if (cur === 'json') {
+      b.innerHTML = `<textarea id="tkJson" style="min-height:230px;font-family:Consolas,monospace;font-size:11.5px" placeholder='{"key": "value"}'>${esc(USER.notes.tk_json || '')}</textarea>
+        <div class="panel-actions"><button class="pmini" id="tkPretty">${esc(p.tkFormat)}</button><button class="pmini" id="tkMin">${esc(p.tkMin || 'Minify')}</button><button class="pmini" id="tkJsonCopy">${esc(p.tkCopy)}</button></div><div id="tkJsonOut" class="result"></div>`;
+      const ta = $('#tkJson'); ta.oninput = () => { USER.notes.tk_json = ta.value; saveUser(); };
+      const fmt = min => { try { const o = JSON.parse(ta.value); $('#tkJsonOut').textContent = min ? JSON.stringify(o) : JSON.stringify(o, null, 2); } catch (e) { $('#tkJsonOut').textContent = e.message; } };
+      $('#tkPretty').onclick = () => fmt(false); $('#tkMin').onclick = () => fmt(true);
+      $('#tkJsonCopy').onclick = () => copy($('#tkJsonOut').textContent);
+    } else if (cur === 'dedupe') {
+      b.innerHTML = `<p class="hint">${esc(p.tkDedupeTip)}</p><textarea id="tkDed" style="min-height:230px">${esc(USER.notes.tk_dedupe || '')}</textarea>
+        <div class="panel-actions"><button class="pmini" id="tkDedRun">${esc(p.tkDedupeRun)}</button><button class="pmini" id="tkDedCopy">${esc(p.tkCopy)}</button></div><div id="tkDedOut" class="result"></div>`;
+      const ta = $('#tkDed'); ta.oninput = () => { USER.notes.tk_dedupe = ta.value; saveUser(); };
+      $('#tkDedRun').onclick = () => { const seen = new Set(); $('#tkDedOut').textContent = ta.value.split('\n').filter(x => { const k = x.trim(); if (!k || seen.has(k)) return false; seen.add(k); return true; }).join('\n'); };
+      $('#tkDedCopy').onclick = () => copy($('#tkDedOut').textContent);
+    } else {
+      b.innerHTML = `<p class="hint">${esc(p.tkStampTip)}</p><div class="tk-row"><label>${esc(p.tkStampToDate)}<input id="tsIn" type="text" placeholder="1764748800"></label><label style="width:60px">&nbsp;</label></div>
+        <div class="tk-row"><label>${esc(p.tkDateToStamp)}<input id="tdIn" type="text" placeholder="2026-12-03 12:00:00"></label></div>
+        <div class="panel-actions"><button class="pmini" id="tsRun">${esc(p.tkStamp)}</button><button class="pmini" id="tsNow">${esc(p.tkStampNow)}</button><button class="pmini" id="tsCopy">${esc(p.tkCopy)}</button></div><div id="tsOut" class="result"></div>`;
+      $('#tsRun').onclick = () => {
+        const v = $('#tsIn').value.trim(), lines = [];
+        if (v) { const n = Number(v), ms = v.length >= 13 ? n : n * 1000; lines.push(`${esc(p.tkStampToDate)}: ${new Date(ms).toLocaleString(locale())}`); }
+        const d = new Date($('#tdIn').value.trim().replace(/-/g, '/'));
+        if (!isNaN(d.getTime())) lines.push(`${esc(p.tkDateToStamp)}: ${Math.floor(d.getTime() / 1000)} / ${d.getTime()}`);
+        $('#tsOut').textContent = lines.join('\n') || '—';
+      };
+      $('#tsNow').onclick = () => { $('#tsOut').textContent = `${Date.now()} ms\n${Math.floor(Date.now() / 1000)} s\n${new Date().toLocaleString(locale())}`; };
+      $('#tsCopy').onclick = () => copy($('#tsOut').textContent);
+    }
+  };
+  stage.querySelectorAll('[data-tk]').forEach(b => b.onclick = () => { cur = b.dataset.tk; show(); });
+  show();
+}
+
+const CMD_GROUPS = [
+  { group: 'yt-dlp', items: [
+    ['下载单个视频', 'yt-dlp "URL"'],
+    ['下载并转为 MP3', 'yt-dlp -x --audio-format mp3 "URL"'],
+    ['下载最高画质', 'yt-dlp -f "bestvideo+bestaudio/best" --merge-output-format mp4 "URL"'],
+    ['下载字幕', 'yt-dlp --write-subs --sub-langs "de,en" --skip-download "URL"'],
+    ['下载播放列表', 'yt-dlp --yes-playlist "URL"'],
+    ['只列格式不下载', 'yt-dlp -F "URL"']
+  ]},
+  { group: 'ffmpeg', items: [
+    ['压缩视频 (H.264)', 'ffmpeg -i in.mp4 -c:v libx264 -crf 28 -c:a copy out.mp4'],
+    ['转为 WebP', 'ffmpeg -i in.png -c:v libwebp -quality 80 out.webp'],
+    ['图片改尺寸', 'ffmpeg -i in.png -vf scale=1280:-1 out.png'],
+    ['去音频', 'ffmpeg -i in.mp4 -an -c copy out.mp4'],
+    ['提取音频', 'ffmpeg -i in.mp4 -vn -c:a copy out.m4a'],
+    ['GIF 转 MP4', 'ffmpeg -i in.gif -movflags faststart -pix_fmt yuv420p out.mp4']
+  ]},
+  { group: 'git', items: [
+    ['查看状态', 'git status --short'],
+    ['撤销未提交改动', 'git checkout -- .'],
+    ['查看最近提交', 'git log --oneline -5'],
+    ['强制推送', 'git push -f origin main'],
+    ['同步远程并变基', 'git pull --rebase'],
+    ['清理已合并分支', 'git branch --merged | grep -v "*" | xargs git branch -d']
+  ]},
+  { group: 'npm / node', items: [
+    ['换国内源安装', 'npm install --registry=https://registry.npmmirror.com'],
+    ['清缓存', 'npm cache clean --force'],
+    ['查看全局包', 'npm ls -g --depth=0'],
+    ['用 npx 运行', 'npx package-name'],
+    ['清 Electron 缓存', 'npm run build -- --clean']
+  ]}
+];
+function renderCmdCheat(stage) {
+  const p = tr('cc');
+  const body = `<input id="ccSearch" type="text" placeholder="${esc(p.ccSearch)}" style="width:100%;margin-bottom:10px"><div id="ccList"></div>`;
+  panelShell(stage, nameOf(DATA.items.find(x => x.id === 'cmdcheat')), descOf(DATA.items.find(x => x.id === 'cmdcheat')), body);
+  const draw = kw => {
+    kw = kw.trim().toLowerCase();
+    let html = '', n = 0;
+    CMD_GROUPS.forEach(g => {
+      const rows = g.items.filter(([label, cmd]) => !kw || (label + cmd + g.group).toLowerCase().includes(kw));
+      if (!rows.length) return;
+      n += rows.length;
+      html += `<div class="cc-group"><div class="cc-group-title">${esc(g.group)}</div>${rows.map(([label, cmd]) => `<div class="cc-row"><div><div class="cc-label">${esc(label)}</div><code>${esc(cmd)}</code></div><button class="pmini" data-cmd="${esc(cmd)}">${esc(p.ccCopy)}</button></div>`).join('')}</div>`;
+    });
+    $('#ccList').innerHTML = html || `<p class="hint">${esc(p.ccEmpty)}</p>`;
+    $('#ccList').querySelectorAll('[data-cmd]').forEach(b => b.onclick = () => copy(b.dataset.cmd));
+  };
+  $('#ccSearch').oninput = e => draw(e.target.value);
+  draw('');
+}
+
+function renderHeatmap(stage) {
+  const p = tr('hm'), usage = USER.usage || {};
+  const days = [];
+  for (let i = 29; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    days.push({ key, count: (USER.history && USER.history[key]) || 0, label: `${d.getMonth() + 1}/${d.getDate()}` });
+  }
+  const total = days.reduce((s, d) => s + d.count, 0), active = days.filter(d => d.count > 0).length;
+  const top = Object.entries(usage).sort((a, b) => (b[1].count || 0) - (a[1].count || 0)).slice(0, 5);
+  const max = Math.max(1, ...days.map(d => d.count));
+  const body = total
+    ? `<div class="hm-stats"><span>${esc(p.hmTotal)} <b>${total}</b></span><span>${esc(p.hmDays)} <b>${active}</b></span></div>
+       <div class="hm-grid">${days.map(d => `<div class="hm-cell" style="opacity:${d.count ? 0.25 + 0.75 * d.count / max : 0.08}" title="${d.key}: ${d.count}">${d.label}</div>`).join('')}</div>
+       <div class="hm-top"><div class="cc-group-title">${esc(p.hmTop)}</div>${top.map(([id, u]) => `<div class="hm-top-row"><span>${esc(nameOf(DATA.items.find(x => x.id === id) || { id, name: id }))}</span><b>${u.count}</b></div>`).join('')}</div>`
+    : `<p class="hint">${esc(p.hmNone)}</p>`;
+  panelShell(stage, nameOf(DATA.items.find(x => x.id === 'heatmap')), p.hmTip, body);
+}
+
+function renderTodo(stage) {
+  const p = tr('todo');
+  if (!Array.isArray(USER.todos)) USER.todos = [];
+  const body = `<div class="todo-add"><input id="todoIn" type="text" placeholder="${esc(p.todoPlaceholder)}"><button class="pmini" id="todoAdd">${esc(p.todoNew)}</button></div><div id="todoList"></div>`;
+  const extra = `<div class="panel-actions"><button class="pmini" id="todoClear">${esc(p.todoClear)}</button></div>`;
+  panelShell(stage, nameOf(DATA.items.find(x => x.id === 'todo')), '', body, extra);
+  const draw = () => {
+    const list = USER.todos;
+    $('#todoList').innerHTML = list.length ? list.map((t, i) => `<div class="todo-row${t.done ? ' done' : ''}"><span class="todo-check" data-i="${i}">${t.done ? '✓' : ''}</span><span class="todo-text">${esc(t.text)}</span><button class="pmini" data-del="${i}">×</button></div>`).join('') : `<p class="hint">${esc(p.todoEmpty)}</p>`;
+    $('#todoList').querySelectorAll('[data-i]').forEach(el => el.onclick = () => { USER.todos[+el.dataset.i].done = !USER.todos[+el.dataset.i].done; saveUser(); draw(); });
+    $('#todoList').querySelectorAll('[data-del]').forEach(el => el.onclick = () => { USER.todos.splice(+el.dataset.del, 1); saveUser(); draw(); });
+  };
+  $('#todoAdd').onclick = () => { const v = $('#todoIn').value.trim(); if (!v) return; USER.todos.push({ text: v, done: false, at: Date.now() }); $('#todoIn').value = ''; saveUser(); draw(); };
+  $('#todoIn').onkeydown = e => { if (e.key === 'Enter') $('#todoAdd').click(); };
+  $('#todoClear').onclick = () => { USER.todos = USER.todos.filter(t => !t.done); saveUser(); draw(); };
+  draw();
+}
+
+function renderTimezone(stage) {
+  const p = tr('tz');
+  const body = `<div class="tz-grid"><div class="tz-card"><div class="tz-city">${esc(p.tzCn)}</div><div class="tz-time" id="tzCn">--:--:--</div><div class="tz-date" id="tzCnDate"></div></div><div class="tz-card"><div class="tz-city">${esc(p.tzDe)}</div><div class="tz-time" id="tzDe">--:--:--</div><div class="tz-date" id="tzDeDate"></div><div class="tz-season" id="tzSeason"></div></div></div><div class="tz-diff">${esc(p.tzDiff)} <b id="tzDiff">—</b></div><p class="hint">${esc(p.tzHint)}</p>`;
+  panelShell(stage, nameOf(DATA.items.find(x => x.id === 'timezone')), '', body);
+  const tick = () => {
+    const now = new Date();
+    const cn = new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(now);
+    const de = new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(now);
+    const cnDate = new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short' }).format(now);
+    const deDate = new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short' }).format(now);
+    const off = new Intl.DateTimeFormat('en', { timeZone: 'Europe/Berlin', timeZoneName: 'shortOffset' }).formatToParts(now).find(x => x.type === 'timeZoneName')?.value || '';
+    $('#tzCn').textContent = cn; $('#tzDe').textContent = de;
+    $('#tzCnDate').textContent = cnDate; $('#tzDeDate').textContent = deDate;
+    $('#tzSeason').textContent = off.includes('+2') ? p.tzSummer : p.tzWinter;
+    $('#tzDiff').textContent = off.includes('+2') ? '6h' : '7h';
+  };
+  tick();
+  if (stage._tzTimer) clearInterval(stage._tzTimer);
+  stage._tzTimer = setInterval(() => { if (document.body.contains(stage)) tick(); else clearInterval(stage._tzTimer); }, 1000);
+}
+
+function renderBookmarkImport(stage) {
+  const p = tr('bm');
+  const body = `<button class="pmini" id="bmPick">${esc(p.bmPick)}</button><p class="hint" id="bmStatus">${esc(p.bmTip)}</p><div id="bmList"></div><div class="panel-actions"><button class="pmini primary" id="bmRun" style="display:none"></button></div>`;
+  panelShell(stage, nameOf(DATA.items.find(x => x.id === 'bookmarks')), '', body);
+  let found = [];
+  $('#bmPick').onclick = async () => {
+    const path = await window.api.pickHtmlPath();
+    if (!path) return;
+    const html = await window.api.readFile(path) || '';
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const existing = new Set(DATA.items.map(i => i.url).filter(Boolean));
+    found = [...doc.querySelectorAll('a[href]')].map(a => ({ name: (a.textContent || '').trim().slice(0, 60) || a.href, url: a.href }))
+      .filter(x => /^https?:/i.test(x.url) && !existing.has(x.url));
+    const seen = new Set(); found = found.filter(x => { if (seen.has(x.url)) return false; seen.add(x.url); return true; });
+    $('#bmStatus').textContent = found.length ? p.bmFound.replace('N', found.length) : p.bmNone;
+    $('#bmList').innerHTML = found.slice(0, 200).map((x, i) => `<div class="bm-row"><input type="checkbox" data-bm="${i}" checked><span>${esc(x.name)}</span><code>${esc(x.url.slice(0, 80))}</code></div>`).join('');
+    const run = $('#bmRun'); run.style.display = found.length ? '' : 'none'; run.textContent = p.bmImport.replace('N', found.length);
+  };
+  $('#bmRun').onclick = async () => {
+    const picked = [...$('#bmList').querySelectorAll('[data-bm]:checked')].map(el => found[+el.dataset.bm]);
+    if (!picked.length) return;
+    for (const x of picked) {
+      const id = 'u' + Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36);
+      USER.customItems.push({ id, name: x.name, cat: '链接与 UTM', type: 'web', url: x.url, tags: ['书签导入'], mode: 'online', custom: true });
+    }
+    saveUser(); await reloadData(); toast(p.bmDone.replace('N', picked.length));
+    $('#bmList').innerHTML = ''; $('#bmRun').style.display = 'none';
+  };
+}
+
+function renderScenes(stage) {
+  const p = tr('sc');
+  if (!Array.isArray(USER.scenes)) USER.scenes = [];
+  const body = `<div class="sc-add"><input id="scName" type="text" placeholder="${esc(p.scName)}"><button class="pmini" id="scSave">${esc(p.scNew)}</button></div><div id="scList"></div>`;
+  panelShell(stage, nameOf(DATA.items.find(x => x.id === 'scenes')), p.scTip, body);
+  const draw = () => {
+    $('#scList').innerHTML = USER.scenes.length ? USER.scenes.map((s, i) => `<div class="sc-row"><div><b>${esc(s.name)}</b><span class="sc-meta">${(s.tabs || []).length} ${esc(p.scTabs)} · ${(s.panes || []).length} ${esc(p.scPanes)}</span></div><div><button class="pmini" data-load="${i}">${esc(p.scLoad)}</button><button class="pmini" data-del="${i}">${esc(p.scDel)}</button></div></div>`).join('') : `<p class="hint">${esc(p.scEmpty)}</p>`;
+    $('#scList').querySelectorAll('[data-load]').forEach(el => el.onclick = () => {
+      const s = USER.scenes[+el.dataset.load];
+      tabs = s.tabs.filter(id => id === 'home' || DATA.items.some(i => i.id === id)).map(id => ({ id, item: DATA.items.find(i => i.id === id) || null }));
+      if (!tabs.some(t => t.id === 'home')) tabs.unshift({ id: 'home', item: null });
+      panes = (s.panes || []).filter(pn => pn && pn.id);
+      if (!panes.length) panes = [{ id: 'p1', itemId: null }];
+      activeTab = tabs.length > 1 ? tabs[1].id : 'home'; activePane = panes[0].id;
+      saveUser(); renderTabs(); renderWorkspace(); toast(p.scLoaded);
+    });
+    $('#scList').querySelectorAll('[data-del]').forEach(el => el.onclick = () => { USER.scenes.splice(+el.dataset.del, 1); saveUser(); draw(); });
+  };
+  $('#scSave').onclick = () => {
+    const name = $('#scName').value.trim() || new Date().toLocaleString(locale());
+    USER.scenes.push({ name, tabs: tabs.map(t => t.id), panes: panes.map(pn => ({ ...pn })), at: Date.now() });
+    $('#scName').value = ''; saveUser(); draw(); toast(p.scSaved);
+  };
+  draw();
+}
+
+const DEFAULT_LINKS = [
+  ['Google Analytics', 'https://analytics.google.com/'],
+  ['Google Search Console', 'https://search.google.com/search-console'],
+  ['YouTube Studio', 'https://studio.youtube.com/'],
+  ['Google Ads', 'https://ads.google.com/'],
+  ['Gmail', 'https://mail.google.com/'],
+  ['Looker Studio', 'https://lookerstudio.google.com/'],
+  ['ChatGPT', 'https://chatgpt.com/'],
+  ['GitHub', 'https://github.com/']
+];
+function renderQuickLinks(stage) {
+  const p = tr('ql');
+  if (!Array.isArray(USER.quicklinks)) USER.quicklinks = DEFAULT_LINKS.map(([name, url]) => ({ name, url }));
+  const body = `<div id="qlGrid" class="ql-grid"></div><div class="ql-web"><div id="qlWebHead"></div><div id="qlWebBox"></div></div>`;
+  const extra = `<div class="panel-actions"><button class="pmini" id="qlAdd">${esc(p.qlAdd)}</button></div>`;
+  panelShell(stage, nameOf(DATA.items.find(x => x.id === 'quicklinks')), p.qlTip, body, extra);
+  const draw = () => {
+    $('#qlGrid').innerHTML = USER.quicklinks.map((l, i) => `<button class="ql-item" data-i="${i}"><span>${esc(l.name)}</span><small>${esc(l.url.replace(/^https?:\/\//, '').split('/')[0])}</small><span class="ql-del" data-del="${i}">×</span></button>`).join('') || `<p class="hint">${esc(p.qlEmpty)}</p>`;
+    $('#qlGrid').querySelectorAll('.ql-item').forEach(el => el.onclick = e => {
+      if (e.target.dataset.del !== undefined) { USER.quicklinks.splice(+e.target.dataset.del, 1); saveUser(); draw(); return; }
+      const l = USER.quicklinks[+el.dataset.i];
+      $('#qlWebHead').textContent = l.name;
+      $('#qlWebBox').innerHTML = `<webview src="${esc(l.url)}" style="width:100%;height:100%;border:0"></webview>`;
+    });
+  };
+  $('#qlAdd').onclick = () => { const name = prompt(tr('lblName')); const url = prompt(tr('lblUrl')); if (name && url) { USER.quicklinks.push({ name, url: /^https?:/i.test(url) ? url : 'https://' + url }); saveUser(); draw(); } };
+  draw();
+}
+
+function renderImageKit(stage) {
+  const p = tr('ik');
+  const body = `<div class="ik-row"><button class="pmini" id="ikPick">${esc(p.ikPick)}</button><label>${esc(p.ikQuality)} <input type="range" id="ikQ" min="30" max="100" value="80"><span id="ikQv">80</span></label><label>${esc(p.ikScale)} <input type="range" id="ikS" min="20" max="100" value="100"><span id="ikSv">100%</span></label><label>${esc(p.ikFormat)} <select id="ikF"><option>image/webp</option><option>image/jpeg</option><option>image/png</option></select></label></div>
+    <div class="panel-actions"><button class="pmini primary" id="ikRun">${esc(p.ikRun)}</button></div><div id="ikOut" class="ik-out"><p class="hint">${esc(p.ikEmpty)}</p></div>`;
+  panelShell(stage, nameOf(DATA.items.find(x => x.id === 'imagekit')), p.ikTip, body);
+  let img = null;
+  $('#ikQ').oninput = e => $('#ikQv').textContent = e.target.value;
+  $('#ikS').oninput = e => $('#ikSv').textContent = e.target.value + '%';
+  $('#ikPick').onclick = () => {
+    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+    inp.onchange = () => {
+      const f = inp.files[0]; if (!f) return;
+      const fr = new FileReader();
+      fr.onload = () => { const im = new Image(); im.onload = () => { img = im; $('#ikOut').innerHTML = `<div class="ik-compare"><div><span>${esc(p.ikOriginal)}</span><img src="${fr.result}"></div><div><span>${esc(p.ikPreview)}</span><img id="ikPreview"></div></div>`; }; im.src = fr.result; };
+      fr.readAsDataURL(f);
+    };
+    inp.click();
+  };
+  $('#ikRun').onclick = () => {
+    if (!img) return toast(p.ikEmpty);
+    const fmt = $('#ikF').value, q = +$('#ikQ').value / 100, s = +$('#ikS').value / 100;
+    const cv = document.createElement('canvas'); cv.width = Math.round(img.width * s); cv.height = Math.round(img.height * s);
+    cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+    const data = cv.toDataURL(fmt, q);
+    $('#ikPreview').src = data;
+    $('#ikOut').insertAdjacentHTML('beforeend', `<div class="panel-actions"><span class="hint">${esc(p.ikResult)} · ${Math.round(data.length * 0.75 / 1024)} KB</span><a class="pmini" download="zena-image.${fmt.includes('png') ? 'png' : fmt.includes('webp') ? 'webp' : 'jpg'}" href="${data}">${esc(p.ikDownload)}</a></div>`);
+    toast(p.ikDone);
+  };
+}
+
 /* ===== 工具管理：添加 / 更新 / 编辑 / 删除 + 速记备份 ===== */
 let addMode = 'url', editingItem = null, pickedHtml = '';
 

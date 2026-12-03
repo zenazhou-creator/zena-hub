@@ -24,7 +24,11 @@ const ICON_PATHS = {
   eye: '<path d="M1.5 8S4 4 8 4s6.5 4 6.5 4-2.5 4-6.5 4S1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2"/>',
   refresh: '<path d="M13 6A5.2 5.2 0 004 4.5M3 10a5.2 5.2 0 009 1.5"/><path d="M13 2.5V6H9.5M3 13.5V10h3.5"/>',
   // 摸鱼专用：一条小鱼
-  fish: '<path d="M2 8c2-3 6-4 9-1l3-2v6l-3-2c-3 3-7 2-9-1z"/><circle cx="5" cy="7.2" r=".6" fill="currentColor" stroke="none"/><path d="M8 5.2v5.6"/>'
+  fish: '<path d="M2 8c2-3 6-4 9-1l3-2v6l-3-2c-3 3-7 2-9-1z"/><circle cx="5" cy="7.2" r=".6" fill="currentColor" stroke="none"/><path d="M8 5.2v5.6"/>',
+  terminal: '<rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M4.5 6.5l2 1.5-2 1.5M8 9.5h3.5"/>',
+  clock: '<circle cx="8" cy="8" r="6"/><path d="M8 4.5V8l2.5 1.5"/>',
+  bookmark: '<path d="M4 2.5h8v11l-4-2.5-4 2.5z"/>',
+  layers: '<path d="M8 2l6 3-6 3-6-3z"/><path d="M2 8l6 3 6-3M2 11l6 3 6-3"/>'
 };
 
 const NAV_ICONS = {
@@ -44,7 +48,9 @@ const TOOL_ICONS = {
   pickcolor: 'palette', creatormail: 'mail', blogmail: 'mail', skill: 'tool',
   finder: 'search', ytdownload: 'down', importrange: 'doc', cmdcheck: 'check',
   lofi: 'music', destroy: 'spark', town: 'spark', moyu: 'fish', pose: 'image',
-  costume: 'image', notes: 'note', recipe: 'doc', translate: 'globe', memos: 'note'
+  costume: 'image', notes: 'note', recipe: 'doc', translate: 'globe', memos: 'note',
+  textkit: 'code', cmdcheat: 'terminal', heatmap: 'chart', todo: 'check',
+  timezone: 'clock', bookmarks: 'bookmark', scenes: 'layers', quicklinks: 'link', imagekit: 'image'
 };
 
 function svgIcon(name, cls = '') {

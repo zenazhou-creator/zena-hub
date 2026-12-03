@@ -508,6 +508,111 @@
       "tags": [
         "笔记"
       ]
+    },
+    {
+      "id": "textkit",
+      "name": "文本工具箱",
+      "cat": "代码片段",
+      "type": "panel",
+      "tags": [
+        "正则",
+        "JSON",
+        "去重",
+        "时间戳"
+      ],
+      "mode": "local"
+    },
+    {
+      "id": "cmdcheat",
+      "name": "命令速查",
+      "cat": "代码片段",
+      "type": "panel",
+      "tags": [
+        "yt-dlp",
+        "ffmpeg",
+        "git"
+      ],
+      "mode": "local"
+    },
+    {
+      "id": "heatmap",
+      "name": "使用热力图",
+      "cat": "我的空间",
+      "type": "panel",
+      "tags": [
+        "统计",
+        "使用记录"
+      ],
+      "mode": "local"
+    },
+    {
+      "id": "todo",
+      "name": "轻待办",
+      "cat": "我的空间",
+      "type": "panel",
+      "tags": [
+        "任务",
+        "清单"
+      ],
+      "mode": "local"
+    },
+    {
+      "id": "timezone",
+      "name": "中德时区换算",
+      "cat": "红人工具",
+      "type": "panel",
+      "tags": [
+        "时区",
+        "德国",
+        "时间"
+      ],
+      "mode": "local"
+    },
+    {
+      "id": "bookmarks",
+      "name": "书签批量导入",
+      "cat": "链接与 UTM",
+      "type": "panel",
+      "tags": [
+        "书签",
+        "批量导入"
+      ],
+      "mode": "local"
+    },
+    {
+      "id": "scenes",
+      "name": "工作场景快照",
+      "cat": "我的空间",
+      "type": "panel",
+      "tags": [
+        "场景",
+        "分屏",
+        "布局"
+      ],
+      "mode": "local"
+    },
+    {
+      "id": "quicklinks",
+      "name": "常用入口",
+      "cat": "链接与 UTM",
+      "type": "panel",
+      "tags": [
+        "后台",
+        "快捷入口"
+      ],
+      "mode": "local"
+    },
+    {
+      "id": "imagekit",
+      "name": "图片压缩转换",
+      "cat": "文章与图片",
+      "type": "panel",
+      "tags": [
+        "压缩",
+        "格式转换",
+        "尺寸"
+      ],
+      "mode": "local"
     }
   ]
 }
