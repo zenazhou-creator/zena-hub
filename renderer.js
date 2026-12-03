@@ -86,6 +86,8 @@ async function init() {
   }
   if (!panes.some(p => p.id === activePane)) activePane = panes[0].id;
   applyTheme(); setLang(LANG);
+  const tbLogo = $('#tbLogo');
+  if (tbLogo) tbLogo.innerHTML = svgIcon('fish');
   bindStatic(); applyStaticText();
   renderLangMenu(); renderThemeMenu(); renderTabs(); renderNav(); render();
   if (tabs.length > 1) {

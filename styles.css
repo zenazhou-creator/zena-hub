@@ -39,6 +39,7 @@ input, textarea { user-select: text; }
 .tb-left, .tb-right { display: flex; align-items: center; height: 100%; }
 .tb-left { min-width: 0; flex: 1; }
 .tb-logo { width: 20px; height: 20px; border-radius: 6px; background: var(--accent); color: #fff; display: grid; place-items: center; font-size: 12px; margin-right: 9px; }
+.tb-logo svg { width: 14px; height: 14px; }
 .tb-app { font-size: 11.5px; font-weight: 500; color: var(--ink); margin-right: 10px; white-space: nowrap; }
 .tb-tabs { display: flex; align-items: stretch; height: 100%; gap: 2px; overflow-x: auto; overflow-y: hidden; -webkit-app-region: no-drag; }
 .tb-tabs::-webkit-scrollbar { height: 0; }
