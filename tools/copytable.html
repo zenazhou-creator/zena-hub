@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>文本转表格｜点击复制并标记颜色</title>
+<style>
+  :root {
+    --purple-50: #faf7ff;
+    --purple-100: #f1eaff;
+    --purple-200: #e2d5ff;
+    --purple-400: #a78bfa;
+    --purple-600: #7c3aed;
+    --purple-700: #6d28d9;
+    --text: #2e2347;
+    --muted: #7b6f94;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 32px 24px 60px;
+    font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: var(--text);
+    background: linear-gradient(160deg, #f5f0ff 0%, #fbf9ff 60%, #ffffff 100%);
+    min-height: 100vh;
+  }
+  .wrap { max-width: 1400px; margin: 0 auto; }
+  h1 {
+    margin: 0 0 6px;
+    font-size: 22px;
+    color: var(--purple-700);
+  }
+  .hint {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.7;
+    margin-bottom: 14px;
+  }
+  .card {
+    background: #fff;
+    border: 1px solid var(--purple-200);
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: 0 6px 24px rgba(124, 58, 237, 0.08);
+  }
+  textarea {
+    width: 100%;
+    height: 200px;
+    padding: 12px 14px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--text);
+    background: var(--purple-50);
+    border: 1px solid var(--purple-200);
+    border-radius: 10px;
+    resize: vertical;
+    white-space: pre;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  textarea:focus {
+    border-color: var(--purple-400);
+    box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.25);
+  }
+  .btn-group { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+  button {
+    padding: 9px 20px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: transform .1s, box-shadow .2s, background .2s;
+  }
+  button:active { transform: translateY(1px); }
+  #generateBtn {
+    background: var(--purple-600);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
+  }
+  #generateBtn:hover { background: var(--purple-700); }
+  #resetMarkBtn {
+    background: var(--purple-100);
+    color: var(--purple-700);
+  }
+  #resetMarkBtn:hover { background: var(--purple-200); }
+
+  .table-wrap {
+    margin-top: 22px;
+    overflow-x: auto;
+    border-radius: 14px;
+    border: 1px solid var(--purple-200);
+    background: #fff;
+    box-shadow: 0 6px 24px rgba(124, 58, 237, 0.08);
+  }
+  .table-wrap:empty { display: none; }
+  table { border-collapse: collapse; width: 100%; }
+  td {
+    border: 1px solid var(--purple-100);
+    padding: 10px 14px;
+    max-width: 260px;
+    min-width: 60px;
+    height: 42px;
+    cursor: pointer;
+    word-break: break-all;
+    user-select: none;
+    transition: background .15s, color .15s;
+  }
+  tr:nth-child(even) td { background: var(--purple-50); }
+  td:hover { background: var(--purple-100) !important; }
+
+  /* 点击 1/2/3 次的颜色 */
+  td.c1 { background: #ede9fe !important; color: #6d28d9; font-weight: 600; }
+  td.c2 { background: #dbeafe !important; color: #1d4ed8; font-weight: 600; }
+  td.c3 { background: #dcfce7 !important; color: #15803d; font-weight: 600; }
+
+  #toast {
+    position: fixed;
+    left: 50%;
+    bottom: 36px;
+    transform: translateX(-50%) translateY(20px);
+    padding: 9px 20px;
+    background: var(--purple-700);
+    color: #fff;
+    font-size: 13px;
+    border-radius: 999px;
+    box-shadow: 0 6px 20px rgba(109, 40, 217, 0.35);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .25s, transform .25s;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>文本转表格</h1>
+  <div class="hint">
+    规则：一行 = 表格一行，列用 <strong>Tab</strong> 分隔，可直接从 Excel / 表格里复制粘贴。<br>
+    点击单元格复制内容，同一格第 1 / 2 / 3 次点击分别变为 紫 / 蓝 / 绿。
+  </div>
+
+  <div class="card">
+    <textarea id="inputArea" placeholder="在这里粘贴文本（列之间用 Tab 分隔）&#10;例如：&#10;苹果&#9;红色&#9;水果&#10;香蕉&#9;黄色&#9;水果"></textarea>
+    <div class="btn-group">
+      <button id="generateBtn">生成表格</button>
+      <button id="resetMarkBtn">清除颜色标记</button>
+    </div>
+  </div>
+
+  <div id="tableContainer" class="table-wrap"></div>
+</div>
+<div id="toast">已复制</div>
+
+<script>
+const inputArea = document.getElementById('inputArea');
+const generateBtn = document.getElementById('generateBtn');
+const resetMarkBtn = document.getElementById('resetMarkBtn');
+const tableContainer = document.getElementById('tableContainer');
+const toast = document.getElementById('toast');
+
+const MAX_STAGE = 3;
+let toastTimer = null;
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function showToast(msg) {
+  toast.textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 1200);
+}
+
+// 复制：优先用 Clipboard API，失败时用备用方式
+async function copyText(text) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch (e) { /* 走备用方式 */ }
+
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    return ok;
+  } catch (e) {
+    return false;
+  }
+}
+
+// 点击单元格：复制 + 颜色升一档（最多 3 档）
+async function handleCellClick(td) {
+  const text = td.dataset.raw ?? td.textContent;
+  const ok = await copyText(text);
+  if (!ok) {
+    showToast('复制失败，请检查浏览器剪贴板权限');
+    return;
+  }
+  const stage = Math.min((parseInt(td.dataset.stage || '0', 10)) + 1, MAX_STAGE);
+  td.dataset.stage = stage;
+  td.classList.remove('c1', 'c2', 'c3');
+  td.classList.add('c' + stage);
+  showToast('已复制');
+}
+
+// 生成表格：一行对应一行，Tab 分列
+function renderTable() {
+  // 兼容 Windows 换行，去掉末尾多余空行
+  const lines = inputArea.value.replace(/\r\n?/g, '\n').replace(/\n+$/, '').split('\n');
+
+  if (!inputArea.value.trim()) {
+    tableContainer.innerHTML = '';
+    return;
+  }
+
+  let html = '<table>';
+  for (const line of lines) {
+    html += '<tr>';
+    for (const col of line.split('\t')) {
+      html += `<td data-raw="${escapeHtml(col)}">${escapeHtml(col)}</td>`;
+    }
+    html += '</tr>';
+  }
+  html += '</table>';
+  tableContainer.innerHTML = html;
+}
+
+function clearAllMark() {
+  tableContainer.querySelectorAll('td').forEach(td => {
+    td.classList.remove('c1', 'c2', 'c3');
+    delete td.dataset.stage;
+  });
+}
+
+// 事件委托：不用每次生成表格后重新绑定
+tableContainer.addEventListener('click', e => {
+  const td = e.target.closest('td');
+  if (td) handleCellClick(td);
+});
+
+generateBtn.addEventListener('click', renderTable);
+resetMarkBtn.addEventListener('click', clearAllMark);
+</script>
+</body>
+</html>

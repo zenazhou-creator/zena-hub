@@ -5,6 +5,8 @@ contextBridge.exposeInMainWorld('api', {
   loadUserData: () => ipcRenderer.invoke('load-userdata'),
   saveUserData: (data) => ipcRenderer.invoke('save-userdata', data),
   fetchMeta: (url) => ipcRenderer.invoke('fetch-meta', url),
-  pickSavePath: () => ipcRenderer.invoke('pick-save-path'),
-  exportData: (path, data) => ipcRenderer.invoke('export-data', path, data)
+  pickSavePath: (opts) => ipcRenderer.invoke('pick-save-path', opts),
+  saveFile: (path, content) => ipcRenderer.invoke('save-file', path, content),
+  readLocalTool: (rel) => ipcRenderer.invoke('read-local-tool', rel),
+  checkUrls: (urls) => ipcRenderer.invoke('check-urls', urls)
 });

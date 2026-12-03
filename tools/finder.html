@@ -1,0 +1,2100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YouTube Creator Finder</title>
+
+<style>
+*{box-sizing:border-box}
+
+:root{
+  --bg:#f7f4ff;--card:#ffffff;--border:#e8e0f3;--text:#30283d;--muted:#81758e;--muted-2:#9b90a5;
+  --primary:#8b5cf6;--primary-dark:#7444df;
+  --pink:#ec4899;--blue:#4f8cff;--cyan:#20c7c9;--yellow:#f6b73c;--green:#45b98a;--red:#ed6b82;
+  --soft:#f5f0ff;--soft-pink:#fff0f7;--soft-blue:#eef5ff;--soft-cyan:#edfbfb;--soft-green:#edf9f4;--hover:#fbf9ff;
+}
+
+body{
+  margin:0;
+  font-family:Arial,Helvetica,sans-serif;
+  background:
+    radial-gradient(circle at 8% 0%,rgba(139,92,246,.10),transparent 26%),
+    radial-gradient(circle at 92% 5%,rgba(236,72,153,.08),transparent 24%),
+    radial-gradient(circle at 50% 100%,rgba(32,199,201,.07),transparent 28%),
+    var(--bg);
+  color:var(--text);
+}
+
+/* HEADER */
+header{
+  background:linear-gradient(135deg,#6941c6 0%,#8b5cf6 38%,#d9469f 72%,#4f8cff 100%);
+  color:#fff;padding:23px 32px;box-shadow:0 5px 22px rgba(91,65,150,.18);
+}
+header h1{margin:0 0 5px;font-size:22px;font-weight:800;letter-spacing:-.3px}
+header p{margin:0;color:rgba(255,255,255,.86);font-size:13px}
+
+/* LAYOUT */
+.container{max-width:1280px;margin:24px auto;padding:0 20px}
+
+.panel{
+  background:rgba(255,255,255,.94);border-radius:14px;padding:20px;margin-bottom:18px;
+  border:1px solid var(--border);
+  box-shadow:0 5px 18px rgba(74,53,111,.055),0 1px 2px rgba(74,53,111,.04);
+}
+.panel h2{margin:0 0 17px;font-size:17px;color:#46345a}
+
+/* SEARCH */
+.search-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px 15px}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field.full{grid-column:1/-1}
+.field>label,.field-label{font-size:13px;font-weight:700;color:#62536f}
+
+input[type=text],input[type=number],textarea,select{
+  width:100%;border:1px solid #ddd4ea;border-radius:8px;padding:9px 11px;
+  font-size:14px;color:#393143;background:#fefcff;transition:.15s ease;
+}
+input:focus,textarea:focus,select:focus{
+  outline:none;border-color:#9a7af5;box-shadow:0 0 0 3px rgba(139,92,246,.11);
+}
+textarea{min-height:104px;resize:vertical;line-height:1.55}
+
+.language-group{display:flex;flex-wrap:wrap;gap:8px}
+.language-option{position:relative}
+.language-option input{position:absolute;opacity:0;pointer-events:none}
+.language-option span{
+  display:block;padding:8px 14px;border:1px solid #ddd6e8;border-radius:20px;
+  background:#fcfaff;color:#665b71;font-size:13px;font-weight:700;cursor:pointer;transition:.16s ease;
+}
+.language-option input:checked+span{
+  background:linear-gradient(135deg,#ede5ff,#fce9f4);border-color:#a47cf1;color:#7047c5;
+  box-shadow:0 2px 8px rgba(139,92,246,.10);
+}
+.language-option input:focus-visible+span{box-shadow:0 0 0 3px rgba(139,92,246,.25)}
+.language-option span:hover{border-color:#b49aed;transform:translateY(-1px)}
+
+.hint{font-size:12px;color:var(--muted-2);line-height:1.45}
+
+.checkbox-line{display:flex;align-items:center;gap:8px;min-height:38px;padding:0 2px}
+.checkbox-line label{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:#49404f;cursor:pointer}
+.checkbox-line input{width:auto;accent-color:#8b5cf6}
+
+.range-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* KEYWORD CHIPS */
+.kw-group{
+  border:1px solid #e4daf3;border-radius:11px;padding:10px 12px;
+  background:linear-gradient(135deg,rgba(139,92,246,.05),rgba(236,72,153,.03)),#fdfcff;
+}
+.kw-group+.kw-group{margin-top:8px}
+.kw-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.kw-lang{font-size:12px;font-weight:800;padding:2px 9px;border-radius:12px;background:#efe8ff;color:#7752c8}
+.kw-count{font-size:11.5px;color:var(--muted-2)}
+.kw-count.full{color:#a2762f}
+.kw-box{
+  display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:42px;padding:6px;
+  border:1px dashed #cdbcf0;border-radius:9px;background:linear-gradient(180deg,#fff,#fbf8ff);cursor:text;
+}
+.kw-box:focus-within{border-style:solid;border-color:#9a7af5;box-shadow:0 0 0 3px rgba(139,92,246,.09)}
+.chip{
+  display:inline-flex;align-items:center;gap:4px;padding:4px 4px 4px 11px;
+  border:1px solid #cdbcf0;border-radius:999px;
+  background:linear-gradient(135deg,#ede5ff,#fce9f4);color:#7047c5;font-size:12.5px;font-weight:700;
+}
+.chip-x{
+  width:19px;height:19px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:transparent;color:#8a6ad8;font-size:15px;line-height:1;
+}
+.chip-x:hover:not(:disabled){background:rgba(139,92,246,.18);color:#6544d4;transform:none}
+.kw-input{flex:1;min-width:160px;border:0;background:transparent;padding:5px 4px;font-size:13px}
+.kw-input:focus{border:0;box-shadow:none}
+.kw-input:disabled{cursor:not-allowed}
+
+/* SEARCH DEPTH */
+.depth-box{
+  display:grid;grid-template-columns:1.25fr 1fr;gap:22px;padding:15px 17px;
+  border:1px solid #e4daf3;border-radius:11px;
+  background:linear-gradient(135deg,rgba(139,92,246,.05),rgba(236,72,153,.03)),#fdfcff;
+}
+.depth-label{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#62536f}
+.depth-value{padding:1px 10px;border-radius:12px;background:#efe8ff;color:#7752c8;font-size:12.5px;font-weight:800}
+.depth-slider{
+  -webkit-appearance:none;appearance:none;width:100%;height:6px;margin:14px 0 8px;padding:0;
+  border:0;border-radius:6px;background:linear-gradient(90deg,#d9ccf7,#f3d3e7);cursor:pointer;
+}
+.depth-slider:focus{box-shadow:none}
+.depth-slider::-webkit-slider-thumb{
+  -webkit-appearance:none;width:18px;height:18px;border-radius:50%;
+  background:linear-gradient(135deg,#7c4fe8,#a855f7);border:3px solid #fff;
+  box-shadow:0 1px 5px rgba(91,65,150,.4);cursor:pointer;
+}
+.depth-slider::-moz-range-thumb{
+  width:14px;height:14px;border-radius:50%;
+  background:linear-gradient(135deg,#7c4fe8,#a855f7);border:3px solid #fff;
+  box-shadow:0 1px 5px rgba(91,65,150,.4);cursor:pointer;
+}
+.depth-slider:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px rgba(139,92,246,.28)}
+.depth-scale{display:flex;justify-content:space-between;color:var(--muted-2);font-size:11px;margin-bottom:8px}
+.depth-tips{display:flex;flex-direction:column;gap:10px;justify-content:center}
+.tip{padding:2px 0 2px 12px;border-left:3px solid #a47cf1;font-size:12.5px;line-height:1.5;color:#665b72}
+.tip b{color:#7047c5}
+
+/* ESTIMATE + BUTTONS */
+.est{
+  margin-top:16px;font-size:12.5px;color:#665b72;
+  background:linear-gradient(90deg,#f4efff,#fdf0f8);border:1px solid #e7ddf4;border-radius:8px;padding:10px 12px;
+}
+.est.warn{background:#fff5df;color:#8a682b;border-color:#f1dba9}
+
+.buttons{display:flex;gap:9px;margin-top:16px;flex-wrap:wrap}
+
+button{border:none;border-radius:8px;padding:9px 16px;font-size:14px;font-weight:700;cursor:pointer;transition:.15s ease}
+button:hover:not(:disabled){transform:translateY(-1px)}
+button:focus-visible{outline:2px solid #9a7af5;outline-offset:2px}
+button:disabled{opacity:.5;cursor:not-allowed}
+
+.btn-primary{color:#fff;background:linear-gradient(135deg,#7c4fe8,#a855f7);box-shadow:0 4px 12px rgba(124,79,232,.18)}
+.btn-primary:hover:not(:disabled){background:linear-gradient(135deg,#7040dc,#9848ea)}
+.btn-secondary{background:#f3eef9;color:#665b72;border:1px solid #ded5e9}
+.btn-secondary:hover:not(:disabled){background:#ece4f5}
+.btn-success{background:linear-gradient(135deg,#30ad83,#26b9b5);color:#fff;box-shadow:0 4px 12px rgba(38,185,181,.13)}
+.btn-success:hover:not(:disabled){background:linear-gradient(135deg,#279b76,#20aaa7)}
+.btn-danger{background:#fff0f3;color:#a05d70;border:1px solid #f0d6de}
+.btn-danger:hover:not(:disabled){background:#ffe7ed}
+
+/* PROGRESS */
+.progress-wrap{display:none;margin-top:16px}
+.progress-bar{height:8px;background:#ebe6f1;border-radius:10px;overflow:hidden}
+.progress{
+  height:100%;width:0;
+  background:linear-gradient(90deg,#7c4fe8,#d946ef,#ec4899,#4f8cff,#20c7c9);
+  background-size:220% 100%;animation:progressGlow 4s linear infinite;transition:width .3s;
+}
+@keyframes progressGlow{0%{background-position:0% 50%}100%{background-position:220% 50%}}
+.status{margin-top:6px;font-size:12px;color:#81758e}
+.error{display:none;background:#fff0f3;color:#98586c;padding:12px;border-radius:8px;margin-top:12px;border:1px solid #f0d7df;font-size:13px;line-height:1.45}
+
+/* EXCLUDE KNOWN */
+.bl-card{margin-top:16px;border:1px solid #e4daf3;border-radius:11px;background:linear-gradient(135deg,rgba(139,92,246,.05),rgba(236,72,153,.03)),#fdfcff;overflow:hidden}
+.bl-card summary{list-style:none;display:flex;align-items:center;gap:10px;padding:12px 15px;cursor:pointer;font-size:13px;font-weight:800;color:#59466d}
+.bl-card summary::-webkit-details-marker{display:none}
+.bl-badge{font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:12px;background:#efe8ff;color:#7752c8}
+.bl-badge.on{background:linear-gradient(135deg,#7c4fe8,#a855f7);color:#fff}
+.bl-chev{margin-left:auto;color:#9a8fa6;transition:transform .15s}
+.bl-card[open] .bl-chev{transform:rotate(90deg)}
+.bl-body{padding:0 15px 14px}
+.bl-input{min-height:104px;font:12.5px/1.6 ui-monospace,Menlo,Consolas,monospace;background:linear-gradient(180deg,#fff,#fbf8ff);border:1px dashed #cdbcf0;border-radius:9px}
+.bl-input:focus{border-style:solid}
+.bl-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px}
+.bl-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bl-actions button{padding:6px 11px;font-size:12px}
+.bl-lib{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#665b72;cursor:pointer}
+.bl-lib input{width:auto;accent-color:#8b5cf6}
+
+/* STATS */
+.search-stats{
+  display:none;margin-top:16px;padding:14px;
+  background:linear-gradient(135deg,rgba(139,92,246,.035),rgba(236,72,153,.025)),#fcfbff;
+  border:1px solid #e6def0;border-radius:9px;
+}
+.search-stats.visible{display:block}
+.stats-title{display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none;margin-bottom:10px;font-size:12px;font-weight:800;color:#59466d}
+.stats-summary{font-weight:600;color:#9a8fa6;font-size:11px}
+.stats-chev{margin-left:auto;color:#9a8fa6;transition:transform .15s;transform:rotate(90deg)}
+.search-stats.collapsed .stats-chev{transform:rotate(0)}
+.search-stats.collapsed .stats-body{display:none}
+.search-stats.collapsed .stats-title{margin-bottom:0}
+.stats-section-title{margin:12px 0 7px;color:#897d95;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.35px}
+.stats-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.stats-grid.library-grid{grid-template-columns:repeat(3,1fr);max-width:60%}
+.stat-item{min-width:0;padding:9px 8px;background:#fff;border:1px solid #ebe4f1;border-radius:8px}
+.stat-label{color:#928696;font-size:10px;line-height:1.3;min-height:27px}
+.stat-value{margin-top:4px;color:#4d3e5c;font-size:16px;font-weight:800}
+.stat-item.final{background:linear-gradient(135deg,#eef9f5,#eff7ff);border-color:#d8e9e3}
+.stat-item.final .stat-value{color:#3d8b73}
+.stat-note{margin-top:9px;color:#918694;font-size:10.5px;line-height:1.4}
+
+.pipeline-wrap{margin-top:11px;border:1px solid #e8e1ee;border-radius:8px;overflow:auto;max-height:360px;background:#fff}
+.pipeline-table{width:100%;border-collapse:collapse;min-width:850px}
+.pipeline-table th{position:sticky;top:0;background:#f7f3fc;color:#766b80;font-size:10.5px;text-align:left;padding:8px;border-bottom:1px solid #e6dfee;z-index:1}
+.pipeline-table td{padding:7px 8px;border-bottom:1px solid #f0edf2;font-size:11px;color:#554b60;white-space:nowrap}
+.pipeline-table tr:last-child td{border-bottom:none}
+.pipeline-status{font-size:10px;color:#43a77e}
+.pipeline-status.failed{color:#d06a7f}
+.pipeline-keyword{max-width:220px;overflow:hidden;text-overflow:ellipsis}
+.pipeline-empty{padding:12px;color:#918894;font-size:11px}
+
+/* LIBRARY */
+.library-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  margin-bottom:10px;padding:11px 13px;
+  background:linear-gradient(90deg,#effaf6,#f1f5ff);border:1px solid #dbeae5;border-radius:8px;
+}
+.library-info{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.library-title{font-size:13px;font-weight:800;color:#526963}
+.library-count{display:inline-flex;align-items:center;justify-content:center;min-width:27px;height:23px;padding:0 8px;border-radius:13px;background:#ddf0e8;color:#3d876e;font-size:11.5px;font-weight:800}
+.library-meta{color:#7b8782;font-size:11.5px}
+.library-actions{display:flex;gap:7px}
+.library-actions button{padding:6px 10px;font-size:11.5px}
+.library-note{margin-bottom:18px;color:#8a828d;font-size:11.5px;line-height:1.45}
+
+/* RESULTS */
+.results-header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:13px;flex-wrap:wrap}
+.results-header h2{margin:0}
+.results-tools{display:flex;align-items:center;gap:8px}
+.results-tools select{width:auto;min-width:190px}
+.result-count{color:#8a818f;font-size:13px;font-weight:600}
+.search-summary{margin-top:5px;color:#938a97;font-size:11.5px}
+
+.result-status{display:inline-flex;align-items:center;margin-left:6px;padding:2px 6px;border-radius:10px;font-size:9.5px;font-weight:800;vertical-align:middle}
+.status-new{background:#e5f6ee;color:#41926f}
+.status-updated{background:#eee8ff;color:#7752c8}
+.status-saved{background:#f0edf3;color:#817786}
+
+.results-table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:9px}
+.results-table{width:100%;border-collapse:collapse;min-width:940px}
+.results-table th{background:#f8f5fc;color:#766d7c;font-size:11.5px;font-weight:800;text-align:left;padding:10px 12px;border-bottom:1px solid var(--border);white-space:nowrap}
+.results-table td{padding:11px 12px;border-bottom:1px solid #eeeaf0;font-size:13px;vertical-align:middle}
+.results-table tbody tr.creator-row{cursor:pointer;transition:background .12s ease}
+.results-table tbody tr.creator-row:hover{background:linear-gradient(90deg,#fcf9ff,#fffafd)}
+
+.creator-cell{min-width:270px}
+.creator-main{display:flex;align-items:center;gap:9px}
+.expand-icon{width:18px;height:18px;display:flex;align-items:center;justify-content:center;color:#8c8192;font-size:12px;transition:transform .15s ease;flex:none}
+.creator-name{font-size:13.5px;font-weight:800;color:#403747;line-height:1.35}
+.creator-link{display:block;margin-top:3px;color:#7758a5;text-decoration:none;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:270px}
+.creator-link:hover{color:#3d9e88;text-decoration:underline}
+.number{font-weight:800;color:#413b45;white-space:nowrap}
+.relevance{display:inline-flex;align-items:center;justify-content:center;min-width:48px;padding:4px 8px;border-radius:14px;background:linear-gradient(135deg,#eee7ff,#fce8f5);color:#7650c8;font-size:11.5px;font-weight:800}
+
+.language-signal{display:inline-flex;align-items:center;justify-content:center;min-width:52px;padding:4px 8px;border-radius:14px;font-size:10.5px;font-weight:800}
+.signal-strong{background:#e6f8f0;color:#3d9270}
+.signal-search{background:#edf3ff;color:#4e78c6}
+.signal-unknown{background:#f1edf5;color:#81758a}
+.signal-mixed{background:#fff3dc;color:#a2762f}
+
+.last-active{white-space:nowrap;color:#514a56}
+.contact{max-width:190px;color:#5e5663;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:inline-block}
+.contact.email{color:#4e8776}
+
+.detail-row{display:none;background:#fcfbfd}
+.detail-row.open{display:table-row}
+.detail-row td{padding:0;border-bottom:1px solid #e9e5eb}
+.detail-inner{padding:13px 18px 15px 48px;display:grid;grid-template-columns:repeat(4,1fr);gap:14px 24px}
+.detail-item{min-width:0}
+.detail-item.full{grid-column:1/-1}
+.detail-label{color:#8b828f;font-size:11px;font-weight:800;margin-bottom:4px;text-transform:uppercase;letter-spacing:.2px}
+.detail-value{color:#4b444f;font-size:12.5px;line-height:1.45;word-break:break-word}
+.description{max-height:90px;overflow:auto;white-space:pre-wrap}
+.keyword-list,.history-value{display:flex;flex-wrap:wrap;gap:5px}
+.keyword-tag{display:inline-block;background:#f0ebff;color:#7257a4;border-radius:12px;padding:3px 8px;font-size:11px}
+.history-chip{display:inline-flex;align-items:center;padding:3px 8px;border-radius:12px;background:#eaf7f3;color:#637a73;font-size:11px}
+
+.empty{text-align:center;padding:42px 20px;color:#89818e;font-size:13px}
+
+/* PAGER */
+.pager{display:flex;align-items:center;justify-content:center;gap:12px;margin:12px 0}
+.pager button{padding:6px 12px;font-size:12px}
+.pager-info{color:var(--muted);font-size:12px}
+
+/* RESPONSIVE */
+@media(max-width:1050px){
+  .stats-grid{grid-template-columns:repeat(4,1fr)}
+  .stats-grid.library-grid{max-width:100%}
+}
+@media(max-width:900px){
+  .search-grid{grid-template-columns:1fr 1fr}
+  .detail-inner{grid-template-columns:1fr 1fr}
+  .stats-grid{grid-template-columns:repeat(3,1fr)}
+  .depth-box{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+  header{padding:18px 20px}
+  .container{padding:0 12px;margin-top:15px}
+  .panel{padding:15px}
+  .search-grid{grid-template-columns:1fr}
+  .field.full{grid-column:auto}
+  .detail-inner{grid-template-columns:1fr;padding-left:18px}
+  .detail-item.full{grid-column:auto}
+  .results-tools,.results-tools select{width:100%}
+  .library-bar{align-items:flex-start}
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .stats-grid.library-grid{grid-template-columns:1fr 1fr}
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>YouTube Creator Finder</h1>
+  <p>Find relevant creators by language, topic and channel performance.</p>
+</header>
+
+<div class="container">
+
+<div class="panel">
+
+<h2>Creator Search</h2>
+
+<div class="search-grid">
+
+<div class="field full">
+<span class="field-label">Target Language</span>
+<div class="language-group" id="langGroup">
+<label class="language-option"><input type="checkbox" value="de" checked><span>German</span></label>
+<label class="language-option"><input type="checkbox" value="es"><span>Spanish</span></label>
+<label class="language-option"><input type="checkbox" value="fr"><span>French</span></label>
+<label class="language-option"><input type="checkbox" value="pt"><span>Portuguese</span></label>
+<label class="language-option"><input type="checkbox" value="zh"><span>Chinese</span></label>
+<label class="language-option"><input type="checkbox" value="ja"><span>Japanese</span></label>
+<label class="language-option"><input type="checkbox" value="ko"><span>Korean</span></label>
+</div>
+<div class="hint">
+Language is detected from each channel's text (description and recent titles), not only from YouTube metadata. "Language Filter" below sets how strict that is.
+</div>
+</div>
+
+<div class="field full">
+<span class="field-label">Topics &amp; Keywords</span>
+<div id="kwGroups"></div>
+<div class="hint">
+Up to 5 per language. Press Enter to add, click × to remove.
+</div>
+</div>
+
+<div class="field">
+<span class="field-label">Subscribers</span>
+<div class="range-grid">
+<input type="number" id="minSubs" value="1000" min="0" placeholder="Minimum" aria-label="Minimum subscribers">
+<input type="number" id="maxSubs" value="1000000" min="0" placeholder="Maximum" aria-label="Maximum subscribers">
+</div>
+</div>
+
+<div class="field">
+<label for="activeDays">Active Within (days)</label>
+<input type="number" id="activeDays" value="90" min="0">
+<div class="hint">Last long-form video within this many days. 0 = off.</div>
+</div>
+
+<div class="field">
+<span class="field-label">Video Type</span>
+<div class="checkbox-line">
+<label><input type="checkbox" id="noShorts" checked> Exclude Shorts</label>
+</div>
+<div class="hint">Stats are based on long-form videos.</div>
+</div>
+<div class="field">
+<label for="langStrict">Language Filter</label>
+<select id="langStrict">
+<option value="loose">Loose — drop only clear mismatches</option>
+<option value="standard" selected>Standard — keep only with evidence</option>
+<option value="strict">Strict — only confirmed target language</option>
+</select>
+<div class="hint">Judged from each channel's description and recent video titles. Standard keeps a channel only with evidence of the target language. Too many real creators dropped (e.g. their descriptions are mostly English)? Switch to Loose.</div>
+</div>
+
+<div class="field full depth-box">
+
+<div>
+<div class="depth-label">
+<label for="targetCount">Search Depth</label>
+<span class="depth-value" id="depthValue">70</span>
+</div>
+<input type="range" id="targetCount" class="depth-slider" value="70" min="30" max="200" step="10">
+<div class="depth-scale"><span>30 · light</span><span>200 · deep</span></div>
+<div class="hint">
+Checks up to <b id="depthPool">420</b> channels. Every creator that matches is shown and exported.
+</div>
+</div>
+
+<div class="depth-tips">
+<div class="tip"><b>Low on quota?</b> Slide left (around 50) to use about half.</div>
+<div class="tip"><b>New keywords?</b> Try a small search first, then slide right for more.</div>
+</div>
+
+</div>
+
+</div>
+
+<details class="bl-card" id="blCard">
+<summary>
+<span>Exclude Known Channels</span>
+<span class="bl-badge" id="blBadge">Optional</span>
+<span class="bl-chev">›</span>
+</summary>
+<div class="bl-body">
+<textarea id="blInput" class="bl-input" spellcheck="false"
+placeholder="One per line — channel name or Channel ID (UC…)&#10;Mixed input is fine&#10;Lines starting with # are ignored"></textarea>
+<div class="bl-foot">
+<span class="hint" id="blCount">0 IDs · 0 names</span>
+<div class="bl-actions">
+<label class="bl-lib"><input type="checkbox" id="blLib" checked> Skip creators already in local library</label>
+<button type="button" class="btn-secondary" onclick="$('blFile').click()">Import TXT / CSV</button>
+<button type="button" class="btn-secondary" onclick="$('blInput').value='';onBlChange()">Clear</button>
+<input type="file" id="blFile" accept=".txt,.csv" hidden>
+</div>
+</div>
+<div class="hint" style="margin-top:8px">
+These channels are skipped before analysis, so they cost no quota. Channel IDs (UC…) match most reliably.
+</div>
+</div>
+</details>
+
+<div class="est" id="est"></div>
+
+<div class="buttons">
+<button type="button" class="btn-primary" id="searchBtn" onclick="startSearch()">Start Search</button>
+<button type="button" class="btn-secondary" onclick="clearResults()">Clear</button>
+<button type="button" class="btn-success" onclick="exportCSV()">Export CSV</button>
+</div>
+
+<div class="progress-wrap" id="progressWrap">
+<div class="progress-bar"><div class="progress" id="progress"></div></div>
+<div class="status" id="status">Preparing...</div>
+</div>
+
+<div class="search-stats" id="searchStats">
+
+<div class="stats-title" onclick="toggleStats()">
+<span>Search Statistics</span>
+<span class="stats-summary" id="statsSummary"></span>
+<span class="stats-chev">›</span>
+</div>
+
+<div class="stats-body" id="statsBody">
+
+<div class="stats-section-title">Discovery pipeline</div>
+<div class="stats-grid">
+<div class="stat-item"><div class="stat-label">Search Combos</div><div class="stat-value" id="statCombos">0</div></div>
+<div class="stat-item"><div class="stat-label">API Video Results</div><div class="stat-value" id="statSearchResults">0</div></div>
+<div class="stat-item"><div class="stat-label">Unique Videos</div><div class="stat-value" id="statUniqueVideos">0</div></div>
+<div class="stat-item"><div class="stat-label">Unique Channels</div><div class="stat-value" id="statUniqueChannels">0</div></div>
+<div class="stat-item"><div class="stat-label">Analysis Candidates</div><div class="stat-value" id="statAnalysisCandidates">0</div></div>
+</div>
+
+<div class="stats-section-title">Filter funnel</div>
+<div class="stats-grid">
+<div class="stat-item"><div class="stat-label">Passed Subscriber</div><div class="stat-value" id="statSubscribers">0</div></div>
+<div class="stat-item"><div class="stat-label">Passed Activity</div><div class="stat-value" id="statActivity">0</div></div>
+<div class="stat-item"><div class="stat-label">Passed Language</div><div class="stat-value" id="statLanguage">0</div></div>
+<div class="stat-item"><div class="stat-label">Qualified Creators</div><div class="stat-value" id="statQualified">0</div></div>
+<div class="stat-item final"><div class="stat-label">Final Creators</div><div class="stat-value" id="statFinal">0</div></div>
+</div>
+
+<div class="stats-section-title">Library</div>
+<div class="stats-grid library-grid">
+<div class="stat-item"><div class="stat-label">New</div><div class="stat-value" id="statNew">0</div></div>
+<div class="stat-item"><div class="stat-label">Updated</div><div class="stat-value" id="statUpdated">0</div></div>
+<div class="stat-item"><div class="stat-label">Library Total</div><div class="stat-value" id="statLibrary">0</div></div>
+</div>
+
+<div class="stat-note" id="statNote"></div>
+
+<div class="pipeline-wrap">
+<table class="pipeline-table">
+<thead>
+<tr><th>Language</th><th>Keyword</th><th>API Videos</th><th>Pages</th><th>New Channels</th><th>Duplicate / Excluded</th><th>Status</th></tr>
+</thead>
+<tbody id="pipelineBody">
+<tr><td colspan="7" class="pipeline-empty">Search pipeline details will appear here.</td></tr>
+</tbody>
+</table>
+</div>
+
+</div>
+</div>
+
+<div class="error" id="error"></div>
+
+</div>
+
+<div class="panel">
+
+<div class="library-bar">
+<div class="library-info">
+<span class="library-title">Local Creator Library</span>
+<span class="library-count" id="libraryCount">0</span>
+<span class="library-meta" id="libraryMeta">Saved in this browser</span>
+</div>
+<div class="library-actions">
+<button type="button" class="btn-secondary" onclick="exportLibraryCSV()">Export Library</button>
+<button type="button" class="btn-danger" onclick="clearCreatorLibrary()">Clear Library</button>
+</div>
+</div>
+
+<div class="library-note">
+Creators are deduplicated by YouTube Channel ID. Existing creators are updated when found again instead of being saved twice.
+</div>
+
+<div class="results-header">
+<div>
+<h2>Creators Found <span class="result-count" id="resultCount">0</span></h2>
+<div class="search-summary" id="searchSummary"></div>
+</div>
+<div class="results-tools">
+<select id="sortBy" onchange="curPage=1;renderResults()" aria-label="Sort results">
+<option value="similarity">Sort: Keyword Relevance</option>
+<option value="subscribers">Sort: Subscribers</option>
+<option value="medianViews">Sort: Median Views</option>
+<option value="avgViews">Sort: Avg Views</option>
+<option value="lastPub">Sort: Last Active</option>
+</select>
+</div>
+</div>
+
+<div id="results">
+<div class="empty">Run a search to find relevant creators.</div>
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+const WORKER_URL="https://curly-hat-3b7c.zhouhongjian.workers.dev/";
+const PROXY_SECRET="zhj123xyz789secret";
+
+const DEFAULT_PER_KEYWORD=50;
+const DEFAULT_PAGES=2;
+const DEFAULT_QUOTA_LIMIT=10000;
+
+const MAX_KEYWORDS_PER_LANGUAGE=5;
+const CANDIDATE_MULTIPLIER=6;
+const DEPTH_MIN=30;
+const DEPTH_MAX=200;
+const PAGE_SIZE=50;
+
+/* Smart-stop thresholds */
+const MAX_PAGES=6;
+const LOW_YIELD_NEW=3;
+const LOW_YIELD_PAGES=2;
+const DUP_RATE_HIGH=0.7;
+const DUP_PAGES=2;
+
+const BK="ycf_blacklist_v1";
+const KW_KEY="ycf_keywords_v2";
+const RL_MAP={zh:"zh-Hans"};
+
+const CK="ycf_cache_v3";
+const UK="ycf_usage_v1";
+const LK="ycf_creator_library_v1";
+
+const TTL=7*864e5;
+const STTL=864e5;
+const CONCURRENCY=5;
+
+const LANG_NAMES={de:"German",es:"Spanish",fr:"French",pt:"Portuguese",zh:"Chinese",ja:"Japanese",ko:"Korean"};
+
+const DEFAULT_KW={
+  de:["KI Video Generator","KI Videos erstellen","KI Videogenerator","Videos mit KI erstellen","KI Tools"],
+  fr:["générateur vidéo IA","vidéo IA"],
+  es:["herramientas IA video","generador video IA"]
+};
+
+let creators=[];
+let busy=false;
+let sess=0;
+let curPage=1;
+
+let cache=loadCache();
+let creatorLibrary=loadCreatorLibrary();
+let pipelineRows=[];
+let kwByLang=loadKw();
+
+const freshStats=()=>({
+  keywords:0,searchCombos:0,completedCombos:0,failedCombos:0,
+  apiSearchResults:0,uniqueVideos:0,uniqueChannels:0,analysisCandidates:0,
+  passedSubscribers:0,passedActivity:0,passedLanguage:0,
+  qualifiedCreators:0,finalCreators:0,
+  libraryNew:0,libraryUpdated:0,libraryTotal:0,blacklisted:0,languageDropped:0
+});
+
+let searchStats=freshStats();
+
+class QuotaError extends Error{}
+
+const $=id=>document.getElementById(id);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+
+const num=(id,d)=>{
+  const v=$(id).value;
+  return v===""||isNaN(v)?d:Number(v);
+};
+
+const getChecked=id=>[...document.querySelectorAll("#"+id+" input:checked")].map(i=>i.value);
+
+function formatNumber(n){
+  n=Number(n);
+  if(!n||isNaN(n))return"0";
+  if(n>=1e9)return(n/1e9).toFixed(1)+"B";
+  if(n>=1e6)return(n/1e6).toFixed(1)+"M";
+  if(n>=1e3)return(n/1e3).toFixed(1)+"K";
+  return Math.round(n).toLocaleString("en-US");
+}
+
+function escapeHTML(s){
+  return s==null?"":String(s)
+    .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;").replace(/'/g,"&#039;");
+}
+
+function median(a){
+  const s=a.map(Number).filter(x=>!isNaN(x)).sort((x,y)=>x-y);
+  if(!s.length)return 0;
+  const m=s.length>>1;
+  return s.length%2?s[m]:(s[m-1]+s[m])/2;
+}
+
+function extractEmail(t){
+  const m=(t||"").match(/[\w.+-]+@[\w-]+\.[\w\.-]+/g);
+  return m?[...new Set(m)].slice(0,3).join(", "):"";
+}
+
+const parseDur=s=>{
+  const m=/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(s||"");
+  return m?(+m[1]||0)*3600+(+m[2]||0)*60+(+m[3]||0):0;
+};
+
+function normalizeText(s){
+  return String(s||"")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g,"")
+    .replace(/[-_/|]+/g," ")
+    .replace(/[^\p{L}\p{N}\s]/gu," ")
+    .replace(/\s+/g," ")
+    .trim();
+}
+
+/* =========================================================
+   KEYWORDS (per language, shown as removable chips)
+========================================================= */
+
+function loadKw(){
+  try{
+    const p=JSON.parse(localStorage.getItem(KW_KEY));
+    if(p&&typeof p==="object")return{...DEFAULT_KW,...p};
+  }catch(e){}
+  return{...DEFAULT_KW};
+}
+
+function saveKw(){
+  try{localStorage.setItem(KW_KEY,JSON.stringify(kwByLang));}catch(e){}
+}
+
+const kwFor=l=>(kwByLang[l]||[]).slice(0,MAX_KEYWORDS_PER_LANGUAGE);
+
+/* Round-robin across languages so one language cannot fill the pool first */
+function comboList(){
+  const lists=getChecked("langGroup").map(l=>kwFor(l).map(kw=>({lang:l,kw})));
+  const out=[];
+  const max=Math.max(0,...lists.map(x=>x.length));
+  for(let i=0;i<max;i++)lists.forEach(x=>{if(x[i])out.push(x[i]);});
+  return out;
+}
+
+function boxHTML(l){
+  const list=kwByLang[l]||[];
+  const full=list.length>=MAX_KEYWORDS_PER_LANGUAGE;
+  return list.map((k,i)=>
+    `<span class="chip">${escapeHTML(k)}<button type="button" class="chip-x" data-lang="${l}" data-i="${i}" aria-label="Remove ${escapeHTML(k)}">×</button></span>`
+  ).join("")+
+  `<input class="kw-input" data-lang="${l}" spellcheck="false" ${full?"disabled":""} placeholder="${full?"Limit reached":"Type a keyword, press Enter"}" aria-label="Add keyword">`;
+}
+
+function updateKwCount(l){
+  const el=$("kwc-"+l);
+  if(!el)return;
+  const n=(kwByLang[l]||[]).length;
+  el.textContent=`${n} / ${MAX_KEYWORDS_PER_LANGUAGE}`;
+  el.classList.toggle("full",n>=MAX_KEYWORDS_PER_LANGUAGE);
+}
+
+function renderBox(l,focus){
+  const box=document.querySelector(`.kw-box[data-lang="${l}"]`);
+  if(!box)return;
+  const old=box.querySelector(".kw-input");
+  const v=old?old.value:"";
+  box.innerHTML=boxHTML(l);
+  const inp=box.querySelector(".kw-input");
+  inp.value=v;
+  updateKwCount(l);
+  if(focus&&!inp.disabled)inp.focus();
+}
+
+function renderKw(){
+  const langs=getChecked("langGroup");
+  $("kwGroups").innerHTML=langs.length
+    ?langs.map(l=>`
+<div class="kw-group">
+  <div class="kw-head"><span class="kw-lang">${escapeHTML(LANG_NAMES[l]||l)}</span><span class="kw-count" id="kwc-${l}"></span></div>
+  <div class="kw-box" data-lang="${l}">${boxHTML(l)}</div>
+</div>`).join("")
+    :'<div class="hint">Select at least one language to add keywords.</div>';
+  langs.forEach(updateKwCount);
+}
+
+function addKw(l,text){
+  const cur=[...(kwByLang[l]||[])];
+  let changed=false;
+  String(text||"").split(/[\n,;]+/).forEach(t=>{
+    t=t.trim();
+    if(!t||cur.length>=MAX_KEYWORDS_PER_LANGUAGE)return;
+    if(cur.some(x=>x.toLowerCase()===t.toLowerCase()))return;
+    cur.push(t);
+    changed=true;
+  });
+  if(changed){kwByLang[l]=cur;saveKw();}
+  return changed;
+}
+
+function commitKw(inp,focus){
+  const l=inp.dataset.lang;
+  addKw(l,inp.value);
+  inp.value="";
+  renderBox(l,focus);
+  updateEst();
+}
+
+function removeKwAt(l,i){
+  const cur=[...(kwByLang[l]||[])];
+  cur.splice(i,1);
+  kwByLang[l]=cur;
+  saveKw();
+  renderBox(l,false);
+  updateEst();
+}
+
+/* =========================================================
+   SEARCH STATISTICS
+========================================================= */
+
+function toggleStats(){
+  $("searchStats").classList.toggle("collapsed");
+}
+
+function resetSearchStats(){
+  searchStats=freshStats();
+  searchStats.libraryTotal=libraryCount();
+  pipelineRows=[];
+  renderPipeline();
+  updateSearchStats();
+}
+
+function updateSearchStats(){
+  const s=searchStats;
+  const map={
+    statCombos:s.searchCombos,statSearchResults:s.apiSearchResults,
+    statUniqueVideos:s.uniqueVideos,statUniqueChannels:s.uniqueChannels,
+    statAnalysisCandidates:s.analysisCandidates,statSubscribers:s.passedSubscribers,
+    statActivity:s.passedActivity,statLanguage:s.passedLanguage,
+    statQualified:s.qualifiedCreators,statFinal:s.finalCreators,
+    statNew:s.libraryNew,statUpdated:s.libraryUpdated,statLibrary:s.libraryTotal
+  };
+  Object.entries(map).forEach(([id,v])=>{
+    const el=$(id);
+    if(el)el.textContent=Number(v||0).toLocaleString("en-US");
+  });
+
+  $("searchStats").classList.add("visible");
+  $("statsSummary").textContent=s.uniqueChannels?`${s.uniqueChannels} channels · ${s.finalCreators} final`:"";
+
+  const L=n=>Number(n||0).toLocaleString("en-US");
+  $("statNote").textContent=s.apiSearchResults
+    ?`${s.searchCombos} search combos · ${L(s.apiSearchResults)} API video results → ${L(s.uniqueVideos)} unique videos → ${L(s.uniqueChannels)} unique channels → ${L(s.analysisCandidates)} analysis candidates → ${L(s.qualifiedCreators)} qualified → ${L(s.finalCreators)} shown.`
+    :"";
+  if(s.languageDropped)$("statNote").textContent+=` ${s.languageDropped} dropped by the language filter.`;
+  if(s.blacklisted)$("statNote").textContent+=` ${s.blacklisted} known channels excluded before analysis.`;
+
+  renderPipeline();
+}
+
+function renderPipeline(){
+  const body=$("pipelineBody");
+  if(!body)return;
+  if(!pipelineRows.length){
+    body.innerHTML='<tr><td colspan="7" class="pipeline-empty">Search pipeline details will appear here.</td></tr>';
+    return;
+  }
+  body.innerHTML=pipelineRows.map(r=>`
+<tr>
+<td>${escapeHTML((r.lang||"").toUpperCase())}</td>
+<td class="pipeline-keyword" title="${escapeHTML(r.kw)}">${escapeHTML(r.kw)}</td>
+<td>${formatNumber(r.api)}</td>
+<td>${r.pages}</td>
+<td>${r.added}</td>
+<td>${r.dup} / ${r.excl}</td>
+<td class="pipeline-status ${r.failed?"failed":""}">${r.failed?"Failed":r.completed?"Stopped: "+escapeHTML(r.reason):"Running…"}</td>
+</tr>`).join("");
+}
+
+/* =========================================================
+   LIBRARY
+========================================================= */
+
+function loadCreatorLibrary(){
+  try{
+    const p=JSON.parse(localStorage.getItem(LK));
+    return p&&typeof p==="object"?p:{};
+  }catch(e){return{};}
+}
+
+function saveCreatorLibrary(){
+  try{
+    localStorage.setItem(LK,JSON.stringify(creatorLibrary));
+    updateLibraryUI();
+    return true;
+  }catch(e){
+    showError("The local Creator Library could not be saved. Your browser's local storage may be full.");
+    return false;
+  }
+}
+
+function saveCreatorToLibrary(c){
+  if(!c||!c.channelId)return"new";
+  const id=c.channelId;
+  const now=new Date().toISOString();
+  const existing=creatorLibrary[id];
+  const current=[
+    ...(Array.isArray(c.searchKeywords)?c.searchKeywords:[]),
+    ...(Array.isArray(c.foundKeywords)?c.foundKeywords:[])
+  ];
+
+  if(existing){
+    const historical=Array.isArray(existing.historicalKeywords)?existing.historicalKeywords:[];
+    creatorLibrary[id]={
+      ...existing,...c,
+      firstFound:existing.firstFound||now,
+      lastSeen:now,
+      timesFound:Number(existing.timesFound||0)+1,
+      historicalKeywords:[...new Set([...historical,...current].filter(Boolean))]
+    };
+    return"updated";
+  }
+
+  creatorLibrary[id]={
+    ...c,
+    firstFound:now,lastSeen:now,timesFound:1,
+    historicalKeywords:[...new Set(current)]
+  };
+  return"new";
+}
+
+function syncCreatorsToLibrary(){
+  let n=0,u=0;
+  creators.forEach(c=>{
+    const existed=!!creatorLibrary[c.channelId];
+    const status=saveCreatorToLibrary(c);
+    c.libraryStatus=existed?"updated":"new";
+    const s=creatorLibrary[c.channelId];
+    if(s){
+      c.firstFound=s.firstFound;
+      c.lastSeen=s.lastSeen;
+      c.timesFound=s.timesFound;
+      c.historicalKeywords=s.historicalKeywords||[];
+    }
+    status==="new"?n++:u++;
+  });
+  saveCreatorLibrary();
+  return{newCount:n,updatedCount:u};
+}
+
+function clearCreatorLibrary(){
+  if(!Object.keys(creatorLibrary).length){
+    alert("The local Creator Library is already empty.");
+    return;
+  }
+  if(!confirm(`Delete all ${libraryCount()} saved creators from this browser?\n\nThis does not affect YouTube or your API cache.`))return;
+
+  creatorLibrary={};
+  try{localStorage.removeItem(LK);}catch(e){}
+
+  creators.forEach(c=>{
+    c.libraryStatus="new";
+    c.firstFound="";
+    c.lastSeen="";
+    c.timesFound=0;
+    c.historicalKeywords=[];
+  });
+
+  updateLibraryUI();
+  renderResults();
+}
+
+function libraryCount(){
+  return Object.keys(creatorLibrary).length;
+}
+
+function updateLibraryUI(){
+  const c=libraryCount();
+  $("libraryCount").textContent=c.toLocaleString("en-US");
+  $("libraryMeta").textContent=c?"Saved in this browser":"No creators saved yet";
+}
+
+/* =========================================================
+   CACHE
+========================================================= */
+
+function loadCache(){
+  try{return JSON.parse(localStorage.getItem(CK))||{};}
+  catch(e){return{};}
+}
+
+function saveCache(){
+  for(let i=0;i<2;i++){
+    try{
+      localStorage.setItem(CK,JSON.stringify(cache));
+      break;
+    }catch(e){
+      Object.keys(cache)
+        .sort((a,b)=>cache[a].t-cache[b].t)
+        .slice(0,Math.ceil(Object.keys(cache).length/2))
+        .forEach(x=>delete cache[x]);
+    }
+  }
+  updateEst();
+}
+
+/* =========================================================
+   QUOTA
+========================================================= */
+
+const pacificDay=()=>new Date().toLocaleDateString("en-CA",{timeZone:"America/Los_Angeles"});
+
+function dayUsed(){
+  try{
+    const u=JSON.parse(localStorage.getItem(UK));
+    return u&&u.d===pacificDay()?u.n:0;
+  }catch(e){return 0;}
+}
+
+function addUsage(n){
+  sess+=n;
+  try{
+    localStorage.setItem(UK,JSON.stringify({d:pacificDay(),n:dayUsed()+n}));
+  }catch(e){}
+}
+
+/* =========================================================
+   API
+========================================================= */
+
+async function api(endpoint,params){
+  const u=new URLSearchParams({endpoint});
+  Object.entries(params).forEach(([k,v])=>{
+    if(v!=null&&v!=="")u.set(k,v);
+  });
+
+  addUsage(endpoint==="search"?100:1);
+
+  const res=await fetch(WORKER_URL+"?"+u,{headers:{"X-Pro-Token":PROXY_SECRET}});
+  const raw=await res.text();
+
+  let d;
+  try{d=JSON.parse(raw);}
+  catch(e){throw new Error(raw||"Worker returned non-JSON data");}
+
+  if(!res.ok){
+    const reason=d?.error?.errors?.[0]?.reason||"";
+    if(reason==="quotaExceeded"||reason==="dailyLimitExceeded"){
+      throw new QuotaError("YouTube API quota exceeded.");
+    }
+    throw new Error(d?.error?.message||"YouTube API request failed.");
+  }
+  return d;
+}
+
+/* =========================================================
+   VIDEO SEARCH
+   Besides channel IDs we remember the language in which a
+   channel was discovered; it stays a useful language signal
+   even when the channel's own metadata says "en" or is empty.
+========================================================= */
+
+async function searchKw(kw,perKw,lang,onPage,poolFull,kwEnough){
+  const vids=new Set();
+  let token="",resultCount=0,pages=0,newTotal=0,lowRun=0,dupRun=0,reason="page cap";
+
+  for(let p=0;p<MAX_PAGES;p++){
+    if(poolFull()){reason="global pool full";break;}
+
+    const key=`s4:VIDEO|${lang}|${perKw}|${kw}|${p}`;
+    let c=cache[key];
+
+    if(!(c&&Date.now()-c.t<STTL)||!Array.isArray(c.chs)){
+      const r=await api("search",{
+        part:"snippet",q:kw,type:"video",maxResults:perKw,
+        order:"relevance",relevanceLanguage:RL_MAP[lang]||lang,pageToken:token
+      });
+      const items=r.items||[];
+      const seen=new Map();
+      items.forEach(i=>{
+        const id=i.snippet?.channelId;
+        if(id&&!seen.has(id))seen.set(id,i.snippet?.channelTitle||"");
+      });
+      c=cache[key]={
+        t:Date.now(),
+        next:r.nextPageToken||"",
+        resultCount:items.length,
+        videoIds:[...new Set(items.map(i=>i.id?.videoId).filter(Boolean))],
+        chs:[...seen].map(([id,title])=>({id,title}))
+      };
+    }
+
+    resultCount+=Number(c.resultCount||0);
+    (c.videoIds||[]).forEach(id=>vids.add(id));
+    pages++;
+
+    const r2=onPage(c.chs);
+    newTotal+=r2.added;
+    lowRun=r2.added<LOW_YIELD_NEW?lowRun+1:0;
+    dupRun=(r2.dup+r2.excl)/Math.max(1,r2.total)>=DUP_RATE_HIGH?dupRun+1:0;
+    token=c.next||"";
+
+    if(poolFull())reason="global pool full";
+    else if(newTotal>=kwEnough)reason="enough new channels";
+    else if(lowRun>=LOW_YIELD_PAGES)reason="low-yield pages";
+    else if(dupRun>=DUP_PAGES)reason="high duplicate rate";
+    else if(!token)reason="no more pages";
+    else continue;
+
+    break;
+  }
+
+  return{videoIds:[...vids],resultCount,pages,newTotal,reason};
+}
+
+/* ---------- Blacklist ---------- */
+
+function parseBlacklist(text){
+  const ids=new Set(),names=new Set();
+  String(text||"").split(/\r?\n/).forEach(line=>{
+    line=line.trim();
+    if(!line||line.startsWith("#"))return;
+    const m=line.match(/UC[\w-]{22}/g);
+    if(m){m.forEach(x=>ids.add(x));return;}
+    const n=normalizeText(line.replace(/^@/,""));
+    if(n)names.add(n);
+  });
+  return{
+    ids,names,
+    match:(id,title)=>ids.has(id)||(!!title&&names.has(normalizeText(title)))
+  };
+}
+
+function onBlChange(){
+  const b=parseBlacklist($("blInput").value);
+  $("blCount").textContent=`${b.ids.size} IDs · ${b.names.size} names`;
+  const on=b.ids.size+b.names.size>0;
+  $("blBadge").textContent=on?`${b.ids.size+b.names.size} excluded`:"Optional";
+  $("blBadge").classList.toggle("on",on);
+  try{localStorage.setItem(BK,$("blInput").value);}catch(e){}
+}
+
+function initBlacklist(){
+  try{$("blInput").value=localStorage.getItem(BK)||"";}catch(e){}
+  $("blInput").addEventListener("input",onBlChange);
+  $("blFile").addEventListener("change",async e=>{
+    const f=e.target.files[0];
+    if(!f)return;
+    const t=await f.text();
+    const cur=$("blInput").value.trim();
+    $("blInput").value=(cur?cur+"\n":"")+t.trim();
+    e.target.value="";
+    onBlChange();
+  });
+  onBlChange();
+}
+
+/* =========================================================
+   CHANNEL + VIDEO DATA
+========================================================= */
+
+async function loadChannels(ids){
+  const fresh=id=>cache["c:"+id]&&Date.now()-cache["c:"+id].t<TTL;
+  const need=ids.filter(id=>!fresh(id));
+
+  for(let i=0;i<need.length;i+=50){
+    const d=await api("channels",{
+      part:"snippet,statistics,contentDetails",
+      id:need.slice(i,i+50).join(",")
+    });
+
+    (d.items||[]).forEach(c=>{
+      cache["c:"+c.id]={
+        t:Date.now(),
+        info:{
+          id:c.id,
+          title:c.snippet?.title||"",
+          desc:c.snippet?.description||"",
+          country:c.snippet?.country||"",
+          lang:c.snippet?.defaultLanguage||"",
+          subs:c.statistics?.hiddenSubscriberCount?0:Number(c.statistics?.subscriberCount||0),
+          total:Number(c.statistics?.videoCount||0),
+          uploads:c.contentDetails?.relatedPlaylists?.uploads||""
+        }
+      };
+    });
+  }
+}
+
+async function loadVideos(e,maxDays=0){
+
+  if(e.vids&&Date.now()-e.vt<TTL)return e.vids;
+
+  /* Latest upload date (any type) older than the activity window: the latest long-form video is older too. */
+  const tooOld=iso=>maxDays>0&&iso!=null&&(!iso||Date.now()-new Date(iso)>maxDays*864e5);
+
+  if(e.pt&&Date.now()-e.pt<TTL&&tooOld(e.latestUp))return null;
+
+  if(!e.info.uploads){
+    e.vids=[];
+    e.vt=Date.now();
+    return e.vids;
+  }
+
+  const pl=await api("playlistItems",{
+    part:"contentDetails",
+    playlistId:e.info.uploads,
+    maxResults:50
+  });
+
+  const items=pl.items||[];
+  const dates=items.map(x=>x.contentDetails?.videoPublishedAt||"").filter(Boolean).sort();
+
+  /* "" = empty channel, null = dates unavailable (never skip on unknown data) */
+  e.latestUp=dates.length?dates[dates.length-1]:(items.length?null:"");
+  e.pt=Date.now();
+
+  if(tooOld(e.latestUp))return null;
+
+  const ids=items.map(x=>x.contentDetails?.videoId).filter(Boolean);
+  let vids=[];
+
+  if(ids.length){
+    const vd=await api("videos",{
+      part:"snippet,statistics,contentDetails",
+      id:ids.join(",")
+    });
+
+    vids=(vd.items||[]).map(v=>({
+      title:v.snippet?.title||"",
+      desc:(v.snippet?.description||"").slice(0,200),
+      pub:v.snippet?.publishedAt||"",
+      views:Number(v.statistics?.viewCount||0),
+      dur:parseDur(v.contentDetails?.duration),
+      lang:v.snippet?.defaultAudioLanguage||v.snippet?.defaultLanguage||""
+    }));
+  }
+
+  e.vids=vids;
+  e.vt=Date.now();
+  return vids;
+}
+
+/* =========================================================
+   LANGUAGE DETECTION + FILTER      (replaces the old "LANGUAGE SIGNAL" block)
+
+   Why: the old filter let every channel through, because the "discovery language"
+   is always the language you searched in. This version looks at the actual text.
+
+   Signals, most trusted first:
+   1. TEXT  - share of common function words in the channel description + recent
+              video titles/descriptions (Latin languages), or share of script
+              characters (Chinese / Japanese / Korean / other scripts). No API quota.
+   2. META  - channel defaultLanguage / video default(Audio)Language. Often empty
+              or wrong, so it supports the text signal but never overrules it.
+   The language a channel was FOUND in is not a signal.
+
+   Text verdict (with enough text):
+   target  - a target language reaches MIN_SHARE and is not beaten by another language
+   foreign - another language clearly wins, OR the text shows almost no trace of the target
+             language at all (this catches languages we have no word list for, e.g. Hindi/Hinglish)
+   unclear - too little text, or a borderline case
+
+   Strictness (select #langStrict):
+   loose    - keep unless text is foreign AND metadata does not say target (unclear is kept)
+   standard - keep only with evidence: text says target, or text is unclear but metadata says target
+   strict   - keep only when the text itself confirms a target language
+
+   To support another Latin-script language: add one row to STOP (accent-free words).
+   To tune: MIN_TEXT_LETTERS / CONFIDENT_LETTERS / MIN_SHARE / NO_SHARE / OTHER_WINS.
+========================================================= */
+
+const MIN_TEXT_LETTERS=60;     // less text than this -> "unclear"
+const CONFIDENT_LETTERS=200;   // with at least this much text, "no trace of the target language" is evidence
+const MIN_SHARE=0.08;          // target language needs this share of function words / script characters
+const NO_SHARE=0.03;           // below this (and enough text) the target language is considered absent
+const OTHER_WINS=1.3;          // another language must beat the target by this factor to win on its own
+
+/* Accent-free function words (text goes through normalizeText first). Prefer words that are
+   frequent in one language and rare in the others. */
+const STOP={
+  en:"the and is are with you your this that how of to it we my from what can will not be have about they was but or our if just all best new for".split(" "),
+  de:"der die das und ist nicht mit fur von zu den dem ein eine auf ich wir sie auch bei wie wird sind noch oder nach aus uber mehr im".split(" "),
+  es:"el los las que por con para del como mas pero muy esta este una es se su sus ya hay todo sin sobre entre".split(" "),
+  fr:"le les des du une est pas pour qui dans sur avec ce cette vous nous je au aux plus sont mais comment tout et ete etre".split(" "),
+  pt:"os as do da dos das em uma para com nao por mais se como mas ao voce ser tem foi sao muito isso esse".split(" ")
+};
+const STOPSET=Object.fromEntries(Object.entries(STOP).map(([l,w])=>[l,new Set(w)]));
+
+/* Script-based languages; "other" = scripts of languages this tool does not target (Hindi, Arabic, Russian, Thai...) */
+const SCRIPTS={
+  zh:/\p{Script=Han}/gu,
+  ja:/[\p{Script=Hiragana}\p{Script=Katakana}]/gu,
+  ko:/\p{Script=Hangul}/gu,
+  other:/[\p{Script=Devanagari}\p{Script=Arabic}\p{Script=Cyrillic}\p{Script=Thai}\p{Script=Hebrew}\p{Script=Greek}\p{Script=Bengali}\p{Script=Tamil}\p{Script=Telugu}\p{Script=Gujarati}\p{Script=Gurmukhi}\p{Script=Kannada}\p{Script=Malayalam}\p{Script=Georgian}\p{Script=Armenian}]/gu
+};
+
+const normalizeLang=l=>String(l||"").toLowerCase().trim().slice(0,2);
+
+/* Text used for detection: description + titles + short video descriptions */
+const languageSample=(info,vids)=>[info.desc,...(vids||[]).map(v=>v.title+" "+v.desc)].join(" ");
+
+/* -> {letters, scores:{de:.31, en:.04, other:0, ...}} (share of function words / script characters) */
+function detectLanguage(raw){
+  const text=String(raw||"").replace(/https?:\/\/\S+|[#@]\S+/g," ");
+  const letters=(text.match(/\p{L}/gu)||[]).length;
+  const scores={};
+  if(!letters)return{letters,scores};
+
+  for(const l in SCRIPTS)scores[l]=(text.match(SCRIPTS[l])||[]).length/letters;
+  if(scores.ja>=0.05)scores.zh=0;                    // Japanese text also contains Han characters
+
+  const words=normalizeText(text).split(" ").filter(Boolean);
+  for(const l in STOPSET)scores[l]=words.length?words.filter(w=>STOPSET[l].has(w)).length/words.length:0;
+  return{letters,scores};
+}
+
+/* -> {ok, known, level, score, source, detected, share}
+   level: strong (text+meta target) | text | meta | unknown | foreign | mixed
+   detected: best language code, "other" (unrecognised language), or "" (too little text) */
+function languageSignal(info,vids,selected,text,strictness="standard"){
+  if(!selected.length)return{ok:true,known:true,level:"none",score:0,source:"none",detected:"",share:0};
+
+  const det=detectLanguage(text);
+  const tShare=Math.max(0,...selected.map(l=>det.scores[l]||0));
+  const [oLang,oShare]=Object.entries(det.scores).filter(([l])=>!selected.includes(l)).sort((a,b)=>b[1]-a[1])[0]||["",0];
+
+  let verdict;
+  if(det.letters<MIN_TEXT_LETTERS)verdict="unclear";
+  else if(tShare>=MIN_SHARE&&tShare>=oShare)verdict="target";
+  else if(oShare>=MIN_SHARE&&oShare>tShare*OTHER_WINS)verdict="foreign";
+  else if(tShare<NO_SHARE&&det.letters>=CONFIDENT_LETTERS)verdict="foreign";
+  else verdict="unclear";
+
+  const top=Object.entries(det.scores).sort((a,b)=>b[1]-a[1])[0]||["",0];
+  const detected=det.letters<MIN_TEXT_LETTERS?"":(top[1]>=NO_SHARE?top[0]:"other");
+
+  const ch=normalizeLang(info.lang);
+  const vl=(vids||[]).slice(0,10).map(v=>normalizeLang(v.lang)).filter(Boolean);
+  const metaTarget=selected.includes(ch)||vl.some(l=>selected.includes(l));
+  const metaForeign=!metaTarget&&!!ch&&vl.length>0;   // channel language set AND videos have a language, none is a target
+
+  let level,score,source;
+  if(verdict==="target"){level=metaTarget?"strong":"text";score=metaTarget?100:90;source=metaTarget?"text+meta":"text";}
+  else if(verdict==="foreign"){level=metaTarget?"mixed":"foreign";score=metaTarget?35:0;source="text";}
+  else if(metaTarget){level="meta";score=80;source="meta";}
+  else if(metaForeign){level="foreign";score=0;source="meta";}
+  else{level="unknown";score=50;source="none";}
+
+  const ok=strictness==="strict"?verdict==="target"
+    :strictness==="loose"?!(verdict==="foreign"&&!metaTarget)
+    :verdict==="target"||(verdict==="unclear"&&metaTarget);
+
+  return{ok,known:level!=="unknown",level,score,source,detected,share:Math.max(tShare,oShare)};
+}
+
+/* =========================================================
+   RELEVANCE
+========================================================= */
+
+const STOPWORDS=new Set(["mit","und","der","die","das","fur","von","zu","de","la","le","les","des","du","el","los","las","en","con","para","por","y","et","pour","avec","um","uma","com","to","the","for","with","of","and","a","in","on"]);
+
+/* Keyword words without filler words ("mit", "de", "for"...) */
+function kwTokens(k){
+  const all=normalizeText(k).split(" ").filter(Boolean);
+  const core=all.filter(t=>!STOPWORDS.has(t));
+  return core.length?core:all;
+}
+
+function makeIndex(text){
+  const n=normalizeText(text);
+  return{n,words:new Set(n.split(" ").filter(Boolean)),c:n.replace(/ /g,"")};
+}
+
+/* Short words (KI, AI, IA) must match a whole word; longer ones may sit inside compounds (Videogenerator). */
+function tokenHit(ix,t){
+  return t.length<=3?ix.words.has(t):ix.c.includes(t);
+}
+
+/* A keyword matches when the exact phrase appears, or when every one of its words appears in any order. */
+function kwMatch(ix,k){
+  const phrase=normalizeText(k);
+  if(!phrase)return false;
+  if(ix.n.includes(phrase))return true;
+  const tk=kwTokens(k);
+  return tk.length>0&&tk.every(t=>tokenHit(ix,t));
+}
+
+function calcSimilarity(keywords,chDesc,vids){
+  if(!keywords.length)return 0;
+
+  const cd=makeIndex(chDesc);
+  const titles=vids.map(v=>makeIndex(v.title));
+  const descs=vids.map(v=>makeIndex(v.desc));
+
+  const scores=keywords.map(k=>{
+    if(!normalizeText(k))return 0;
+    const t=Math.min(1,titles.filter(x=>kwMatch(x,k)).length/3);
+    const d=Math.min(1,descs.filter(x=>kwMatch(x,k)).length/3);
+    return .6*t+.25*d+(kwMatch(cd,k)?.15:0);
+  }).sort((a,b)=>b-a);
+
+  const n=Math.min(5,keywords.length);
+  return clamp(Math.round(scores.slice(0,n).reduce((a,b)=>a+b,0)/n*100),0,100);
+}
+
+/* =========================================================
+   ESTIMATE
+========================================================= */
+
+function estimate(pagesPer=DEFAULT_PAGES){
+  const combos=comboList().length;
+  const target=clamp(num("targetCount",70),DEPTH_MIN,DEPTH_MAX);
+  const searches=combos*pagesPer;
+  const analysis=Math.min(
+    target*CANDIDATE_MULTIPLIER,
+    Math.max(target,Math.round(searches*DEFAULT_PER_KEYWORD*.5))
+  );
+  return searches*100+Math.ceil(analysis/50)+analysis*2;
+}
+
+function updateEst(){
+  const e=estimate();
+  const used=dayUsed();
+  const box=$("est");
+  box.textContent=`Estimated quota: ~${e.toLocaleString()} units (up to ${estimate(MAX_PAGES).toLocaleString()}) · Used today: ~${used.toLocaleString()} / ${DEFAULT_QUOTA_LIMIT.toLocaleString()} · Cached searches cost 0.`;
+  box.classList.toggle("warn",used+e>DEFAULT_QUOTA_LIMIT);
+}
+
+function updateDepthUI(){
+  const v=clamp(num("targetCount",70),DEPTH_MIN,DEPTH_MAX);
+  $("depthValue").textContent=v;
+  $("depthPool").textContent=(v*CANDIDATE_MULTIPLIER).toLocaleString("en-US");
+}
+
+document.addEventListener("input",updateEst);
+document.addEventListener("change",updateEst);
+
+/* =========================================================
+   PROGRESS / ERROR
+========================================================= */
+
+function setProgress(p,t){
+  $("progressWrap").style.display="block";
+  $("progress").style.width=clamp(p,0,100)+"%";
+  $("status").textContent=t+` · quota used this run ≈ ${sess}`;
+}
+
+const showError=m=>{
+  $("error").style.display="block";
+  $("error").textContent=m;
+};
+
+const hideError=()=>{$("error").style.display="none";};
+
+/* =========================================================
+   MAIN SEARCH
+========================================================= */
+
+async function startSearch(){
+
+  if(busy)return;
+
+  hideError();
+  creators=[];
+  curPage=1;
+  sess=0;
+  resetSearchStats();
+
+  let quotaHit=false;
+
+  const languages=getChecked("langGroup");
+  if(!languages.length)return showError("Please select at least one target language.");
+
+  const combosList=comboList();
+  if(!combosList.length)return showError("Add at least one keyword for the selected languages.");
+
+  const langKeywords={};
+  languages.forEach(l=>{langKeywords[l]=kwFor(l);});
+  const keywords=[...new Set(combosList.map(c=>c.kw))];
+
+  searchStats.keywords=combosList.length;
+  searchStats.searchCombos=combosList.length;
+  updateSearchStats();
+
+  const est=estimate();
+  const limit=DEFAULT_QUOTA_LIMIT;
+  const used=dayUsed();
+
+  if(est>limit*.5||used+est>limit){
+    if(!confirm(`Estimated quota: up to ${est.toLocaleString()} units.\nUsed today: ~${used.toLocaleString()} / ${limit.toLocaleString()}.\n\nContinue?`))return;
+  }
+
+  busy=true;
+  $("searchBtn").disabled=true;
+
+  try{
+
+    let minSubs=num("minSubs",0);
+    let maxSubs=num("maxSubs",1e12);
+    if(minSubs>maxSubs)[minSubs,maxSubs]=[maxSubs,minSubs];
+
+    const target=clamp(num("targetCount",70),DEPTH_MIN,DEPTH_MAX);
+    $("targetCount").value=target;
+    updateDepthUI();
+
+    const perKw=DEFAULT_PER_KEYWORD;
+    const days=num("activeDays",0);
+    const noShorts=$("noShorts").checked;
+    const langStrict=$("langStrict").value;
+
+    const bl=parseBlacklist($("blInput").value);
+    const skipLib=$("blLib").checked;
+
+    const cand=new Map();            // channelId -> number of distinct keyword/language hits
+    const discoveryLangs=new Map();  // channelId -> Set(lang)
+    const hitKeys=new Map();         // channelId -> Set("lang|keyword")
+    const kwHits=new Map();          // channelId -> Set(keyword)
+    const uniqueVideoIds=new Set();
+    const exclSet=new Set();
+
+    const combos=combosList.length;
+    const poolCap=target*CANDIDATE_MULTIPLIER;
+    const kwEnough=clamp(Math.ceil(poolCap/combos*0.8),15,200);
+    const poolFull=()=>cand.size>=poolCap;
+
+    /* Blacklist is applied before a channel can enter the pool or be analysed. */
+    const take=(chs,kw,lang)=>{
+      let added=0,dup=0,excl=0;
+      chs.forEach(({id,title})=>{
+        if(bl.match(id,title)||(skipLib&&creatorLibrary[id])){
+          exclSet.add(id);excl++;return;
+        }
+        if(!cand.has(id)){cand.set(id,0);added++;}else dup++;
+
+        const k=lang+"|"+kw;
+        const hs=hitKeys.get(id)||hitKeys.set(id,new Set()).get(id);
+        if(!hs.has(k)){hs.add(k);cand.set(id,hs.size);}
+        (kwHits.get(id)||kwHits.set(id,new Set()).get(id)).add(kw);
+        (discoveryLangs.get(id)||discoveryLangs.set(id,new Set()).get(id)).add(lang);
+      });
+      return{added,dup,excl,total:chs.length};
+    };
+
+    let done=0;
+
+    outer:
+    for(const {lang,kw} of combosList){
+
+      if(poolFull())break outer;
+
+      done++;
+      setProgress(
+        2+done/combos*40,
+        `Searching [${lang.toUpperCase()}] ${done}/${combos}: ${kw} · pool ${cand.size}/${poolCap}`
+      );
+
+      const row={lang,kw,api:0,pages:0,added:0,dup:0,excl:0,reason:"",completed:false,failed:false};
+      pipelineRows.push(row);
+      renderPipeline();
+
+      try{
+        const res=await searchKw(kw,perKw,lang,
+          chs=>{
+            const r=take(chs,kw,lang);
+            row.added+=r.added;row.dup+=r.dup;row.excl+=r.excl;
+            return r;
+          },
+          poolFull,kwEnough
+        );
+
+        row.api=res.resultCount;
+        row.pages=res.pages;
+        row.reason=res.reason;
+
+        searchStats.apiSearchResults+=res.resultCount;
+        res.videoIds.forEach(id=>uniqueVideoIds.add(id));
+        searchStats.uniqueVideos=uniqueVideoIds.size;
+        searchStats.uniqueChannels=cand.size;
+        searchStats.blacklisted=exclSet.size;
+        searchStats.completedCombos++;
+        row.completed=true;
+
+      }catch(e){
+        row.failed=true;
+        searchStats.failedCombos++;
+        if(e instanceof QuotaError){quotaHit=true;renderPipeline();break outer;}
+        console.warn("video search failed:",kw,lang,e);
+      }
+
+      updateSearchStats();
+      await sleep(60);
+    }
+
+    saveCache();
+    searchStats.uniqueVideos=uniqueVideoIds.size;
+    searchStats.uniqueChannels=cand.size;
+    searchStats.blacklisted=exclSet.size;
+
+    /* ---------- Step 2: candidate pool ---------- */
+
+    const analysisLimit=Math.min(cand.size,poolCap);
+
+    /* Channels found by several searches and in a target language are analysed first. */
+    const ids=[...cand.keys()]
+      .sort((a,b)=>{
+        const hitsDiff=(cand.get(b)||0)-(cand.get(a)||0);
+        if(hitsDiff!==0)return hitsDiff;
+        const isTarget=id=>{
+          const s=discoveryLangs.get(id);
+          return s&&[...s].some(l=>languages.includes(l))?1:0;
+        };
+        return isTarget(b)-isTarget(a);
+      })
+      .slice(0,analysisLimit);
+
+    searchStats.analysisCandidates=ids.length;
+    updateSearchStats();
+
+    setProgress(45,`Found ${cand.size} unique channels · analyzing top ${ids.length} candidates...`);
+
+    /* ---------- Step 3: channel data ---------- */
+
+    try{
+      await loadChannels(ids);
+    }catch(e){
+      if(e instanceof QuotaError)quotaHit=true;
+      else throw e;
+    }
+
+    saveCache();
+
+    const list=ids.map(id=>cache["c:"+id]).filter(Boolean);
+
+    searchStats.passedSubscribers=list.filter(e=>e.info.subs>=minSubs&&e.info.subs<=maxSubs).length;
+    updateSearchStats();
+
+    let idx=0;
+    let finished=0;
+    let stop=quotaHit;
+    const qualified=[];
+
+    /* ---------- Step 4: analyse candidates ---------- */
+
+    const analyze=async e=>{
+
+      const info=e.info;
+
+      /* Subscriber filter first: it saves playlistItems/videos requests. */
+      if(info.subs<minSubs||info.subs>maxSubs)return;
+
+      const vids=await loadVideos(e,days);
+      if(!vids)return;
+
+      let vs=noShorts?vids.filter(v=>v.dur>180):vids;
+      vs=vs.slice(0,20);
+
+      const lastPub=vs.map(v=>v.pub).sort().pop()||"";
+
+      if(days&&(!lastPub||Date.now()-new Date(lastPub)>days*864e5))return;
+
+      searchStats.passedActivity++;
+      updateSearchStats();
+
+      const dLangs=[...(discoveryLangs.get(info.id)||[])];
+
+      const L=languageSignal(info,vs,languages,languageSample(info,vs),langStrict);
+      if(!L.ok){searchStats.languageDropped++;updateSearchStats();return;}
+
+      searchStats.passedLanguage++;
+      updateSearchStats();
+
+      const views=vs.map(v=>v.views).filter(v=>v>0);
+
+      /* Relevance uses only the keywords of the languages this channel was discovered in. */
+      const relKeywords=[...new Set(dLangs.flatMap(l=>langKeywords[l]||[]))];
+      const kwList=relKeywords.length?relKeywords:keywords;
+
+      const similarity=calcSimilarity(kwList,info.desc,vs);
+
+      const searchIx=makeIndex(info.desc+" "+vs.map(v=>v.title).join(" "));
+      const foundKeywords=kwList.filter(k=>kwMatch(searchIx,k));
+
+      const discoveryHits=cand.get(info.id)||1;
+      const languageScore=Number(L.score||0);
+
+      /* Relevance is the main ranking factor; discovery frequency and language are secondary. */
+      const rankingScore=similarity*0.72+Math.min(100,discoveryHits*20)*0.16+languageScore*0.12;
+
+      qualified.push({
+        name:info.title||"Unknown",
+        channelId:info.id,
+        url:"https://www.youtube.com/channel/"+info.id,
+        contact:extractEmail(info.desc),
+        subscribers:info.subs,
+        avgViews:views.length?Math.round(views.reduce((a,b)=>a+b,0)/views.length):0,
+        medianViews:Math.round(median(views)),
+        validVideoCount:views.length,
+        totalVideos:info.total,
+        country:info.country,
+        channelLang:info.lang,
+        langKnown:L.known,
+        detectedLang:L.detected,detectedShare:Math.round((L.share||0)*100),
+        languageLevel:L.level,
+        languageSource:L.source,
+        languageScore,
+        discoveryLanguages:dLangs,
+        description:info.desc,
+        similarity,
+        rankingScore,
+        lastPub,
+        foundKeywords,
+        discoveryHits,
+        searchKeywords:[...(kwHits.get(info.id)||[])]
+      });
+
+      searchStats.qualifiedCreators=qualified.length;
+      updateSearchStats();
+    };
+
+    const worker=async()=>{
+      while(!stop&&idx<list.length){
+        const e=list[idx++];
+
+        try{
+          await analyze(e);
+        }catch(err){
+          if(err instanceof QuotaError){stop=true;quotaHit=true;}
+          else console.warn("channel failed:",e.info.id,err);
+        }
+
+        finished++;
+
+        setProgress(
+          50+finished/Math.max(1,list.length)*42,
+          `Analyzing ${finished}/${list.length} · ${qualified.length} qualified`
+        );
+
+        if(finished%10===0)saveCache();
+      }
+    };
+
+    await Promise.all(Array.from({length:CONCURRENCY},worker));
+
+    saveCache();
+
+    /* ---------- Final sort: everything that qualified is kept ---------- */
+
+    qualified.sort((a,b)=>
+      b.rankingScore-a.rankingScore||
+      b.similarity-a.similarity||
+      b.discoveryHits-a.discoveryHits||
+      b.subscribers-a.subscribers
+    );
+
+    creators=qualified;
+    curPage=1;
+
+    searchStats.qualifiedCreators=qualified.length;
+    searchStats.finalCreators=creators.length;
+    updateSearchStats();
+
+    /* ---------- Library ---------- */
+
+    setProgress(94,"Updating local Creator Library...");
+
+    const libraryResult=syncCreatorsToLibrary();
+
+    searchStats.libraryNew=libraryResult.newCount;
+    searchStats.libraryUpdated=libraryResult.updatedCount;
+    searchStats.libraryTotal=libraryCount();
+    updateSearchStats();
+
+    setProgress(100,`Done — ${creators.length} creators found · ${libraryResult.newCount} new · ${libraryResult.updatedCount} updated`);
+
+    if(quotaHit){
+      showError("YouTube API quota exceeded. Search stopped and partial results are shown. Cached data will be reused on the next run.");
+    }
+
+    $("searchSummary").textContent=`${libraryResult.newCount} new · ${libraryResult.updatedCount} updated · ${libraryCount()} creators saved locally`;
+
+    renderResults();
+
+  }catch(err){
+
+    console.error(err);
+    showError(err.message||"Something went wrong.");
+
+  }finally{
+
+    busy=false;
+    $("searchBtn").disabled=false;
+    updateEst();
+    updateLibraryUI();
+
+  }
+}
+
+/* =========================================================
+   SORT / RENDER
+========================================================= */
+
+function sortedCreators(){
+  const k=$("sortBy").value;
+  return[...creators].sort((a,b)=>
+    k==="lastPub"?new Date(b.lastPub||0)-new Date(a.lastPub||0):b[k]-a[k]
+  );
+}
+
+function relativeDate(date){
+  if(!date)return"—";
+  const diff=Date.now()-new Date(date).getTime();
+  if(diff<0)return"Today";
+  const days=Math.floor(diff/864e5);
+  if(days===0)return"Today";
+  if(days===1)return"1 day ago";
+  if(days<30)return`${days} days ago`;
+  const months=Math.floor(days/30);
+  if(months===1)return"1 month ago";
+  if(months<12)return`${months} months ago`;
+  const years=Math.floor(months/12);
+  return years===1?"1 year ago":`${years} years ago`;
+}
+
+function statusBadge(c){
+  if(c.libraryStatus==="new")return'<span class="result-status status-new">NEW</span>';
+  if(c.libraryStatus==="updated")return'<span class="result-status status-updated">UPDATED</span>';
+  return'<span class="result-status status-saved">SAVED</span>';
+}
+
+const LANG_LEVELS={strong:["Strong","signal-strong"],text:["Text","signal-search"],meta:["Meta","signal-search"],mixed:["Mixed","signal-mixed"],foreign:["Foreign","signal-mixed"],search:["Search","signal-search"],other:["Other","signal-mixed"],unknown:["Unknown","signal-unknown"]};
+function languageBadge(c){
+  const [label,cls]=LANG_LEVELS[c.languageLevel]||LANG_LEVELS.unknown;
+  return`<span class="language-signal ${cls}" title="${escapeHTML(c.languageSource||"")}">${label}</span>`;
+}
+
+function toggleDetails(i){
+  const row=$("detail-"+i);
+  const icon=$("icon-"+i);
+  if(!row)return;
+  const open=row.classList.toggle("open");
+  if(icon)icon.style.transform=open?"rotate(90deg)":"rotate(0deg)";
+}
+
+function goPage(n){
+  curPage=n;
+  renderResults();
+  $("results").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+function renderResults(){
+
+  $("resultCount").textContent=creators.length;
+
+  if(!creators.length){
+    $("results").innerHTML='<div class="empty">No creators found. Try widening the subscriber range, activity period or keywords.</div>';
+    return;
+  }
+
+  const all=sortedCreators();
+  const totalPages=Math.max(1,Math.ceil(all.length/PAGE_SIZE));
+  curPage=clamp(curPage,1,totalPages);
+  const start=(curPage-1)*PAGE_SIZE;
+  const items=all.slice(start,start+PAGE_SIZE);
+
+  const pager=totalPages>1?`
+<div class="pager">
+<button type="button" class="btn-secondary" ${curPage<=1?"disabled":""} onclick="goPage(${curPage-1})">‹ Prev</button>
+<span class="pager-info">Page ${curPage} / ${totalPages} · ${start+1}–${Math.min(start+PAGE_SIZE,all.length)} of ${all.length}</span>
+<button type="button" class="btn-secondary" ${curPage>=totalPages?"disabled":""} onclick="goPage(${curPage+1})">Next ›</button>
+</div>`:"";
+
+  const date8=iso=>iso?new Date(iso).toLocaleDateString("en-GB"):"—";
+  const item=(label,html,full,cls)=>
+    `<div class="detail-item${full?" full":""}"><div class="detail-label">${label}</div><div class="detail-value${cls?" "+cls:""}">${html}</div></div>`;
+
+  const rows=items.map((c,i)=>{
+
+    const tags=(arr,cls,max,empty)=>arr&&arr.length
+      ?arr.slice(0,max).map(k=>`<span class="${cls}">${escapeHTML(k)}</span>`).join("")
+      :empty;
+
+    const discoveryLangs=c.discoveryLanguages&&c.discoveryLanguages.length
+      ?c.discoveryLanguages.map(l=>l.toUpperCase()).join(", ")
+      :"—";
+
+    return`
+<tr class="creator-row" onclick="toggleDetails(${i})">
+<td class="creator-cell">
+<div class="creator-main">
+<span class="expand-icon" id="icon-${i}">›</span>
+<div>
+<div class="creator-name">${escapeHTML(c.name)} ${statusBadge(c)}</div>
+<a class="creator-link" href="${escapeHTML(c.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">YouTube Channel</a>
+</div>
+</div>
+</td>
+<td><span class="number">${formatNumber(c.subscribers)}</span></td>
+<td><span class="number">${formatNumber(c.medianViews)}</span></td>
+<td><span class="number">${formatNumber(c.avgViews)}</span></td>
+<td><span class="relevance">${c.similarity}%</span></td>
+<td>${languageBadge(c)}</td>
+<td><span class="last-active">${relativeDate(c.lastPub)}</span></td>
+<td>${c.contact?`<span class="contact email" title="${escapeHTML(c.contact)}">${escapeHTML(c.contact)}</span>`:'<span class="contact">—</span>'}</td>
+</tr>
+<tr class="detail-row" id="detail-${i}">
+<td colspan="8">
+<div class="detail-inner">
+${item("Channel Language",c.channelLang?escapeHTML(c.channelLang):"Unknown")}
+${item("Language Signal",languageBadge(c))}
+${item("Detected Text Language",c.detectedLang?`${escapeHTML(c.detectedLang.toUpperCase())} · ${c.detectedShare||0}%`:"Not enough text")}
+${item("Discovery Languages",escapeHTML(discoveryLangs))}
+${item("Language Score",`${c.languageScore||0}/100`)}
+${item("Valid Videos",`${c.validVideoCount}/20`)}
+${item("Total Videos",formatNumber(c.totalVideos))}
+${item("Last Published",date8(c.lastPub))}
+${item("Discovery Matches",`${c.discoveryHits||1} search combo(s)`)}
+${item("Library History",`Found ${c.timesFound||1} time(s)${c.firstFound?` · First found ${date8(c.firstFound)}`:""}`)}
+${item("Last Seen",date8(c.lastSeen))}
+${item(`Discovered By Keywords (${(c.searchKeywords||[]).length})`,`<div class="keyword-list">${tags(c.searchKeywords,"keyword-tag",12,"—")}</div>`,true)}
+${item("Matched Keywords — This Search",`<div class="keyword-list">${tags(c.foundKeywords,"keyword-tag",8,"No direct keyword match found.")}</div>`,true)}
+${item("Historical Discovery Keywords",`<div class="history-value">${tags(c.historicalKeywords,"history-chip",12,"—")}</div>`,true)}
+${item("Channel Description",escapeHTML(c.description||"—"),true,"description")}
+</div>
+</td>
+</tr>`;
+  }).join("");
+
+  $("results").innerHTML=`
+${pager}
+<div class="results-table-wrap">
+<table class="results-table">
+<thead>
+<tr><th>Creator</th><th>Subscribers</th><th>Median Views</th><th>Avg Views</th><th>Relevance</th><th>Language</th><th>Last Active</th><th>Contact</th></tr>
+</thead>
+<tbody>${rows}</tbody>
+</table>
+</div>
+${pager}`;
+}
+
+function clearResults(){
+  creators=[];
+  curPage=1;
+  $("resultCount").textContent="0";
+  $("searchSummary").textContent="";
+  $("results").innerHTML='<div class="empty">Run a search to find relevant creators.</div>';
+  $("progressWrap").style.display="none";
+  hideError();
+}
+
+/* =========================================================
+   CSV
+========================================================= */
+
+function csvDownload(headers,rows,filename){
+  const csv=[headers,...rows]
+    .map(r=>r.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(","))
+    .join("\n");
+
+  const url=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8;"}));
+  const a=document.createElement("a");
+  a.href=url;
+  a.download=filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+const isoOrEmpty=v=>v?new Date(v).toISOString():"";
+const dayOrEmpty=v=>v?new Date(v).toISOString().slice(0,10):"";
+const joinBar=a=>(a||[]).join(" | ");
+
+/* Exports everything that qualified, not just the current page. */
+function exportCSV(){
+  if(!creators.length){alert("No creator data available.");return;}
+
+  const headers=[
+    "Rank","Channel Name","Channel ID","Channel URL","Library Status","First Found","Last Seen","Times Found",
+    "Contact","Subscribers","Median Views (20)","Avg Views (20)","Valid Videos","Total Videos","Country",
+    "Channel Language","Language Signal","Language Source","Detected Text Language","Discovery Languages","Language Score",
+    "Keyword Relevance %","Ranking Score","Last Published","Description",
+    "Found Keywords","Search Hit Keywords","Historical Discovery Keywords"
+  ];
+
+  const rows=sortedCreators().map((c,i)=>[
+    i+1,c.name,c.channelId,c.url,c.libraryStatus||"",isoOrEmpty(c.firstFound),isoOrEmpty(c.lastSeen),c.timesFound||0,
+    c.contact,c.subscribers,c.medianViews,c.avgViews,c.validVideoCount,c.totalVideos,c.country,
+    c.channelLang,c.languageLevel||"",c.languageSource||"",c.detectedLang||"",joinBar(c.discoveryLanguages),c.languageScore||0,
+    c.similarity,Math.round(c.rankingScore||0),dayOrEmpty(c.lastPub),c.description,
+    joinBar(c.foundKeywords),joinBar(c.searchKeywords),joinBar(c.historicalKeywords)
+  ]);
+
+  csvDownload(headers,rows,"youtube_creators.csv");
+}
+
+function exportLibraryCSV(){
+  const data=Object.values(creatorLibrary);
+  if(!data.length){alert("The local Creator Library is empty.");return;}
+
+  const headers=[
+    "Channel Name","Channel ID","Channel URL","Contact","Subscribers","Median Views","Avg Views",
+    "Valid Videos","Total Videos","Country","Channel Language","Language Signal","Language Source",
+    "Discovery Languages","Language Score","Keyword Relevance %","Last Published",
+    "First Found","Last Seen","Times Found","Historical Discovery Keywords","Description"
+  ];
+
+  const rows=data.map(c=>[
+    c.name,c.channelId,c.url,c.contact,c.subscribers,c.medianViews,c.avgViews,
+    c.validVideoCount,c.totalVideos,c.country,c.channelLang,c.languageLevel||"",c.languageSource||"",
+    joinBar(c.discoveryLanguages),c.languageScore||0,c.similarity,dayOrEmpty(c.lastPub),
+    isoOrEmpty(c.firstFound),isoOrEmpty(c.lastSeen),c.timesFound||0,joinBar(c.historicalKeywords),c.description
+  ]);
+
+  csvDownload(headers,rows,"youtube_creator_library.csv");
+}
+
+/* =========================================================
+   EVENTS
+========================================================= */
+
+$("langGroup").addEventListener("change",renderKw);
+$("targetCount").addEventListener("input",updateDepthUI);
+
+const kwRoot=$("kwGroups");
+
+kwRoot.addEventListener("keydown",e=>{
+  const t=e.target;
+  if(!t.classList.contains("kw-input"))return;
+
+  if(e.key==="Enter"||e.key===","||e.key===";"){
+    e.preventDefault();
+    if(t.value.trim())commitKw(t,true);
+  }else if(e.key==="Backspace"&&!t.value){
+    const l=t.dataset.lang;
+    const cur=kwByLang[l]||[];
+    if(cur.length)removeKwAt(l,cur.length-1),renderBox(l,true);
+  }
+});
+
+kwRoot.addEventListener("paste",e=>{
+  const t=e.target;
+  if(!t.classList.contains("kw-input"))return;
+  e.preventDefault();
+  const txt=(e.clipboardData||window.clipboardData).getData("text");
+  const l=t.dataset.lang;
+  addKw(l,t.value+"\n"+txt);
+  t.value="";
+  renderBox(l,true);
+  updateEst();
+});
+
+kwRoot.addEventListener("focusout",e=>{
+  const t=e.target;
+  if(t.classList&&t.classList.contains("kw-input")&&t.value.trim())commitKw(t,false);
+});
+
+/* Keep focus in the input while clicking × so the chip is removed cleanly. */
+kwRoot.addEventListener("mousedown",e=>{
+  if(e.target.closest(".chip-x"))e.preventDefault();
+});
+
+kwRoot.addEventListener("click",e=>{
+  const x=e.target.closest(".chip-x");
+  if(x){removeKwAt(x.dataset.lang,Number(x.dataset.i));return;}
+  const box=e.target.closest(".kw-box");
+  if(box){
+    const inp=box.querySelector(".kw-input");
+    if(inp&&!inp.disabled)inp.focus();
+  }
+});
+
+/* =========================================================
+   INIT
+========================================================= */
+
+initBlacklist();
+renderKw();
+updateDepthUI();
+updateLibraryUI();
+updateSearchStats();
+updateEst();
+
+/* Soft cursor trail (respects reduced motion) */
+(function(){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+
+  const cv=document.createElement("canvas");
+  cv.style.cssText="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999";
+  document.body.appendChild(cv);
+
+  const ctx=cv.getContext("2d");
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  let W=0,H=0;
+
+  const resize=()=>{
+    W=innerWidth;H=innerHeight;
+    cv.width=W*dpr;cv.height=H*dpr;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  };
+  resize();
+  addEventListener("resize",resize);
+
+  const COLORS=["139,92,246","236,72,153","79,140,255","32,199,201"];
+  let ps=[],px=-1,py=-1,run=false;
+
+  addEventListener("pointermove",e=>{
+    const mx=e.clientX,my=e.clientY;
+    if(px<0){px=mx;py=my;}
+    const n=Math.min(4,Math.ceil(Math.hypot(mx-px,my-py)/14));
+    for(let i=0;i<n;i++){
+      const t=i/n;
+      ps.push({
+        x:px+(mx-px)*t,y:py+(my-py)*t,
+        vx:(Math.random()-.5)*.8,vy:(Math.random()-.5)*.8-.15,
+        r:Math.random()*2+1,life:1,
+        c:COLORS[Math.random()*COLORS.length|0]
+      });
+    }
+    px=mx;py=my;
+    if(ps.length>120)ps.splice(0,ps.length-120);
+    if(!run){run=true;requestAnimationFrame(tick);}
+  },{passive:true});
+
+  document.addEventListener("pointerleave",()=>{px=-1;});
+
+  function tick(){
+    ctx.clearRect(0,0,W,H);
+    ps=ps.filter(p=>p.life>0);
+    ps.forEach(p=>{
+      p.x+=p.vx;p.y+=p.vy;p.life-=.02;
+      ctx.beginPath();
+      ctx.fillStyle=`rgba(${p.c},${(p.life*.55).toFixed(3)})`;
+      ctx.arc(p.x,p.y,p.r*p.life+.4,0,Math.PI*2);
+      ctx.fill();
+    });
+    if(ps.length)requestAnimationFrame(tick);else run=false;
+  }
+})();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>屏幕吸管取色器</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui, sans-serif;}
+body{padding:30px;max-width:600px;}
+button{padding:10px 18px;border:none;border-radius:6px;background:#6c2bd9;color:#fff;cursor:pointer;font-size:14px;margin-right:10px;}
+button:hover{background:#5822b3;}
+.color-wrap{margin-top:16px;display:flex;align-items:center;gap:10px;}
+#preview{width:44px;height:44px;border:1px solid #aaa;border-radius:4px;}
+#hexInput{padding:8px 10px;border:1px solid #d8c8f2;border-radius:6px;width:160px;color:#4b208c;font-size:14px;}
+.tip{margin-top:12px;color:#666;font-size:13px;}
+</style>
+</head>
+<body>
+    <h3>🎨 吸管取色器</h3>
+    <div style="margin:12px 0;">
+        <button onclick="pickColor()">开启屏幕吸管</button>
+        <button onclick="copyHex()">复制色号</button>
+    </div>
+    <div class="color-wrap">
+        <div id="preview"></div>
+        <input id="hexInput" readonly placeholder="HEX #xxxxxx">
+    </div>
+    <div class="tip">Chrome/Edge可用，点击吸管后点击屏幕任意像素取色，ESC取消</div>
+
+<script>
+let pickedHex = "";
+async function pickColor(){
+    if(!window.EyeDropper){
+        alert("浏览器不支持，请使用Chrome或Edge");
+        return;
+    }
+    try{
+        const dropper = new EyeDropper();
+        const res = await dropper.open();
+        pickedHex = res.sRGBHex;
+        document.getElementById("hexInput").value = pickedHex;
+        document.getElementById("preview").style.backgroundColor = pickedHex;
+    }catch(e){
+        console.log("取色取消");
+    }
+}
+async function copyHex(){
+    if(!pickedHex) return alert("请先取色");
+    await navigator.clipboard.writeText(pickedHex);
+    alert(`已复制 ${pickedHex}`);
+}
+</script>
+</body>
+</html>
+<!-- （注：内容由AI生成） -->

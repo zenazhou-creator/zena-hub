@@ -1,7 +1,7 @@
 {
   "name": "zena-hub",
-  "version": "1.0.0",
-  "description": "Zena Hub - 个人工具工作台（内容聚合桌面应用）",
+  "version": "1.1.0",
+  "description": "Zena Hub - 内置功能的个人工具工作台",
   "main": "main.js",
   "author": "zenazhou-creator",
   "license": "MIT",
@@ -29,7 +29,7 @@
       "createStartMenuShortcut": true,
       "shortcutName": "Zena Hub"
     },
-    "files": ["main.js", "preload.js", "data.json", "index.html", "renderer.js", "styles.css", "icon.png"]
+    "files": ["main.js", "preload.js", "data.json", "index.html", "renderer.js", "styles.css", "icon.png", "tools/**/*", "vendor/**/*"]
   },
   "devDependencies": {
     "electron": "33.4.11",

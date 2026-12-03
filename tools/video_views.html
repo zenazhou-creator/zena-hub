@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>YouTube 批量视频数据查询（含缩略图）</title>
+    <style>
+        *{box-sizing:border-box;margin:0;padding:0;}
+        body{padding:24px;font-family:system-ui,"微软雅黑",sans-serif;color:#4b208c;background:#ffffff;line-height:1.5;}
+        h3{color:#6c2bd9;font-weight:500;margin-bottom:16px;font-size:18px;}
+        .box{margin-bottom:16px;}
+        label{display:block;margin-bottom:6px;color:#552599;}
+        textarea{width:720px;height:160px;padding:10px;border:1px solid #d8c8f2;border-radius:6px;resize:vertical;font-size:14px;color:#4b208c;outline:none;}
+        textarea:focus{border-color:#9d65e2;box-shadow:0 0 0 2px rgba(108, 43, 217, 0.12);}
+        button{padding:9px 20px;border:none;border-radius:6px;background:#6c2bd9;color:#fff;cursor:pointer;font-size:14px;margin-right:10px;margin-bottom:8px;transition:background 0.2s;}
+        button:hover{background:#5822b3;}
+        .tip{color:#8858c7;font-size:13px;margin-top:4px;}
+        table{border-collapse:collapse;margin-top:20px;width:100%;}
+        th,td{border:1px solid #e2d4f7;padding:10px;text-align:left;vertical-align:middle;font-size:14px;}
+        th{background:#f4edff;color:#6c2bd9;font-weight:500;}
+        a{color:#6c2bd9;text-decoration:none;word-break:break-all;}
+        a:hover{text-decoration:underline;}
+        .thumb{width:120px;height:auto;border-radius:4px;display:block;}
+    </style>
+</head>
+<body>
+    <h3>YouTube 批量视频数据查询（每行一条链接）</h3>
+    <div class="box">
+        <label>视频链接列表（一行一个）：</label>
+        <textarea id="urlList" placeholder="粘贴多条链接，每行一条
+https://youtu.be/xxxx
+https://www.youtube.com/watch?v=xxxx
+https://www.youtube.com/shorts/xxxx"></textarea>
+        <br>
+        <button onclick="batchQuery()">开始批量查询</button>
+        <button onclick="copyTableText()">复制表格文本(可直接粘贴Excel)</button>
+        <div style="margin:8px 0;">
+            <label style="display:inline-block;margin-right:8px">筛选视频类型：</label>
+            <select id="filterType" onchange="filterTable()" style="padding:6px 8px;border:1px solid #d8c8f2;border-radius:6px;color:#4b208c;">
+                <option value="all">全部</option>
+                <option value="YouTube‑Shorts">仅 Shorts</option>
+                <option value="长视频">仅长视频</option>
+            </select>
+        </div>
+        <div class="tip">提示：接口单次最多同时查询50条，超过会自动分批请求</div>
+    </div>
+    <div id="loading" style="margin:8px 0;color:#6c2bd9;"></div>
+    <table id="resultTable">
+        <thead>
+            <tr>
+                <th>缩略图</th>
+                <th>视频类型</th>
+                <th>视频标题</th>
+                <th>发布时间</th>
+                <th>播放量</th>
+                <th>点赞数</th>
+                <th>评论数</th>
+                <th>互动率</th>
+                <th>频道名称</th>
+                <th>频道主页链接</th>
+                <th>视频链接</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+<script>
+// ========= Worker代理配置 =========
+const WORKER_URL = "https://curly-hat-3b7c.zhouhongjian.workers.dev/";
+const PROXY_SECRET = "zhj123xyz789secret";
+const BATCH_SIZE = 50; // API限制单次最多50个videoId
+let rowTypeStore = [];
+// ============================================
+
+// 【代理请求封装，GET方式转发到Cloudflare Worker，和上一个工具共用同一个Worker】
+async function apiProxy(endpoint, paramsObj){
+    const urlParams = new URLSearchParams();
+    urlParams.set("endpoint", endpoint);
+    Object.entries(paramsObj).forEach(([k,v])=>{
+        if(v !== undefined && v !== null && v !== ""){
+            urlParams.set(k, v);
+        }
+    });
+    const reqUrl = WORKER_URL + "?" + urlParams.toString();
+    const res = await fetch(reqUrl, {
+        method:"GET",
+        headers:{
+            "X-Pro-Token": PROXY_SECRET
+        }
+    });
+    const rawText = await res.text();
+    let data;
+    try{
+        data = JSON.parse(rawText);
+    }catch(e){
+        throw new Error(rawText || "Worker返回非JSON");
+    }
+    if(!res.ok) throw new Error(data?.error?.message || "API请求失败");
+    return data;
+}
+
+// 解析单条链接提取videoId（支持shorts路径）
+function getVideoId(url) {
+    const regExp = /^.*((youtu.be\/)|(v\/)|(\/u\/\w\/)|(embed\/)|(watch\?)|(shorts\/))\??v?=?([^#&?]*).*/;
+    const match = url.match(regExp);
+    return (match && match[8].length === 11) ? match[8] : null;
+}
+// 获取最优缩略图链接（优先高清）
+function getThumbUrl(thumbnails){
+    return thumbnails.maxres?.url || thumbnails.standard?.url || thumbnails.high?.url || thumbnails.medium?.url || thumbnails.default?.url || "";
+}
+// 批量文本解析，清洗链接
+function parseUrlText(rawText){
+    const lines = rawText.split(/\r?\n/);
+    let vidSet = new Set();
+    let validUrls = [];
+    let invalidLines = [];
+    lines.forEach(line=>{
+        const txt = line.trim();
+        if(!txt) return;
+        const vid = getVideoId(txt);
+        if(vid && !vidSet.has(vid)){
+            vidSet.add(vid);
+            const isShorts = txt.includes("/shorts/");
+            validUrls.push({vid, originalUrl:txt, isShorts});
+        }else{
+            invalidLines.push(txt);
+        }
+    })
+    return {validUrls, invalidLines};
+}
+// 清空表格
+function clearResult(){
+    document.getElementById("loading").innerText = "";
+    document.querySelector("#resultTable tbody").innerHTML = "";
+    rowTypeStore = [];
+}
+// 渲染单行数据
+function appendRow(item, vid, isShorts){
+    const tbody = document.querySelector("#resultTable tbody");
+    if(!item){
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+            <td colspan="11">❌ ID:${vid} 视频私有/已删除/无法获取数据</td>
+        `;
+        tbody.appendChild(tr);
+        rowTypeStore.push("");
+        return;
+    }
+    const snippet = item.snippet;
+    const stat = item.statistics;
+    const title = snippet.title;
+    const publishDate = snippet.publishedAt.split("T")[0];
+    const viewCount = Number(stat.viewCount || 0);
+    const likeCount = Number(stat.likeCount || 0);
+    const commentCount = Number(stat.commentCount || 0);
+    const channelName = snippet.channelTitle;
+    const channelId = snippet.channelId;
+    const channelUrl = `https://www.youtube.com/channel/${channelId}`;
+    const videoLink = `https://www.youtube.com/watch?v=${vid}`;
+    const thumbUrl = getThumbUrl(snippet.thumbnails);
+    const videoType = isShorts ? "YouTube‑Shorts" : "长视频";
+    const interactRate = viewCount > 0 ? (((likeCount + commentCount)/viewCount)*100).toFixed(3)+" %" : "0 %";
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+        <td>${thumbUrl ? `<img class="thumb" src="${thumbUrl}" alt="封面">` : "无封面"}</td>
+        <td>${videoType}</td>
+        <td>${title}</td>
+        <td>${publishDate}</td>
+        <td>${viewCount.toLocaleString()}</td>
+        <td>${likeCount.toLocaleString()}</td>
+        <td>${commentCount.toLocaleString()}</td>
+        <td>${interactRate}</td>
+        <td>${channelName}</td>
+        <td><a href="${channelUrl}" target="_blank">${channelUrl}</a></td>
+        <td><a href="${videoLink}" target="_blank">${videoLink}</a></td>
+    `;
+    tbody.appendChild(tr);
+    rowTypeStore.push(videoType);
+}
+// 批量查询入口
+async function batchQuery(){
+    clearResult();
+    const rawText = document.getElementById("urlList").value.trim();
+    if(!rawText){
+        alert("请粘贴视频链接，一行一条");
+        return;
+    }
+    const {validUrls, invalidLines} = parseUrlText(rawText);
+    if(validUrls.length === 0){
+        alert("没有识别到有效的YouTube链接！\n无效内容："+invalidLines.join("\n"));
+        return;
+    }
+    if(invalidLines.length > 0){
+        console.log("无法解析的链接：", invalidLines);
+    }
+    document.getElementById("loading").innerText = `共识别有效视频${validUrls.length}条，开始请求...`;
+    // 按50个一组分批
+    const vidList = validUrls.map(u=>u.vid);
+    let allResultMap = {};
+    for(let i=0;i<vidList.length;i+=BATCH_SIZE){
+        const slice = vidList.slice(i,i+BATCH_SIZE);
+        const idsStr = slice.join(",");
+        try{
+            // 替换为Worker代理GET请求
+            const data = await apiProxy("videos", {
+                part:"snippet,statistics",
+                id: idsStr
+            });
+            // 存入map
+            data.items.forEach(item=>{
+                allResultMap[item.id] = item;
+            })
+        }catch(err){
+            console.error("批次请求失败",err);
+        }
+    }
+    // 按原始粘贴顺序渲染
+    validUrls.forEach(u=>{
+        appendRow(allResultMap[u.vid], u.vid, u.isShorts);
+    })
+    document.getElementById("loading").innerText = `✅ 查询完成！有效${validUrls.length}条，无法获取数据${validUrls.length - Object.keys(allResultMap).length}条`;
+}
+// 复制表格文本，直接粘贴Excel
+function copyTableText(){
+    const tbody = document.querySelector("#resultTable tbody");
+    let text = "缩略图链接\t视频类型\t视频标题\t发布时间\t播放量\t点赞数\t评论数\t互动率\t频道名称\t频道主页链接\t视频链接\n";
+    const rows = tbody.querySelectorAll("tr");
+    rows.forEach(tr=>{
+        const tds = tr.querySelectorAll("td");
+        let rowArr = [];
+        // 提取缩略图链接
+        const thumbCell = tds[0];
+        const img = thumbCell.querySelector("img");
+        rowArr.push(img ? img.src : "");
+        for(let i=1;i<tds.length;i++){
+            rowArr.push(tds[i].innerText.replace(/\n/g," ").trim());
+        }
+        text += rowArr.join("\t") + "\n";
+    })
+    navigator.clipboard.writeText(text).then(()=>{
+        alert("表格文本已复制！直接粘贴到Google Sheets/Excel");
+    }).catch(()=>{
+        console.log(text);
+        alert("复制失败，请在控制台复制文本");
+    })
+}
+// 前端筛选表格
+function filterTable(){
+    const selVal = document.getElementById("filterType").value;
+    const trList = document.querySelectorAll("#resultTable tbody tr");
+    trList.forEach((tr,idx)=>{
+        const type = rowTypeStore[idx];
+        if(selVal === "all" || selVal === type){
+            tr.style.display = "";
+        }else{
+            tr.style.display = "none";
+        }
+    })
+}
+</script>
+</body>
+</html>

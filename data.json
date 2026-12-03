@@ -20,7 +20,9 @@
       "tags": [
         "UTM",
         "追踪"
-      ]
+      ],
+      "local": "tools/utm.html",
+      "mode": "local"
     },
     {
       "id": "track",
@@ -63,7 +65,9 @@
       "url": "https://zenazhou-creator.github.io/sitemap-tool/",
       "tags": [
         "sitemap"
-      ]
+      ],
+      "local": "tools/sitemap.html",
+      "mode": "local"
     },
     {
       "id": "gsearch",
@@ -74,7 +78,9 @@
       "tags": [
         "Google",
         "关键词"
-      ]
+      ],
+      "local": "tools/gsearch.html",
+      "mode": "local"
     },
     {
       "id": "ga4regex",
@@ -85,7 +91,9 @@
       "tags": [
         "GA4",
         "正则"
-      ]
+      ],
+      "local": "tools/ga4regex.html",
+      "mode": "local"
     },
     {
       "id": "videorank",
@@ -96,7 +104,9 @@
       "tags": [
         "YouTube",
         "排行"
-      ]
+      ],
+      "local": "tools/videorank.html",
+      "mode": "local"
     },
     {
       "id": "video views",
@@ -107,7 +117,9 @@
       "tags": [
         "YouTube",
         "播放量"
-      ]
+      ],
+      "local": "tools/video_views.html",
+      "mode": "local"
     },
     {
       "id": "ximpression",
@@ -131,7 +143,8 @@
       "url": "https://datastudio.google.com/u/0/reporting/bd6841f9-2b47-457c-b3be-ee5df60a9281/page/V3ZlF",
       "tags": [
         "报表"
-      ]
+      ],
+      "mode": "online"
     },
     {
       "id": "chanid",
@@ -152,7 +165,9 @@
       "tags": [
         "文章",
         "模块"
-      ]
+      ],
+      "local": "tools/zenatool.html",
+      "mode": "local"
     },
     {
       "id": "imggroup",
@@ -162,7 +177,9 @@
       "url": "https://gist.githack.com/zenazhou-creator/1b6a2fe14c1743150602d2f57a9d5d60/raw/zena.html",
       "tags": [
         "图片"
-      ]
+      ],
+      "local": "tools/imggroup.html",
+      "mode": "local"
     },
     {
       "id": "picturecode",
@@ -173,7 +190,9 @@
       "tags": [
         "图片",
         "HTML"
-      ]
+      ],
+      "local": "tools/picturecode.html",
+      "mode": "local"
     },
     {
       "id": "rename",
@@ -195,7 +214,9 @@
       "tags": [
         "图片",
         "预览"
-      ]
+      ],
+      "local": "tools/bilder.html",
+      "mode": "local"
     },
     {
       "id": "copytable",
@@ -205,7 +226,9 @@
       "url": "https://gist.githack.com/zenazhou-creator/475a06726c4ccbe6692844e477086498/raw/copy.html",
       "tags": [
         "表格"
-      ]
+      ],
+      "local": "tools/copytable.html",
+      "mode": "local"
     },
     {
       "id": "extractimg",
@@ -215,7 +238,9 @@
       "url": "https://extract.pics/",
       "tags": [
         "图片"
-      ]
+      ],
+      "local": "tools/extractimg.html",
+      "mode": "local"
     },
     {
       "id": "webp2jpg",
@@ -226,7 +251,9 @@
       "tags": [
         "封面",
         "格式转换"
-      ]
+      ],
+      "local": "tools/webp2jpg.html",
+      "mode": "local"
     },
     {
       "id": "pickcolor",
@@ -236,7 +263,9 @@
       "url": "https://gist.githack.com/zenazhou-creator/2e6ba79951cd777ae111c97642971915/raw/pickcolor.html",
       "tags": [
         "取色"
-      ]
+      ],
+      "local": "tools/pickcolor.html",
+      "mode": "local"
     },
     {
       "id": "creator mail",
@@ -247,7 +276,9 @@
       "tags": [
         "邮件",
         "红人"
-      ]
+      ],
+      "local": "tools/creator_mail.html",
+      "mode": "local"
     },
     {
       "id": "blogmail",
@@ -258,7 +289,9 @@
       "tags": [
         "邮件",
         "博客"
-      ]
+      ],
+      "local": "tools/blogmail.html",
+      "mode": "local"
     },
     {
       "id": "skill",
@@ -280,7 +313,9 @@
       "tags": [
         "YouTube",
         "红人"
-      ]
+      ],
+      "local": "tools/finder.html",
+      "mode": "local"
     },
     {
       "id": "ytdownload",
@@ -326,7 +361,9 @@
       "url": "https://sad-knuth-b86599.netlify.app/",
       "tags": [
         "音乐"
-      ]
+      ],
+      "local": "tools/lofi.html",
+      "mode": "local"
     },
     {
       "id": "destroy",
@@ -336,7 +373,8 @@
       "url": "https://destroy.spritefusion.com/",
       "tags": [
         "娱乐"
-      ]
+      ],
+      "mode": "online"
     },
     {
       "id": "town",
@@ -346,7 +384,9 @@
       "url": "https://zenazhou-creator.github.io/town/",
       "tags": [
         "娱乐"
-      ]
+      ],
+      "local": "tools/town.html",
+      "mode": "local"
     },
     {
       "id": "moyu",
@@ -356,7 +396,9 @@
       "url": "https://zenazhou-creator.github.io/moyu-tool/",
       "tags": [
         "娱乐"
-      ]
+      ],
+      "local": "tools/moyu.html",
+      "mode": "local"
     },
     {
       "id": "pose",
@@ -367,7 +409,9 @@
       "tags": [
         "AI",
         "素材"
-      ]
+      ],
+      "local": "tools/pose.html",
+      "mode": "local"
     },
     {
       "id": "costume",
@@ -378,7 +422,9 @@
       "tags": [
         "AI",
         "素材"
-      ]
+      ],
+      "local": "tools/costume.html",
+      "mode": "local"
     },
     {
       "id": "notes",
@@ -388,7 +434,9 @@
       "url": "https://zenazhou-creator.github.io/notes/",
       "tags": [
         "笔记"
-      ]
+      ],
+      "local": "tools/notes.html",
+      "mode": "local"
     },
     {
       "id": "recipe",
@@ -398,7 +446,9 @@
       "url": "https://recipe-dew.pages.dev/",
       "tags": [
         "生活"
-      ]
+      ],
+      "local": "tools/recipe.html",
+      "mode": "local"
     },
     {
       "id": "translate",
@@ -408,7 +458,9 @@
       "url": "https://wetranslate.thiscould.work/scene.pkg/",
       "tags": [
         "翻译"
-      ]
+      ],
+      "local": "tools/translate.html",
+      "mode": "local"
     }
   ]
 }

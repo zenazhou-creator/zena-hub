@@ -1,0 +1,1803 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lozad-Bildcode generieren</title>
+
+<style>
+*{
+  box-sizing:border-box;
+}
+
+body{
+  margin:0;
+  padding:32px 20px;
+  background:#f8f7fb;
+  color:#30313a;
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+}
+
+.container{
+  max-width:1400px;
+  margin:0 auto;
+}
+
+.header{
+  margin-bottom:24px;
+}
+
+.header h1{
+  margin:0 0 8px;
+  font-size:25px;
+  font-weight:650;
+  color:#35343d;
+}
+
+.header p{
+  margin:0;
+  color:#85838d;
+  font-size:14px;
+}
+
+/* ===== 输入 ===== */
+
+.panel{
+  background:#fff;
+  border:1px solid #e9e5ed;
+  border-radius:16px;
+  padding:22px;
+  box-shadow:0 4px 18px rgba(60,45,75,.035);
+}
+
+.panel-title{
+  font-size:15px;
+  font-weight:650;
+  margin-bottom:12px;
+}
+
+textarea{
+  width:100%;
+  min-height:180px;
+  resize:vertical;
+  border:1px solid #ddd8e3;
+  border-radius:12px;
+  padding:14px 15px;
+  font-family:Consolas,Monaco,monospace;
+  font-size:13px;
+  line-height:1.7;
+  color:#4b4852;
+  background:#fcfbfd;
+  outline:none;
+  transition:.2s;
+}
+
+textarea:focus{
+  border-color:#b7a7c2;
+  box-shadow:0 0 0 3px rgba(169,149,185,.12);
+}
+
+/* ===== 设置 ===== */
+
+.settings{
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px 24px;
+  align-items:center;
+  margin-top:16px;
+}
+
+.setting-title{
+  font-size:13px;
+  color:#77747d;
+}
+
+.radio-group{
+  display:flex;
+  gap:14px;
+  flex-wrap:wrap;
+}
+
+.radio-item{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  font-size:13px;
+  color:#55525b;
+  cursor:pointer;
+}
+
+.radio-item input{
+  accent-color:#9d89aa;
+}
+
+.prefix-box{
+  display:none;
+  align-items:center;
+  gap:8px;
+}
+
+.prefix-box.active{
+  display:flex;
+}
+
+.prefix-box input{
+  width:240px;
+  height:34px;
+  padding:0 10px;
+  border:1px solid #ddd8e3;
+  border-radius:8px;
+  outline:none;
+  font-size:13px;
+}
+
+.prefix-box input:focus{
+  border-color:#b7a7c2;
+}
+
+/* ===== 按钮 ===== */
+
+.actions{
+  display:flex;
+  gap:10px;
+  margin-top:18px;
+  flex-wrap:wrap;
+}
+
+button{
+  border:0;
+  cursor:pointer;
+  border-radius:9px;
+  padding:10px 18px;
+  font-size:13px;
+  font-weight:600;
+  transition:.18s ease;
+}
+
+.btn-primary{
+  background:#a995b9;
+  color:#fff;
+}
+
+.btn-primary:hover{
+  background:#9680a4;
+  transform:translateY(-1px);
+}
+
+.btn-secondary{
+  background:#e5eee7;
+  color:#58675d;
+}
+
+.btn-secondary:hover{
+  background:#dbe8de;
+}
+
+.btn-clear{
+  background:#f1eef3;
+  color:#77727d;
+}
+
+.btn-clear:hover{
+  background:#e9e4eb;
+}
+
+.status{
+  margin-top:12px;
+  min-height:20px;
+  font-size:12px;
+  color:#88848d;
+}
+
+/* ===== 结果 ===== */
+
+.results-section{
+  margin-top:26px;
+}
+
+.results-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:14px;
+}
+
+.results-title{
+  font-size:17px;
+  font-weight:650;
+}
+
+.result-count{
+  font-size:12px;
+  color:#99959f;
+}
+
+/* ===== 分组导航 ===== */
+
+.group-nav{
+  background:#fff;
+  border:1px solid #e9e5ed;
+  border-radius:14px;
+  padding:10px;
+  margin-bottom:18px;
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  box-shadow:0 3px 14px rgba(60,45,75,.025);
+}
+
+.group-btn{
+  background:#f6f4f7;
+  color:#716c77;
+  border:1px solid transparent;
+  padding:8px 13px;
+  border-radius:8px;
+  font-size:12px;
+  font-weight:550;
+}
+
+.group-btn:hover{
+  background:#efebf1;
+}
+
+.group-btn.active{
+  background:#e8e0ec;
+  color:#695675;
+  border-color:#d8c9df;
+}
+
+.group-btn .num{
+  margin-left:5px;
+  opacity:.65;
+}
+
+/* ===== 分组 ===== */
+
+.group{
+  margin-bottom:22px;
+}
+
+.group.hidden{
+  display:none;
+}
+
+.group-head{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-bottom:9px;
+}
+
+.group-name{
+  font-size:14px;
+  font-weight:650;
+  color:#4d4853;
+  word-break:break-all;
+}
+
+.group-path{
+  font-family:Consolas,Monaco,monospace;
+  font-size:11px;
+  color:#aaa5ad;
+  word-break:break-all;
+}
+
+.group-count{
+  font-size:11px;
+  color:#aaa5ad;
+  margin-left:auto;
+}
+
+/* ===== 表格 ===== */
+
+.table-wrap{
+  background:#fff;
+  border:1px solid #e9e5ed;
+  border-radius:14px;
+  overflow:visible;
+  box-shadow:0 3px 15px rgba(60,45,75,.025);
+}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+  table-layout:fixed;
+}
+
+thead th{
+  text-align:left;
+  padding:12px 14px;
+  background:#faf9fb;
+  color:#8b8790;
+  font-size:11px;
+  font-weight:600;
+  border-bottom:1px solid #eeeaf0;
+}
+
+thead th:first-child{
+  width:150px;
+}
+
+tbody td{
+  padding:14px;
+  border-bottom:1px solid #f0edf2;
+  vertical-align:middle;
+}
+
+tbody tr:last-child td{
+  border-bottom:0;
+}
+
+/* ===== 图片 ===== */
+
+.preview-cell{
+  text-align:center;
+}
+
+.preview-box{
+  width:110px;
+  height:82px;
+  margin:auto;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:visible;
+  position:relative;
+}
+
+.preview-box img{
+  max-width:100px;
+  max-height:72px;
+  object-fit:contain;
+  border-radius:6px;
+  border:1px solid #eeeaf0;
+  background:#fafafa;
+  cursor:zoom-in;
+  transition:transform .22s ease,box-shadow .22s ease;
+  position:relative;
+  z-index:2;
+}
+
+.preview-box img:hover{
+  transform:scale(2.35);
+  box-shadow:0 12px 30px rgba(40,30,50,.18);
+}
+
+/* ===== 代码 ===== */
+
+.code-box{
+  position:relative;
+  background:#f8f7fa;
+  border:1px solid #ebe7ee;
+  border-radius:9px;
+  padding:12px 13px;
+  cursor:pointer;
+  transition:.2s;
+}
+
+.code-box:hover{
+  border-color:#cfc2d5;
+  background:#f6f3f8;
+}
+
+.code-box.copied{
+  background:#e5f0e7;
+  border-color:#c4dbc9;
+}
+
+.code-text{
+  font-family:Consolas,Monaco,"Courier New",monospace;
+  font-size:11px;
+  line-height:1.65;
+  color:#59545e;
+  white-space:pre-wrap;
+  word-break:break-word;
+  max-height:180px;
+  overflow:auto;
+}
+
+.copy-hint{
+  margin-top:7px;
+  font-size:10px;
+  color:#aaa5ad;
+}
+
+.code-box.copied .copy-hint{
+  color:#66816d;
+}
+
+/* ===== 缺失 ===== */
+
+.missing{
+  display:inline-block;
+  padding:4px 8px;
+  border-radius:6px;
+  background:#f4ece8;
+  color:#9a7165;
+  font-size:11px;
+}
+
+/* ===== 空状态 ===== */
+
+.empty{
+  background:#fff;
+  border:1px dashed #ddd8e3;
+  border-radius:14px;
+  padding:45px 20px;
+  text-align:center;
+  color:#aaa6ae;
+  font-size:13px;
+}
+
+/* ===== 响应式 ===== */
+
+@media(max-width:800px){
+
+  body{
+    padding:20px 12px;
+  }
+
+  .panel{
+    padding:16px;
+  }
+
+  .results-header{
+    align-items:flex-start;
+    flex-direction:column;
+    gap:6px;
+  }
+
+  .group-head{
+    align-items:flex-start;
+    flex-direction:column;
+    gap:3px;
+  }
+
+  .group-count{
+    margin-left:0;
+  }
+
+  table{
+    min-width:720px;
+  }
+
+  .table-wrap{
+    overflow-x:auto;
+  }
+
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="header">
+    <h1>Lozad-Bildcode generieren</h1>
+    <p>粘贴 WebP / JPG 图片地址，自动匹配、分组并生成 &lt;picture&gt; 代码</p>
+  </div>
+
+
+  <!-- 输入区域 -->
+
+  <div class="panel">
+
+    <div class="panel-title">
+      图片 URL
+    </div>
+
+    <textarea
+      id="urlInput"
+      placeholder="每行一个图片 URL，例如：
+
+https://images.hitpaw.com/topics/voice-changer/ai-voice-alternative-narakeet.webp
+https://images.hitpaw.com/topics/voice-changer/ai-voice-alternative-narakeet.jpg
+https://images.hitpaw.com/topics/video-editor/video-editor-online.webp
+https://images.hitpaw.com/topics/video-editor/video-editor-online.jpg"></textarea>
+
+
+    <!-- Alt -->
+
+    <div class="settings">
+
+      <span class="setting-title">
+        Alt 规则：
+      </span>
+
+      <div class="radio-group">
+
+        <label class="radio-item">
+          <input
+            type="radio"
+            name="altMode"
+            value="smart"
+            checked
+          >
+          自动优化文件名
+        </label>
+
+        <label class="radio-item">
+          <input
+            type="radio"
+            name="altMode"
+            value="original"
+          >
+          保持原文件名
+        </label>
+
+        <label class="radio-item">
+          <input
+            type="radio"
+            name="altMode"
+            value="prefix"
+          >
+          自定义前缀
+        </label>
+
+      </div>
+
+      <div
+        class="prefix-box"
+        id="prefixBox"
+      >
+        <input
+          id="prefixInput"
+          type="text"
+          placeholder="例如：Mit Edimakor – "
+        >
+      </div>
+
+    </div>
+
+
+    <!-- 操作 -->
+
+    <div class="actions">
+
+      <button
+        class="btn-primary"
+        onclick="generate()"
+      >
+        生成代码
+      </button>
+
+      <button
+        class="btn-secondary"
+        onclick="copyAll()"
+      >
+        复制全部代码
+      </button>
+
+      <button
+        class="btn-clear"
+        onclick="clearAll()"
+      >
+        清空
+      </button>
+
+    </div>
+
+    <div
+      class="status"
+      id="status"
+    ></div>
+
+  </div>
+
+
+  <!-- 结果 -->
+
+  <div class="results-section">
+
+    <div class="results-header">
+
+      <div class="results-title">
+        生成结果
+      </div>
+
+      <div
+        class="result-count"
+        id="resultCount"
+      >
+        0 张图片
+      </div>
+
+    </div>
+
+
+    <!-- 分组切换 -->
+
+    <div
+      class="group-nav"
+      id="groupNav"
+      style="display:none;"
+    ></div>
+
+
+    <!-- 结果 -->
+
+    <div id="results">
+
+      <div class="empty">
+        粘贴图片 URL 后点击「生成代码」
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+<script>
+
+const LOADING_IMAGE =
+  "https://images.hitpaw.com/images/common/loading.svg";
+
+let generatedItems = [];
+
+let currentGroup = "all";
+
+
+/* ========================================
+   URL
+======================================== */
+
+function cleanUrl(url){
+
+  return url
+    .trim()
+    .replace(/^["']|["']$/g,"");
+
+}
+
+
+function getPath(url){
+
+  try{
+
+    const u = new URL(url);
+
+    const pathname =
+      u.pathname;
+
+    const index =
+      pathname.lastIndexOf("/");
+
+    if(index === -1){
+      return "/";
+    }
+
+    return pathname.substring(
+      0,
+      index + 1
+    );
+
+  }catch{
+
+    const clean =
+      url.split("?")[0];
+
+    const index =
+      clean.lastIndexOf("/");
+
+    return index === -1
+      ? "/"
+      : clean.substring(
+          0,
+          index + 1
+        );
+
+  }
+
+}
+
+
+function getFilename(url){
+
+  try{
+
+    const pathname =
+      new URL(url).pathname;
+
+    return pathname
+      .split("/")
+      .pop();
+
+  }catch{
+
+    return url
+      .split("?")[0]
+      .split("/")
+      .pop();
+
+  }
+
+}
+
+
+function getBaseName(url){
+
+  const filename =
+    getFilename(url);
+
+  return filename
+    .replace(
+      /\.(webp|jpg|jpeg)$/i,
+      ""
+    );
+
+}
+
+
+/*
+  核心分类规则：
+
+  /topics/voice-changer/xxx.webp
+                         ↑
+                    分类就是 xxx
+
+  不使用 voice-changer
+*/
+
+function getLastPathSegment(url){
+
+  const filename = getBaseName(url);
+
+  /*
+    分组规则：
+    XXX-1、XXX-2、XXX-10
+    → 分组名称都是 XXX
+
+    XXX-1-1、XXX-1-2、XXX-2-1
+    → 分组名称都是 XXX
+
+    XXX-final、XXX-mobile
+    → 保持原名称，不进行数字分组
+  */
+
+  const match = filename.match(/(?:[-_](\d+))+$/);
+
+  if(!match){
+    return filename;
+  }
+
+  const groupName = filename
+    .substring(0, match.index)
+    .replace(/[-_]$/,"");
+
+  return groupName || filename;
+
+}
+
+
+/* ========================================
+   Alt
+======================================== */
+
+function optimizeAlt(filename){
+
+  let text =
+    filename
+      .replace(/[-_]+/g," ")
+      .replace(/\s+/g," ")
+      .trim();
+
+  const acronyms = [
+    "ai",
+    "seo",
+    "tiktok",
+    "youtube",
+    "obs",
+    "gpt",
+    "srt",
+    "pdf",
+    "mac",
+    "pc",
+    "api",
+    "ugc",
+    "tts",
+    "url",
+    "3d"
+  ];
+
+  text =
+    text
+      .split(" ")
+      .map(word => {
+
+        const lower =
+          word.toLowerCase();
+
+        if(acronyms.includes(lower)){
+          return lower.toUpperCase();
+        }
+
+        return word.charAt(0).toUpperCase()
+          + word.slice(1);
+
+      })
+      .join(" ");
+
+  return text;
+
+}
+
+
+function getAlt(filename){
+
+  const mode =
+    document.querySelector(
+      'input[name="altMode"]:checked'
+    ).value;
+
+  const clean =
+    filename.replace(
+      /\.(webp|jpg|jpeg)$/i,
+      ""
+    );
+
+  if(mode === "original"){
+
+    return clean;
+
+  }
+
+  if(mode === "prefix"){
+
+    const prefix =
+      document.getElementById(
+        "prefixInput"
+      ).value;
+
+    return prefix +
+      optimizeAlt(clean);
+
+  }
+
+  return optimizeAlt(clean);
+
+}
+
+
+/* ========================================
+   HTML 转义
+======================================== */
+
+function escapeHtml(str){
+
+  return String(str)
+    .replace(/&/g,"&amp;")
+    .replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;")
+    .replace(/'/g,"&#039;");
+
+}
+
+
+function escapeAttr(str){
+
+  return String(str)
+    .replace(/&/g,"&amp;")
+    .replace(/"/g,"&quot;");
+
+}
+
+
+/* ========================================
+   Picture
+======================================== */
+
+function createPictureCode(item){
+
+  return `<picture>
+  <source type="image/webp" class="lozad img-fluid" srcset="${LOADING_IMAGE}" data-srcset="${escapeAttr(item.webp)}">
+  <img class="lozad img-fluid pic-normal" src="${LOADING_IMAGE}" data-src="${escapeAttr(item.jpg)}" alt="${escapeAttr(item.alt)}">
+</picture>`;
+
+}
+
+
+/* ========================================
+   URL 解析
+
+   WebP / JPG：
+   - 输入顺序不限
+   - 自动匹配
+   - 完整路径 + 文件名匹配
+======================================== */
+
+function parseUrls(){
+
+  const raw =
+    document.getElementById(
+      "urlInput"
+    ).value;
+
+  const urls =
+    raw
+      .split(/\n+/)
+      .map(cleanUrl)
+      .filter(Boolean);
+
+  const map =
+    new Map();
+
+  urls.forEach(url => {
+
+    const clean =
+      url.split("?")[0];
+
+    const lower =
+      clean.toLowerCase();
+
+    if(
+      !lower.endsWith(".webp") &&
+      !lower.endsWith(".jpg") &&
+      !lower.endsWith(".jpeg")
+    ){
+      return;
+    }
+
+    const path =
+      getPath(url);
+
+    const base =
+      getBaseName(url)
+        .toLowerCase();
+
+    /*
+      使用完整路径 + 文件名匹配
+      避免不同目录下同名图片错误配对
+    */
+
+    const key =
+      path + "|" + base;
+
+    if(!map.has(key)){
+
+      map.set(key,{
+        path:path,
+        base:base,
+        webp:"",
+        jpg:"",
+        reference:url
+      });
+
+    }
+
+    const item =
+      map.get(key);
+
+    if(lower.endsWith(".webp")){
+
+      item.webp = url;
+
+    }else{
+
+      item.jpg = url;
+
+    }
+
+  });
+
+  return Array.from(
+    map.values()
+  );
+
+}
+
+
+/* ========================================
+   分组
+
+   分组名称 = 图片文件名
+======================================== */
+
+function analyzeGroupFilename(filename){
+
+  const clean = filename.replace(
+    /\.(webp|jpg|jpeg)$/i,
+    ""
+  );
+
+  /*
+    匹配文件名末尾的数字段：
+
+    XXX-1       → XXX / [1]
+    XXX-2       → XXX / [2]
+    XXX-10      → XXX / [10]
+
+    XXX-1-1     → XXX / [1,1]
+    XXX-1-2     → XXX / [1,2]
+    XXX-2-1     → XXX / [2,1]
+
+    XXX_final   → 不匹配，保持 XXX_final
+  */
+
+  const match = clean.match(
+    /(?:[-_](\d+))+$/i
+  );
+
+  if(!match){
+    return {
+      group: clean,
+      numbers: []
+    };
+  }
+
+  const suffix = clean.substring(match.index);
+
+  const numbers = suffix
+    .split(/[-_]/)
+    .filter(Boolean)
+    .map(Number);
+
+  const group = clean
+    .substring(0, match.index)
+    .replace(/[-_]$/,"");
+
+  return {
+    group: group || clean,
+    numbers
+  };
+
+}
+
+
+function compareNumberArrays(a,b){
+
+  const max =
+    Math.max(a.length,b.length);
+
+  for(let i = 0; i < max; i++){
+
+    const numA = a[i] ?? 0;
+    const numB = b[i] ?? 0;
+
+    if(numA !== numB){
+      return numA - numB;
+    }
+
+  }
+
+  return 0;
+
+}
+
+
+function groupItems(items){
+
+  const groups =
+    new Map();
+
+  items.forEach(item => {
+
+    const filename =
+      item.webp
+        ? getFilename(item.webp)
+        : getFilename(item.jpg);
+
+    const analysis =
+      analyzeGroupFilename(filename);
+
+    const groupName =
+      analysis.group;
+
+    item.filename =
+      filename;
+
+    item.group =
+      groupName;
+
+    item.sortNumbers =
+      analysis.numbers;
+
+    if(!groups.has(groupName)){
+
+      groups.set(
+        groupName,
+        []
+      );
+
+    }
+
+    groups
+      .get(groupName)
+      .push(item);
+
+  });
+
+
+  /*
+    分组内部按数字自然排序：
+
+    XXX-1
+    XXX-2
+    XXX-10
+
+    而不是：
+
+    XXX-1
+    XXX-10
+    XXX-2
+  */
+
+  groups.forEach(items => {
+
+    items.sort((a,b) => {
+
+      const result =
+        compareNumberArrays(
+          a.sortNumbers || [],
+          b.sortNumbers || []
+        );
+
+      if(result !== 0){
+        return result;
+      }
+
+      return (
+        a.filename || ""
+      ).localeCompare(
+        b.filename || "",
+        undefined,
+        {
+          numeric:true,
+          sensitivity:"base"
+        }
+      );
+
+    });
+
+  });
+
+  return groups;
+
+}
+
+
+/* ========================================
+   生成
+======================================== */
+
+function generate(){
+
+  const items =
+    parseUrls();
+
+  generatedItems =
+    items.map(item => {
+
+      const filename =
+        item.webp
+          ? getFilename(item.webp)
+          : getFilename(item.jpg);
+
+      item.alt =
+        getAlt(filename);
+
+      item.code =
+        item.webp &&
+        item.jpg
+          ? createPictureCode(item)
+          : "";
+
+      return item;
+
+    });
+
+  currentGroup =
+    "all";
+
+  render();
+
+  const valid =
+    generatedItems.filter(
+      item =>
+        item.webp &&
+        item.jpg
+    ).length;
+
+  const missing =
+    generatedItems.length -
+    valid;
+
+  document.getElementById(
+    "status"
+  ).textContent =
+    `已识别 ${generatedItems.length} 组图片` +
+    (
+      missing
+        ? `，其中 ${missing} 组缺少 WebP 或 JPG`
+        : ""
+    );
+
+}
+
+
+/* ========================================
+   分组导航
+======================================== */
+
+function renderGroupNav(groups){
+
+  const nav =
+    document.getElementById(
+      "groupNav"
+    );
+
+  if(!groups.size){
+
+    nav.style.display =
+      "none";
+
+    nav.innerHTML = "";
+
+    return;
+
+  }
+
+  nav.style.display =
+    "flex";
+
+  nav.innerHTML = "";
+
+
+  /*
+    全部按钮
+  */
+
+  const allButton =
+    document.createElement(
+      "button"
+    );
+
+  allButton.type = "button";
+
+  allButton.className =
+    "group-btn" +
+    (
+      currentGroup === "all"
+        ? " active"
+        : ""
+    );
+
+  allButton.appendChild(
+    document.createTextNode("全部")
+  );
+
+  const allNum =
+    document.createElement(
+      "span"
+    );
+
+  allNum.className =
+    "num";
+
+  allNum.textContent =
+    generatedItems.length;
+
+  allButton.appendChild(
+    allNum
+  );
+
+  allButton.addEventListener(
+    "click",
+    () => switchGroup("all")
+  );
+
+  nav.appendChild(
+    allButton
+  );
+
+
+  /*
+    分组按钮
+
+    groupName 直接通过闭包保存，
+    不再写入 onclick 字符串。
+  */
+
+  groups.forEach(
+    (items,groupName) => {
+
+      const button =
+        document.createElement(
+          "button"
+        );
+
+      button.type = "button";
+
+      button.className =
+        "group-btn" +
+        (
+          currentGroup === groupName
+            ? " active"
+            : ""
+        );
+
+      button.appendChild(
+        document.createTextNode(
+          groupName
+        )
+      );
+
+      const num =
+        document.createElement(
+          "span"
+        );
+
+      num.className =
+        "num";
+
+      num.textContent =
+        items.length;
+
+      button.appendChild(
+        num
+      );
+
+      button.addEventListener(
+        "click",
+        () => switchGroup(groupName)
+      );
+
+      nav.appendChild(
+        button
+      );
+
+    }
+  );
+
+}
+
+
+/* ========================================
+   渲染
+======================================== */
+
+function render(){
+
+  const results =
+    document.getElementById(
+      "results"
+    );
+
+  const count =
+    document.getElementById(
+      "resultCount"
+    );
+
+  if(!generatedItems.length){
+
+    results.innerHTML = `
+      <div class="empty">
+        粘贴图片 URL 后点击「生成代码」
+      </div>
+    `;
+
+    document.getElementById(
+      "groupNav"
+    ).style.display =
+      "none";
+
+    count.textContent =
+      "0 张图片";
+
+    return;
+
+  }
+
+  count.textContent =
+    `${generatedItems.length} 张图片`;
+
+  const groups =
+    groupItems(
+      generatedItems
+    );
+
+  renderGroupNav(groups);
+
+  let html = "";
+
+  groups.forEach(
+    (items,groupName) => {
+
+      const visible =
+        currentGroup === "all" ||
+        currentGroup === groupName;
+
+      /*
+        同一个文件名可能来自不同目录，
+        因此这里把实际路径一起显示出来
+      */
+
+      const paths = [
+        ...new Set(
+          items.map(
+            item => item.path
+          )
+        )
+      ];
+
+      html += `
+        <section
+          class="group ${visible ? "" : "hidden"}"
+        >
+
+          <div class="group-head">
+
+            <div class="group-name">
+              ${escapeHtml(groupName)}
+            </div>
+
+            <div class="group-path">
+              ${paths.map(
+                escapeHtml
+              ).join(" · ")}
+            </div>
+
+            <div class="group-count">
+              ${items.length} 张
+            </div>
+
+          </div>
+
+          <div class="table-wrap">
+
+            <table>
+
+              <thead>
+                <tr>
+                  <th>图片预览</th>
+                  <th>生成代码 · 点击复制</th>
+                </tr>
+              </thead>
+
+              <tbody>
+      `;
+
+      items.forEach(item => {
+
+        const preview =
+          item.jpg ||
+          item.webp;
+
+        let content = "";
+
+        if(
+          !item.webp ||
+          !item.jpg
+        ){
+
+          const missing = [];
+
+          if(!item.webp){
+            missing.push("WebP");
+          }
+
+          if(!item.jpg){
+            missing.push("JPG");
+          }
+
+          content = `
+            <span class="missing">
+              缺少 ${missing.join(" / ")}
+            </span>
+          `;
+
+        }else{
+
+          content = `
+            <div
+              class="code-box"
+              onclick="copyCode(this)"
+              data-code="${escapeAttr(item.code)}"
+            >
+
+              <div class="code-text">${escapeHtml(item.code)}</div>
+
+              <div class="copy-hint">
+                点击代码复制
+              </div>
+
+            </div>
+          `;
+
+        }
+
+        html += `
+          <tr>
+
+            <td class="preview-cell">
+
+              <div class="preview-box">
+
+                <img
+                  src="${escapeAttr(preview)}"
+                  alt="${escapeAttr(item.alt)}"
+                  loading="lazy"
+                  onerror="this.style.opacity='.25'"
+                >
+
+              </div>
+
+            </td>
+
+            <td>
+              ${content}
+            </td>
+
+          </tr>
+        `;
+
+      });
+
+      html += `
+              </tbody>
+
+            </table>
+
+          </div>
+
+        </section>
+      `;
+
+    }
+  );
+
+  results.innerHTML =
+    html;
+
+}
+
+
+/* ========================================
+   切换分组
+======================================== */
+
+function switchGroup(group){
+
+  currentGroup =
+    group;
+
+  render();
+
+}
+
+
+/* ========================================
+   单条复制
+======================================== */
+
+async function copyCode(element){
+
+  const code =
+    element.dataset.code;
+
+  try{
+
+    await navigator.clipboard
+      .writeText(code);
+
+  }catch{
+
+    fallbackCopy(code);
+
+  }
+
+  element.classList.add(
+    "copied"
+  );
+
+  const hint =
+    element.querySelector(
+      ".copy-hint"
+    );
+
+  hint.textContent =
+    "✓ 已复制";
+
+  setTimeout(() => {
+
+    element.classList.remove(
+      "copied"
+    );
+
+    hint.textContent =
+      "点击代码复制";
+
+  },1600);
+
+}
+
+
+/* ========================================
+   全部复制
+======================================== */
+
+async function copyAll(){
+
+  const valid =
+    generatedItems.filter(
+      item =>
+        item.webp &&
+        item.jpg
+    );
+
+  if(!valid.length){
+
+    document.getElementById(
+      "status"
+    ).textContent =
+      "没有可以复制的完整代码";
+
+    return;
+
+  }
+
+  const allCode =
+    valid
+      .map(
+        item => item.code
+      )
+      .join("\n\n");
+
+  try{
+
+    await navigator.clipboard
+      .writeText(allCode);
+
+  }catch{
+
+    fallbackCopy(allCode);
+
+  }
+
+  document.getElementById(
+    "status"
+  ).textContent =
+    `✓ 已复制全部 ${valid.length} 组代码`;
+
+}
+
+
+/* ========================================
+   兼容复制
+======================================== */
+
+function fallbackCopy(text){
+
+  const textarea =
+    document.createElement(
+      "textarea"
+    );
+
+  textarea.value =
+    text;
+
+  textarea.style.position =
+    "fixed";
+
+  textarea.style.opacity =
+    "0";
+
+  document.body.appendChild(
+    textarea
+  );
+
+  textarea.select();
+
+  document.execCommand(
+    "copy"
+  );
+
+  textarea.remove();
+
+}
+
+
+/* ========================================
+   清空
+======================================== */
+
+function clearAll(){
+
+  document.getElementById(
+    "urlInput"
+  ).value = "";
+
+  document.getElementById(
+    "results"
+  ).innerHTML = `
+    <div class="empty">
+      粘贴图片 URL 后点击「生成代码」
+    </div>
+  `;
+
+  document.getElementById(
+    "groupNav"
+  ).style.display =
+    "none";
+
+  document.getElementById(
+    "resultCount"
+  ).textContent =
+    "0 张图片";
+
+  document.getElementById(
+    "status"
+  ).textContent =
+    "";
+
+  generatedItems = [];
+
+  currentGroup =
+    "all";
+
+}
+
+
+/* ========================================
+   Alt 模式
+======================================== */
+
+document
+  .querySelectorAll(
+    'input[name="altMode"]'
+  )
+  .forEach(input => {
+
+    input.addEventListener(
+      "change",
+      () => {
+
+        const mode =
+          document.querySelector(
+            'input[name="altMode"]:checked'
+          ).value;
+
+        document
+          .getElementById(
+            "prefixBox"
+          )
+          .classList.toggle(
+            "active",
+            mode === "prefix"
+          );
+
+      }
+    );
+
+  });
+
+
+/* ========================================
+   前缀实时更新
+======================================== */
+
+document
+  .getElementById(
+    "prefixInput"
+  )
+  .addEventListener(
+    "input",
+    () => {
+
+      if(!generatedItems.length){
+        return;
+      }
+
+      generate();
+
+    }
+  );
+
+</script>
+
+</body>
+</html>

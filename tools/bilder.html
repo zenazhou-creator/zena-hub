@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>图片链接高级预览工具</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #f5f7fa; padding: 20px; color: #333; }
+    .container { max-width: 1400px; margin: 0 auto; }
+    h1 { font-size: 24px; margin-bottom: 15px; color: #2c3e50; }
+    
+    /* 控制区域 */
+    .input-box { background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 25px; }
+    textarea { width: 100%; height: 110px; padding: 12px; border: 1px solid #dcdfe6; border-radius: 6px; font-size: 14px; resize: vertical; outline: none; transition: border 0.2s; }
+    textarea:focus { border-color: #409eff; }
+    .btn-group { margin-top: 12px; display: flex; gap: 10px; align-items: center; }
+    button { padding: 9px 18px; border: none; border-radius: 6px; font-size: 14px; cursor: pointer; transition: all 0.2s; font-weight: 500; }
+    .btn-primary { background-color: #409eff; color: #fff; }
+    .btn-primary:hover { background-color: #66b1ff; }
+    .btn-secondary { background-color: #f4f4f5; color: #606266; border: 1px solid #dcdfe6; }
+    .btn-secondary:hover { background-color: #e9e9eb; }
+    .btn-copy { background-color: #ecf5ff; color: #409eff; border: 1px solid #b3d8ff; padding: 4px 8px; font-size: 12px; border-radius: 4px; }
+    .btn-copy:hover { background-color: #409eff; color: #fff; }
+    .stats { font-size: 13px; color: #909399; margin-left: auto; }
+
+    /* 表格区域 - 支持像 Excel 自由选中复制 */
+    .table-container { background: #fff; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; user-select: text; }
+    th, td { padding: 10px 14px; border-bottom: 1px solid #ebeef5; vertical-align: middle; }
+    th { background-color: #fafafa; color: #606266; font-weight: 600; user-select: none; }
+    tr:hover { background-color: #f9fafc; }
+
+    /* 单元格与元素样式 */
+    .preview-img { width: 70px; height: 70px; object-fit: contain; border-radius: 4px; background: #f8f9fa; border: 1px solid #e4e7ed; display: block; }
+    .error-tip { font-size: 12px; color: #f56c6c; width: 70px; text-align: center; }
+    
+    /* 可点击复制的文本元素 */
+    .clickable-text { cursor: pointer; border-radius: 4px; padding: 2px 4px; transition: background 0.2s; display: inline-block; max-width: 100%; }
+    .clickable-text:hover { background-color: #e6f7ff; color: #1890ff; }
+
+    .filename { font-weight: 600; color: #2c3e50; word-break: break-all; }
+    .meta-tag { font-size: 11px; color: #909399; background: #f4f4f5; padding: 2px 6px; border-radius: 4px; display: inline-block; white-space: nowrap; }
+    
+    .url-text { color: #606266; word-break: break-all; font-family: monospace; }
+    .action-links a { color: #409eff; text-decoration: none; margin-left: 8px; font-size: 12px; }
+    .action-links a:hover { text-decoration: underline; }
+
+    /* 复制成功的动画效果 */
+    .copy-success { background-color: #f0f9eb !important; color: #67c23a !important; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>🖼️ 图片链接高级预览工具</h1>
+  
+  <div class="input-box">
+    <textarea id="urlInput" placeholder="在此粘贴你的图片链接（支持多行、空格或逗号分隔）&#10;例如：&#10;https://example.com/images/photo1.jpg&#10;https://example.com/banner/pic2.png"></textarea>
+    <div class="btn-group">
+      <button class="btn-primary" onclick="renderImages()">生成预览表格</button>
+      <button class="btn-secondary" onclick="clearAll()">清空输入</button>
+      <span class="stats" id="statsText">暂无图片</span>
+    </div>
+  </div>
+
+  <div class="table-container" id="tableContainer" style="display: none;">
+    <table>
+      <thead>
+        <tr>
+          <th width="50">序号</th>
+          <th width="90">预览图</th>
+          <th width="180">图片名称 (点击复制)</th>
+          <th width="120">尺寸 / 格式</th>
+          <th>完整链接 (点击复制 / 可批量框选)</th>
+          <th width="140">操作</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+  function renderImages() {
+    const rawText = document.getElementById('urlInput').value;
+    const tableContainer = document.getElementById('tableContainer');
+    const tableBody = document.getElementById('tableBody');
+    const statsText = document.getElementById('statsText');
+    
+    // 按换行、逗号或空格分割并提取 URL
+    const urls = rawText
+      .split(/[\n,\s]+/)
+      .map(url => url.trim())
+      .filter(url => url.length > 0 && (url.startsWith('http://') || url.startsWith('https://')));
+
+    tableBody.innerHTML = '';
+
+    if (urls.length === 0) {
+      statsText.textContent = '未检测到有效网址 (需以 http:// 或 https:// 开头)';
+      tableContainer.style.display = 'none';
+      return;
+    }
+
+    statsText.textContent = `共提取到 ${urls.length} 个链接`;
+    tableContainer.style.display = 'block';
+
+    urls.forEach((url, index) => {
+      const fileName = getFileNameFromUrl(url);
+      const ext = getExtensionFromUrl(url);
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>#${index + 1}</td>
+        <td>
+          <img src="${url}" class="preview-img" alt="加载中..." onerror="handleImageError(this)" loading="lazy">
+        </td>
+        <td>
+          <span class="filename clickable-text" onclick="copyText('${fileName.replace(/'/g, "\\'")}', this)" title="单击复制文件名">${fileName}</span>
+        </td>
+        <td>
+          <span class="meta-tag" id="meta-${index}">检测中...</span>
+        </td>
+        <td>
+          <span class="url-text clickable-text" onclick="copyText('${url.replace(/'/g, "\\'")}', this)" title="单击复制完整链接">${url}</span>
+        </td>
+        <td class="action-links">
+          <button class="btn-copy" onclick="copyText('${url.replace(/'/g, "\\'")}', this)">复制</button>
+          <a href="${url}" target="_blank" rel="noopener noreferrer">查看原图 ↗</a>
+        </td>
+      `;
+
+      tableBody.appendChild(tr);
+
+      // 动态获取图片实际分辨率尺寸
+      fetchImageMeta(url, index, ext);
+    });
+  }
+
+  // 从 URL 解析文件名
+  function getFileNameFromUrl(url) {
+    try {
+      const parsedUrl = new URL(url);
+      const pathname = parsedUrl.pathname;
+      const lastSegment = pathname.substring(pathname.lastIndexOf('/') + 1);
+      return lastSegment ? decodeURIComponent(lastSegment) : '未知文件名';
+    } catch (e) {
+      const cleanUrl = url.split('?')[0].split('#')[0];
+      return cleanUrl.substring(cleanUrl.lastIndexOf('/') + 1) || '未知文件名';
+    }
+  }
+
+  // 从 URL 解析后缀名
+  function getExtensionFromUrl(url) {
+    const cleanUrl = url.split('?')[0].split('#')[0];
+    const ext = cleanUrl.substring(cleanUrl.lastIndexOf('.') + 1).toUpperCase();
+    return (ext && ext.length <= 5) ? ext : 'UNKNOWN';
+  }
+
+  // 后台读取图片高宽与格式
+  function fetchImageMeta(url, index, ext) {
+    const img = new Image();
+    img.src = url;
+    img.onload = function() {
+      const metaEl = document.getElementById(`meta-${index}`);
+      if (metaEl) {
+        metaEl.textContent = `${this.naturalWidth}×${this.naturalHeight} | ${ext}`;
+      }
+    };
+    img.onerror = function() {
+      const metaEl = document.getElementById(`meta-${index}`);
+      if (metaEl) {
+        metaEl.textContent = `无法获取 | ${ext}`;
+      }
+    };
+  }
+
+  // 通用单击复制文本功能
+  function copyText(text, element) {
+    navigator.clipboard.writeText(text).then(() => {
+      const originalText = element.textContent;
+      element.classList.add('copy-success');
+      
+      // 如果是按钮元素
+      if (element.tagName === 'BUTTON') {
+        element.textContent = '已复制!';
+        setTimeout(() => {
+          element.textContent = originalText;
+          element.classList.remove('copy-success');
+        }, 1200);
+      } else {
+        // 普通文本元素
+        setTimeout(() => {
+          element.classList.remove('copy-success');
+        }, 800);
+      }
+    }).catch(err => {
+      alert('复制失败，请手动选择复制');
+    });
+  }
+
+  // 图片加载异常处理
+  function handleImageError(img) {
+    const parent = img.parentElement;
+    parent.innerHTML = `<div class="error-tip">⚠️ 加载失败</div>`;
+  }
+
+  // 清空面板
+  function clearAll() {
+    document.getElementById('urlInput').value = '';
+    document.getElementById('tableBody').innerHTML = '';
+    document.getElementById('tableContainer').style.display = 'none';
+    document.getElementById('statsText').textContent = '已清空';
+  }
+</script>
+
+</body>
+</html>

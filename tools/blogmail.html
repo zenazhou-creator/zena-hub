@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>博客合作邮件</title>
+<style>
+*{box-sizing:border-box;font-family:system-ui, sans-serif}
+body{padding:20px;max-width:1400px;margin:0 auto;background:#ffffff;color:#222}
+.card{background:#fff;border:1px solid #c084fc;border-radius:12px;padding:16px;margin-bottom:16px;box-shadow:0 1px 6px #9333ea22}
+textarea,input,select{width:100%;padding:10px;border:1px solid #d8b4fe;border-radius:6px;font-size:14px;background:#fff}
+textarea{min-height:120px}
+.btns{display:flex;gap:10px;margin:10px 0;flex-wrap:wrap}
+button{padding:8px 14px;border:none;border-radius:6px;cursor:pointer;background:#9333ea;color:#fff}
+button.secondary{background:#a855f7}
+button.success{background:#7e22ce}
+button.small-btn{padding:6px 10px;font-size:13px}
+.paste-btn{padding:8px 16px;font-weight:500}
+/* 已复制标记样式 */
+.paste-btn.used{background:#22c55e !important;}
+.copy-cell.used{color:#22c55e !important;}
+table{width:100%;border-collapse:collapse;margin-top:12px}
+th,td{border:1px solid #e9d5ff;padding:10px;text-align:left;vertical-align:top}
+th{background:#faf5ff}
+.copy-cell{cursor:pointer;color:#9333ea;user-select:none}
+.copy-cell:hover{background:#f3e8ff}
+/* 博客URL列：固定最小宽度、截断、悬浮提示 */
+td.url-col {
+  min-width:220px;
+  max-width:220px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.mail-modal{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.4);display:none;align-items:center;justify-content:center;z-index:999}
+.mail-modal-inner{width:min(90%,720px);background:#fff;border-radius:10px;padding:16px}
+.modal-textarea{min-height:320px}
+.toast{position:fixed;bottom:20px;right:20px;background:#7e22ce;color:#fff;padding:8px 14px;border-radius:6px;display:none}
+.template-area{min-height:220px}
+.batch-input{min-height:140px}
+.template-select{max-width:640px;margin-bottom:10px}
+.err-block{background:#fef2f2;color:#dc2626;border:1px solid #fecdd3;padding:10px;border-radius:6px;margin-bottom:10px;display:none}
+</style>
+</head>
+<body>
+<div class="card">
+  <h3>📝 邮件模板｜变量：{{name}}博客名称 | {{url}}博客url | {{contact}}联系方式 | {{price}}报价</h3>
+  <select id="templateSelect" class="template-select">
+    <option value="blog">博客合作</option>
+  </select>
+  <textarea id="template" class="template-area"></textarea>
+  <div class="btns">
+    <button onclick="renderAll()">🔄 应用模板到全部</button>
+    <button class="secondary" onclick="resetPresetTemplate()">重置选中预设模板</button>
+  </div>
+</div>
+
+<div class="card">
+  <h3>📥 批量录入</h3>
+  <div style="font-size:13px;color:#6b21a8;margin-bottom:8px">
+✅ 基础3列（无报价）：博客名称  博客URL  联系方式<br>
+✅ 4列（带报价）：博客名称  博客URL  联系方式  报价<br>
+👉 分隔符：制表符 / 连续多空格；名称、URL、联系方式不能为空
+  </div>
+  <div id="err-block" class="err-block"></div>
+  <textarea id="batchRaw" class="batch-input" placeholder="示例：
+BlogName  https://xxx-blog.de  contact@example.com
+TechBlog  https://tech-blog.de  hello@example.com  380€
+"></textarea>
+  <div class="btns">
+    <button onclick="parseBatch()">✅ 解析生成表格</button>
+    <button class="secondary" onclick="clearAll()">清空全部</button>
+  </div>
+</div>
+
+<div class="card">
+  <h3>📋 生成列表｜列顺序：博客url | 联系方式 | copy | 价格 | 预览</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>博客url</th>
+        <th>联系方式</th>
+        <th>copy</th>
+        <th>价格</th>
+        <th>预览</th>
+      </tr>
+    </thead>
+    <tbody id="tableBody"></tbody>
+  </table>
+</div>
+
+<!-- 邮件预览&编辑弹窗 -->
+<div class="mail-modal" id="mailModal">
+  <div class="mail-modal-inner">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <strong>邮件预览/编辑</strong>
+      <button onclick="closeModal()">✕ 关闭</button>
+    </div>
+    <textarea id="modalMailEdit" class="modal-textarea"></textarea>
+    <div class="btns" style="margin-top:10px">
+      <button onclick="saveModalMail()">✅ 保存修改</button>
+      <button class="success" onclick="copyModalMail()">📋 复制邮件</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">已复制!</div>
+
+<script>
+let listData = [];
+let activeRowIdx = null;
+// 标记copy按钮是否已复制
+let usedFlag = new Set();
+const $ = s=>document.querySelector(s);
+const $$ = s=>document.querySelectorAll(s);
+
+const presetTemplates = {
+  "blog": `Hallo {{name}},
+
+mein Name ist Zena und ich vertrete das Team von HitPaw Edimakor,einer innovativen KI-Videobearbeitungssoftware.
+
+Wir haben Ihren Blog entdeckt:
+{{url}}
+
+Uns hat Ihr Content überzeugt, daher fragen wir an, ob Sie Interesse an einer bezahlten Blog-Kooperation hätten – einem redaktionellen Artikel zu HitPaw Edimakor.
+
+Produktseite:
+https://edimakor.hitpaw.de/
+
+Wir können Ihnen ein passendes Briefing liefern und stehen für Rückfragen zur Verfügung.
+Falls Sie Interesse haben, freuen wir uns über Ihre Rückmeldung.
+
+Mit freundlichen Grüßen
+Zena
+
+HitPaw Edimakor
+🌐 Offizielle Webseite: https://edimakor.hitpaw.de/
+💻 Web-basiertes Studio: https://app.edimakor.ai/de/studio/home
+🆕 Neuigkeiten & Updates: https://edimakor.hitpaw.de/whats-new-in-edimakor-video-editor.html
+
+—
+HITPAW CO., LIMITED
+SUITE 902, ONE MIDTOWN
+TSUEN WAN, NT
+Hongkong`
+};
+
+$("#templateSelect").onchange = ()=>{
+  const key = $("#templateSelect").value;
+  $("#template").value = presetTemplates[key];
+};
+function resetPresetTemplate(){
+  const key = $("#templateSelect").value;
+  $("#template").value = presetTemplates[key];
+}
+$("#template").value = presetTemplates["blog"];
+
+// 解析
+function parseBatch(){
+  const raw = $("#batchRaw").value.trim();
+  const errBox = $("#err-block");
+  errBox.style.display = "none";
+  errBox.innerText = "";
+  if(!raw){
+    showErr("❌ 输入内容不能为空");
+    return;
+  }
+  const lines = raw.split(/\n/).filter(x=>x.trim());
+  const newList = [];
+  const errors = [];
+  lines.forEach((line,idx)=>{
+    const rowNum = idx+1;
+    const str = line.trim();
+    const parts = str.split(/\s{2,}|\t/);
+    if(parts.length<3){
+      errors.push(`第${rowNum}行：列数不足，最少需要3列（名称 URL 联系方式）`);
+      return;
+    }
+    const name = parts[0].trim();
+    const url = parts[1].trim();
+    const contact = parts[2].trim();
+    const price = parts[3]?.trim()||"";
+    if(!name) errors.push(`第${rowNum}行：博客名称不能为空`);
+    if(!url) errors.push(`第${rowNum}行：博客url不能为空`);
+    if(!contact) errors.push(`第${rowNum}行：联系方式不能为空`);
+    if(name && url && contact){
+      newList.push({name,url,contact,price,customMail:""});
+    }
+  })
+  if(errors.length>0){
+    showErr(errors.join("\n"));
+  }
+  listData = newList;
+  usedFlag.clear();
+  renderAll();
+}
+function showErr(msg){
+  const errBox = $("#err-block");
+  errBox.innerText = msg;
+  errBox.style.display = "block";
+}
+
+function renderAll(){
+  const tmpl = $("#template").value;
+  const tb = $("#tableBody");
+  tb.innerHTML = "";
+  listData.forEach((item,idx)=>{
+    let mail = tmpl
+      .replaceAll("{{name}}",item.name)
+      .replaceAll("{{url}}",item.url)
+      .replaceAll("{{contact}}",item.contact)
+      .replaceAll("{{price}}",item.price);
+    if(item.customMail) mail = item.customMail;
+    const tr = document.createElement("tr");
+    const usedClass = usedFlag.has(idx) ? "used" : "";
+    tr.innerHTML = `
+      <td class="url-col copy-cell" onclick="copyText('${escapeStr(item.url)}',this)" title="${escapeHtml(item.url)}">${escapeHtml(item.url)}</td>
+      <td class="copy-cell" onclick="copyText('${escapeStr(item.contact)}',this)">${escapeHtml(item.contact)}</td>
+      <td><button class="paste-btn success ${usedClass}" onclick="copyRowMail(${idx},this)">copy</button></td>
+      <td class="copy-cell" onclick="copyText('${escapeStr(item.price)}',this)">${escapeHtml(item.price)}</td>
+      <td><button class="small-btn" onclick="openMailModal(${idx})">预览</button></td>
+    `;
+    tb.appendChild(tr);
+  })
+}
+
+// 弹窗逻辑
+function openMailModal(idx){
+  activeRowIdx = idx;
+  const item = listData[idx];
+  const tmpl = $("#template").value;
+  let mail = tmpl
+    .replaceAll("{{name}}",item.name)
+    .replaceAll("{{url}}",item.url)
+    .replaceAll("{{contact}}",item.contact)
+    .replaceAll("{{price}}",item.price);
+  if(item.customMail) mail = item.customMail;
+  $("#modalMailEdit").value = mail;
+  $("#mailModal").style.display="flex";
+}
+function closeModal(){
+  $("#mailModal").style.display="none";
+  activeRowIdx = null;
+}
+function saveModalMail(){
+  if(activeRowIdx===null)return;
+  listData[activeRowIdx].customMail = $("#modalMailEdit").value;
+  renderAll();
+  closeModal();
+  showToast("✅ 已保存自定义邮件");
+}
+function copyModalMail(){
+  const txt = $("#modalMailEdit").value;
+  copyText(txt);
+}
+function copyRowMail(idx,btnEl){
+  const item = listData[idx];
+  const tmpl = $("#template").value;
+  let mail = tmpl
+    .replaceAll("{{name}}",item.name)
+    .replaceAll("{{url}}",item.url)
+    .replaceAll("{{contact}}",item.contact)
+    .replaceAll("{{price}}",item.price);
+  if(item.customMail) mail = item.customMail;
+  copyText(mail, btnEl, idx);
+}
+
+async function copyText(txt,el=null,rowIdx=null){
+  try{
+    await navigator.clipboard.writeText(txt);
+    if(rowIdx!==null){
+      usedFlag.add(rowIdx);
+    }
+    if(el){
+      el.classList.add("used");
+    }
+    showToast("✅ 已复制");
+  }catch(e){
+    prompt("复制失败，请手动复制",txt);
+  }
+}
+function showToast(msg){
+  const t = $("#toast");
+  t.textContent = msg;
+  t.style.display="block";
+  setTimeout(()=>t.style.display="none",1200);
+}
+function escapeHtml(s){
+  return String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+}
+function escapeStr(s){
+  return String(s).replaceAll("'","\\'");
+}
+function clearAll(){
+  $("#batchRaw").value="";
+  listData=[];
+  usedFlag.clear();
+  $("#tableBody").innerHTML="";
+  $("#err-block").style.display="none";
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>图片工具 预览+分组</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #f7f5fa;
+    padding-top: 90px;
+    color: #332d3d;
+  }
+
+  .container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  /* 主标题 */
+  h1 {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 15px;
+    color: #40324f;
+  }
+
+  /* 悬浮固定分组导航 */
+  .nav-box {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    background: rgba(255, 255, 255, 0.96);
+    padding: 12px 20px;
+    box-shadow: 0 2px 12px rgba(76, 54, 96, 0.08);
+    border-bottom: 1px solid #eee8f3;
+    z-index: 99;
+    backdrop-filter: blur(8px);
+  }
+
+  .nav-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .nav-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+
+  .nav-title {
+    font-size: 14px;
+    color: #554663;
+    font-weight: 600;
+  }
+
+  .nav-btn {
+    font-size: 12px;
+    padding: 3px 8px;
+    border-radius: 5px;
+    border: 1px solid #d9c9e8;
+    background: #f7f2fc;
+    color: #76529a;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .nav-btn:hover {
+    background: #76529a;
+    border-color: #76529a;
+    color: #fff;
+  }
+
+  .nav-chip-wrap {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .nav-chip {
+    padding: 4px 10px;
+    background: #f3edf8;
+    color: #76529a;
+    border-radius: 16px;
+    font-size: 12px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+  }
+
+  .nav-chip:hover {
+    background: #76529a;
+    color: #fff;
+  }
+
+  /* 控制区域 */
+  .input-box {
+    background: #fff;
+    padding: 20px;
+    border-radius: 10px;
+    border: 1px solid #eee8f3;
+    box-shadow: 0 3px 14px rgba(76, 54, 96, 0.06);
+    margin-bottom: 20px;
+  }
+
+  textarea#urlInput {
+    width: 100%;
+    height: 110px;
+    padding: 12px;
+    border: 1px solid #dcd4e5;
+    border-radius: 7px;
+    font-size: 14px;
+    resize: vertical;
+    outline: none;
+    transition: all 0.2s ease;
+    color: #39313f;
+    background: #fdfcff;
+  }
+
+  textarea#urlInput:focus {
+    border-color: #8b6aad;
+    box-shadow: 0 0 0 3px rgba(139, 106, 173, 0.10);
+  }
+
+  .btn-group {
+    margin-top: 12px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  button {
+    padding: 9px 18px;
+    border: none;
+    border-radius: 7px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-weight: 500;
+  }
+
+  /* 主按钮 */
+  .btn-primary {
+    background: linear-gradient(135deg, #76529a, #62417f);
+    color: #fff;
+    box-shadow: 0 3px 8px rgba(98, 65, 127, 0.18);
+  }
+
+  .btn-primary:hover {
+    background: linear-gradient(135deg, #8361a7, #6b478b);
+    transform: translateY(-1px);
+    box-shadow: 0 5px 12px rgba(98, 65, 127, 0.22);
+  }
+
+  /* 次按钮 */
+  .btn-secondary {
+    background: #f6f3f8;
+    color: #65576f;
+    border: 1px solid #ded6e5;
+  }
+
+  .btn-secondary:hover {
+    background: #eee8f3;
+    border-color: #d2c5dc;
+  }
+
+  /* 复制按钮 */
+  .btn-copy {
+    background: #f5eff9;
+    color: #76529a;
+    border: 1px solid #dacbe7;
+    padding: 4px 8px;
+    font-size: 12px;
+    border-radius: 5px;
+  }
+
+  .btn-copy:hover {
+    background: #76529a;
+    border-color: #76529a;
+    color: #fff;
+  }
+
+  .stats {
+    font-size: 13px;
+    color: #958a9d;
+    margin-left: auto;
+  }
+
+  /* 分组卡片 */
+  .group-card {
+    background: #fff;
+    border-radius: 10px;
+    border: 1px solid #eee8f3;
+    box-shadow: 0 3px 14px rgba(76, 54, 96, 0.06);
+    padding: 16px;
+    margin-bottom: 20px;
+    scroll-margin-top: 96px;
+  }
+
+  .group-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .group-title {
+    font-weight: 600;
+    color: #40324f;
+    font-size: 14px;
+    word-break: break-all;
+    cursor: pointer;
+  }
+
+  .toggle-icon {
+    margin-right: 6px;
+    user-select: none;
+    color: #76529a;
+  }
+
+  /* 本组链接区域 */
+  .group-link-block {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #e7dfed;
+    border-radius: 7px;
+    background: #fbf9fd;
+    margin-bottom: 14px;
+  }
+
+  .group-link-pre {
+    font-family: monospace;
+    font-size: 13px;
+    color: #51465a;
+    white-space: pre-wrap;
+  }
+
+  .group-body {
+    transition: 0.25s ease;
+  }
+
+  .group-folded .group-body {
+    display: none;
+  }
+
+  /* 明细表格 */
+  .table-container {
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 13px;
+    user-select: text;
+  }
+
+  th,
+  td {
+    padding: 10px 14px;
+    border-bottom: 1px solid #eeeaf1;
+    vertical-align: middle;
+  }
+
+  th {
+    background-color: #faf8fc;
+    color: #6d6276;
+    font-weight: 600;
+    user-select: none;
+  }
+
+  tr:hover {
+    background-color: #faf7fc;
+  }
+
+  .preview-img {
+    width: 70px;
+    height: 70px;
+    object-fit: contain;
+    border-radius: 5px;
+    background: #faf9fb;
+    border: 1px solid #e5dfe9;
+    display: block;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    transform-origin: center;
+    position: relative;
+  }
+
+  .preview-img:hover {
+    transform: scale(1.8);
+    box-shadow: 0 6px 18px rgba(65, 48, 78, 0.18);
+    z-index: 10;
+  }
+
+  .error-tip {
+    font-size: 12px;
+    color: #a56b76;
+    width: 70px;
+    text-align: center;
+  }
+
+  .clickable-text {
+    cursor: pointer;
+    border-radius: 4px;
+    padding: 2px 4px;
+    transition: background 0.2s;
+    display: inline-block;
+    max-width: 100%;
+  }
+
+  .clickable-text:hover {
+    background-color: #f1eafa;
+    color: #76529a;
+  }
+
+  .filename {
+    font-weight: 600;
+    color: #40324f;
+    word-break: break-all;
+  }
+
+  .meta-tag {
+    font-size: 11px;
+    color: #81758a;
+    background: #f5f2f7;
+    padding: 2px 6px;
+    border-radius: 4px;
+    display: inline-block;
+    white-space: nowrap;
+  }
+
+  .url-text {
+    color: #6c6372;
+    word-break: break-all;
+    font-family: monospace;
+  }
+
+  .copy-success {
+    background-color: #f0eaf7 !important;
+    color: #76529a !important;
+  }
+</style>
+</head>
+<body>
+<!-- 悬浮导航栏 -->
+<div class="nav-box" id="navWrap" style="display:none;">
+  <div class="nav-inner">
+    <div class="nav-title-wrap">
+      <div class="nav-title">分组导航</div>
+      <button class="nav-btn" onclick="expandAll()">全部展开</button>
+      <button class="nav-btn" onclick="foldAll()">全部折叠</button>
+    </div>
+    <div class="nav-chip-wrap" id="chipWrap"></div>
+  </div>
+</div>
+
+<div class="container">
+  <h1>图片工具 预览+分组</h1>
+  
+  <div class="input-box">
+    <textarea id="urlInput" placeholder="在此粘贴你的图片链接（支持多行、空格或逗号分隔）&#10;示例命名：&#10;ai-photo-prompts-for-brother-and-sister-1.jpg&#10;ai-photo-prompts-for-brother-and-sister-1.webp"></textarea>
+    <div class="btn-group">
+      <button class="btn-primary" onclick="renderImages()">生成分组预览</button>
+      <button class="btn-secondary" onclick="clearAll()">清空输入</button>
+      <button class="btn-copy" onclick="copyAllLinks()">复制全部链接</button>
+      <span class="stats" id="statsText">暂无图片</span>
+    </div>
+  </div>
+
+  <div id="groupWrap"></div>
+</div>
+
+<script>
+  let allUrlList = [];
+  const groupIdMap = new Map();
+
+  function renderImages() {
+    const rawText = document.getElementById('urlInput').value;
+    const groupWrap = document.getElementById('groupWrap');
+    const statsText = document.getElementById('statsText');
+    const navWrap = document.getElementById('navWrap');
+    const chipWrap = document.getElementById('chipWrap');
+    
+    const urls = rawText
+      .split(/[\n,\s]+/)
+      .map(url => url.trim())
+      .filter(url => url.length > 0 && (url.startsWith('http://') || url.startsWith('https://')));
+
+    allUrlList = [...urls];
+    groupWrap.innerHTML = '';
+    chipWrap.innerHTML = '';
+    groupIdMap.clear();
+
+    if (urls.length === 0) {
+      statsText.textContent = '未检测到有效网址 (需以 http:// 或 https:// 开头)';
+      navWrap.style.display = 'none';
+      return;
+    }
+    statsText.textContent = `共提取到 ${urls.length} 个链接`;
+
+    // ========== 核心：自动分组正则 ==========
+    const groupMap = new Map();
+    urls.forEach(url => {
+      const fileName = getFileNameFromUrl(url);
+      const match = fileName.match(/^(.+?)(-\d+)?\.(jpg|jpeg|png|webp|gif|avif)$/i);
+      let groupKey;
+      if(match){
+        groupKey = match[1];
+      }else{
+        groupKey = fileName;
+      }
+      if(!groupMap.has(groupKey)) groupMap.set(groupKey, []);
+      groupMap.get(groupKey).push(url);
+    });
+
+    // 生成导航标签
+    let idxNav = 0;
+    groupMap.forEach((arr,gName)=>{
+      const gid = `g-${idxNav++}`;
+      groupIdMap.set(gName, gid);
+      const chip = document.createElement('span');
+      chip.className = 'nav-chip';
+      chip.textContent = `${gName} (${arr.length})`;
+      chip.onclick = ()=>{
+        // 点击导航：其余全部折叠，当前分组展开并滚动
+        foldAll();
+        const targetCard = document.getElementById(gid);
+        targetCard.classList.remove('group-folded');
+        targetCard.querySelector('.toggle-icon').textContent = '▼';
+        targetCard.scrollIntoView({behavior:'smooth'});
+      };
+      chipWrap.appendChild(chip);
+    })
+    navWrap.style.display = 'block';
+
+    // 渲染每个分组卡片，默认折叠
+    let idxCard = 0;
+    groupMap.forEach((groupUrlArr, groupName)=>{
+      const gid = `g-${idxCard++}`;
+      const card = document.createElement('div');
+      card.className = 'group-card group-folded';
+      card.id = gid;
+      const linkTextRaw = groupUrlArr.join('\n');
+
+      card.innerHTML = `
+        <div class="group-header">
+          <div class="group-title" onclick="toggleGroup(this)">
+            <span class="toggle-icon">▶</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2c3e50" stroke-width="2" style="vertical-align:middle;margin-right:6px;">
+              <path d="M3 7v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-6l-2-2H5a2 2 0 0 0-2 2z"></path>
+            </svg>
+            分组：${groupName}（${groupUrlArr.length}张）
+          </div>
+          <button class="btn-copy" onclick="copyGroupLinks(this)">复制本组链接</button>
+        </div>
+        <div class="group-body">
+          <div class="group-link-block">
+            <pre class="group-link-pre">${linkTextRaw}</pre>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th width="50">序号</th>
+                  <th width="90">预览图</th>
+                  <th>完整链接 (点击复制)</th>
+                  <th width="180">图片名称 (点击复制)</th>
+                  <th width="140">尺寸 / 格式</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      `;
+      groupWrap.appendChild(card);
+      const tbody = card.querySelector('tbody');
+
+      groupUrlArr.forEach((url, idx)=>{
+        const fileName = getFileNameFromUrl(url);
+        const ext = getExtensionFromUrl(url);
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>#${idx + 1}</td>
+          <td>
+            <img src="${url}" class="preview-img" alt="加载中..." onerror="handleImageError(this)" loading="lazy" onclick="window.open('${url}', '_blank')">
+          </td>
+          <td>
+            <span class="url-text clickable-text" onclick="copyText('${url.replace(/'/g, "\\'")}', this)" title="单击复制完整链接">${url}</span>
+          </td>
+          <td>
+            <span class="filename clickable-text" onclick="copyText('${fileName.replace(/'/g, "\\'")}', this)" title="单击复制文件名">${fileName}</span>
+          </td>
+          <td>
+            <span class="meta-tag" id="meta-${groupName}-${idx}">检测中...</span>
+          </td>
+        `;
+        tbody.appendChild(tr);
+        fetchImageMeta(url, `${groupName}-${idx}`, ext);
+      })
+    })
+  }
+
+  // 单个分组展开/折叠
+  function toggleGroup(el){
+    const card = el.closest('.group-card');
+    const icon = el.querySelector('.toggle-icon');
+    if(card.classList.contains('group-folded')){
+      card.classList.remove('group-folded');
+      icon.textContent = '▼';
+    }else{
+      card.classList.add('group-folded');
+      icon.textContent = '▶';
+    }
+  }
+  // 全部展开
+  function expandAll(){
+    document.querySelectorAll('.group-card').forEach(card=>{
+      card.classList.remove('group-folded');
+      card.querySelector('.toggle-icon').textContent = '▼';
+    })
+  }
+  // 全部折叠
+  function foldAll(){
+    document.querySelectorAll('.group-card').forEach(card=>{
+      card.classList.add('group-folded');
+      card.querySelector('.toggle-icon').textContent = '▶';
+    })
+  }
+
+  // 本组复制按钮
+  function copyGroupLinks(btnEl){
+    const preEl = btnEl.closest('.group-card').querySelector('.group-link-pre');
+    navigator.clipboard.writeText(preEl.textContent).then(()=>{
+      const old = btnEl.textContent;
+      btnEl.textContent = '已复制!';
+      setTimeout(()=> btnEl.textContent = old,1200);
+    })
+  }
+  // 全局全部链接复制
+  function copyAllLinks(){
+    const txt = allUrlList.join('\n');
+    navigator.clipboard.writeText(txt).then(()=>alert('✅ 全部链接复制成功'));
+  }
+
+  function getFileNameFromUrl(url) {
+    try {
+      const parsedUrl = new URL(url);
+      const pathname = parsedUrl.pathname;
+      const lastSegment = pathname.substring(pathname.lastIndexOf('/') + 1);
+      return lastSegment ? decodeURIComponent(lastSegment) : '未知文件名';
+    } catch (e) {
+      const cleanUrl = url.split('?')[0].split('#')[0];
+      return cleanUrl.substring(cleanUrl.lastIndexOf('/') + 1) || '未知文件名';
+    }
+  }
+
+  function getExtensionFromUrl(url) {
+    const cleanUrl = url.split('?')[0].split('#')[0];
+    const ext = cleanUrl.substring(cleanUrl.lastIndexOf('.') + 1).toUpperCase();
+    return (ext && ext.length <= 5) ? ext : 'UNKNOWN';
+  }
+
+  // 只获取宽高、格式，移除文件大小
+  async function fetchImageMeta(url, uniqueId, ext) {
+    const metaEl = document.getElementById(`meta-${uniqueId}`);
+    if(!metaEl) return;
+    const img = new Image();
+    img.src = url;
+    await new Promise(res=>{img.onload=res;img.onerror=res;});
+    if(img.naturalWidth && img.naturalHeight){
+      metaEl.textContent = `${img.naturalWidth}×${img.naturalHeight} | ${ext}`;
+    }else{
+      metaEl.textContent = `无法获取 | ${ext}`;
+    }
+  }
+
+  function copyText(text, element) {
+    navigator.clipboard.writeText(text).then(() => {
+      const originalText = element.textContent;
+      element.classList.add('copy-success');
+      
+      if (element.tagName === 'BUTTON') {
+        element.textContent = '已复制!';
+        setTimeout(() => {
+          element.textContent = originalText;
+          element.classList.remove('copy-success');
+        }, 1200);
+      } else {
+        setTimeout(() => {
+          element.classList.remove('copy-success');
+        }, 800);
+      }
+    }).catch(err => {
+      alert('复制失败，请手动选择复制');
+    });
+  }
+
+  function handleImageError(img) {
+    const parent = img.parentElement;
+    parent.innerHTML = `<div class="error-tip">⚠️ 加载失败</div>`;
+  }
+
+  function clearAll() {
+    document.getElementById('urlInput').value = '';
+    document.getElementById('groupWrap').innerHTML = '';
+    document.getElementById('navWrap').style.display = 'none';
+    document.getElementById('statsText').textContent = '已清空';
+    allUrlList = [];
+    groupIdMap.clear();
+  }
+</script>
+
+</body>
+</html>

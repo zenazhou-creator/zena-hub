@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>YouTube 播放排行查询</title>
+
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        padding: 28px;
+        font-family: "Microsoft YaHei", "Segoe UI", sans-serif;
+        max-width: 1400px;
+        margin: 0 auto;
+        background: #f7f6fb;
+        color: #34324a;
+    }
+
+    h3 {
+        margin: 0 0 22px;
+        font-size: 20px;
+        font-weight: 600;
+        color: #4d426f;
+        letter-spacing: 0.2px;
+    }
+
+    .control-row {
+        margin: 12px 0;
+        padding: 18px 20px;
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        flex-wrap: wrap;
+        background: #ffffff;
+        border: 1px solid #e7e3f0;
+        border-radius: 12px;
+        box-shadow: 0 3px 12px rgba(88, 73, 125, 0.06);
+    }
+
+    .control-row label {
+        font-size: 14px;
+        color: #625d72;
+    }
+
+    /* 自定义日期区：只有选了「自定义日期」才显示 */
+    #customDates {
+        display: none;
+        align-items: center;
+        gap: 8px;
+    }
+
+    #customDates.show {
+        display: flex;
+    }
+
+    input,
+    select {
+        height: 38px;
+        padding: 7px 12px;
+        font-size: 14px;
+        color: #403b50;
+        background: #fbfaff;
+        border: 1px solid #dcd7e8;
+        border-radius: 7px;
+        outline: none;
+        transition: all 0.2s ease;
+    }
+
+    input[type="text"] {
+        width: 260px;
+    }
+
+    input[type="date"] {
+        width: 150px;
+    }
+
+    select {
+        min-width: 130px;
+    }
+
+    input:focus,
+    select:focus {
+        border-color: #8b7bb8;
+        box-shadow: 0 0 0 3px rgba(139, 123, 184, 0.12);
+        background: #ffffff;
+    }
+
+    button {
+        height: 38px;
+        padding: 0 18px;
+        cursor: pointer;
+        font-size: 14px;
+        border: none;
+        color: #ffffff;
+        border-radius: 7px;
+        background: #6f63a8;
+        transition: all 0.2s ease;
+    }
+
+    button:hover {
+        opacity: 0.92;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 10px rgba(111, 99, 168, 0.18);
+    }
+
+    button:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+    }
+
+    button.export {
+        background: #4f9f9a;
+    }
+
+    button.export:hover {
+        box-shadow: 0 4px 10px rgba(79, 159, 154, 0.18);
+    }
+
+    #loading {
+        margin: 16px 2px 10px;
+        min-height: 20px;
+        color: #716b80;
+        font-size: 13px;
+    }
+
+    #loading.error {
+        color: #b4546f;
+    }
+
+    /* 统计摘要行 */
+    #summary {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin: 0 0 4px;
+    }
+
+    #summary:empty {
+        display: none;
+    }
+
+    .stat {
+        flex: 1 1 140px;
+        padding: 12px 16px;
+        background: #ffffff;
+        border: 1px solid #e7e3f0;
+        border-radius: 10px;
+        box-shadow: 0 3px 12px rgba(88, 73, 125, 0.04);
+    }
+
+    .stat span {
+        display: block;
+        font-size: 12px;
+        color: #8a859a;
+        margin-bottom: 4px;
+    }
+
+    .stat b {
+        font-size: 17px;
+        font-weight: 600;
+        color: #574d75;
+    }
+
+    table {
+        border-collapse: separate;
+        border-spacing: 0;
+        margin-top: 12px;
+        width: 100%;
+        font-size: 13px;
+        background: #ffffff;
+        border: 1px solid #e5e1ed;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 3px 14px rgba(88, 73, 125, 0.05);
+    }
+
+    th,
+    td {
+        border: none;
+        border-bottom: 1px solid #eeeaf3;
+        padding: 10px 9px;
+        text-align: left;
+    }
+
+    th {
+        background: #f0edf8;
+        color: #574d75;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    tr:last-child td {
+        border-bottom: none;
+    }
+
+    tbody tr {
+        transition: background 0.15s ease;
+    }
+
+    tbody tr:hover {
+        background: #f8f7fc;
+    }
+
+    td {
+        color: #4b4757;
+    }
+
+    td a {
+        color: #4f8583;
+        text-decoration: none;
+        word-break: break-all;
+    }
+
+    td a:hover {
+        color: #7567a8;
+        text-decoration: underline;
+    }
+
+    .short-tag,
+    .long-tag {
+        display: inline-block;
+        padding: 3px 8px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 500;
+    }
+
+    .short-tag {
+        color: #a05b76;
+        background: #f6eaf0;
+    }
+
+    .long-tag {
+        color: #527e7b;
+        background: #e8f3f1;
+    }
+</style>
+
+</head>
+<body>
+    <h3>YouTube 频道播放排行查询</h3>
+
+    <div class="control-row">
+        <label for="channelInput">频道：</label>
+        <input type="text" id="channelInput" placeholder="UCxxxx / @频道名 / 频道链接">
+        <label for="rangeType">时间范围：</label>
+        <select id="rangeType"></select>
+        <span id="customDates">
+            <input type="date" id="dateFrom" aria-label="开始日期">
+            <span>至</span>
+            <input type="date" id="dateTo" aria-label="结束日期">
+        </span>
+        <button id="queryBtn">开始查询</button>
+    </div>
+
+    <div class="control-row">
+        <label for="filterType">视频筛选：</label>
+        <select id="filterType"></select>
+        <label for="sortType">排序：</label>
+        <select id="sortType"></select>
+        <label for="keyword">标题包含：</label>
+        <input type="text" id="keyword" placeholder="可选，按标题关键词过滤" style="width:200px">
+        <button class="export" id="exportBtn">导出CSV</button>
+    </div>
+
+    <div id="loading"></div>
+    <div id="summary"></div>
+
+    <table id="resultTable">
+        <thead><tr></tr></thead>
+        <tbody></tbody>
+    </table>
+
+<script>
+/* =====================================================================
+   一、配置区（日常维护只改这里，下面的逻辑代码不用动）
+   ===================================================================== */
+const CONFIG = {
+    WORKER_URL: "https://curly-hat-3b7c.zhouhongjian.workers.dev/",
+    PROXY_SECRET: "zhj123xyz789secret",
+    SHORT_MAX_SEC: 180,              // Shorts 判定阈值（秒）。YouTube 现已支持最长3分钟的 Shorts，如需放宽改成 180
+    CUSTOM_DEFAULT_DAYS: 30,        // 选「自定义日期」时，开始日期默认往前推几天
+    STORAGE_KEY: "yt_ranking_prefs" // 本地记忆上次输入，不想记忆就把 REMEMBER 设为 false
+};
+CONFIG.REMEMBER = true;
+
+// 时间范围选项：value 为天数，"custom" 表示自定义日期。增删选项只改这里
+const RANGE_OPTIONS = [
+    { value: "7",      label: "近7天" },
+    { value: "30",     label: "近30天" },
+    { value: "90",     label: "近3个月" },
+    { value: "180",    label: "近半年" },
+    { value: "365",    label: "近1年", selected: true },
+    { value: "custom", label: "自定义日期✅" }
+];
+
+// 视频筛选：新增筛选只需加一项（test 返回 true 表示保留）
+const FILTER_OPTIONS = [
+    { value: "all",   label: "全部视频",            test: () => true },
+    { value: "long",  label: "仅长视频(>60s)",      test: v => !v.isShort },
+    { value: "short", label: "仅Shorts(≤180s)",      test: v => v.isShort }
+];
+
+// 排序方式：新增排序只需加一项
+const SORT_OPTIONS = [
+    { value: "views",    label: "播放量（高→低）",  fn: (a, b) => b.views - a.views },
+    { value: "date",     label: "发布时间（新→旧）", fn: (a, b) => b.ts - a.ts },
+    { value: "likes",    label: "点赞数（高→低）",  fn: (a, b) => (b.likes ?? -1) - (a.likes ?? -1) },
+    { value: "comments", label: "评论数（高→低）",  fn: (a, b) => (b.comments ?? -1) - (a.comments ?? -1) }
+];
+
+// 表格列：表头、页面显示、CSV 导出共用这一份，加一列只改这里
+// html: 页面显示内容（需要自己 escapeHtml）；csv: 导出的值
+const num = n => (n === null || n === undefined ? "-" : n.toLocaleString());
+const COLUMNS = [
+    { label: "排名",   html: (v, i) => i + 1,                     csv: (v, i) => i + 1 },
+    { label: "标题",   html: v => escapeHtml(v.title),            csv: v => v.title },
+    { label: "时长",   html: v => v.durationText,                 csv: v => v.durationText },
+    { label: "类型",   html: v => v.isShort
+                                    ? '<span class="short-tag">Shorts</span>'
+                                    : '<span class="long-tag">长视频</span>',
+                      csv: v => (v.isShort ? "Shorts" : "长视频") },
+    { label: "播放量", html: v => num(v.views),                   csv: v => v.views },
+    { label: "点赞",   html: v => num(v.likes),                   csv: v => v.likes ?? "" },
+    { label: "评论",   html: v => num(v.comments),                csv: v => v.comments ?? "" },
+    { label: "发布时间", html: v => v.publish,                    csv: v => v.publish },
+    { label: "视频链接", html: v => `<a href="${v.url}" target="_blank" rel="noopener">${escapeHtml(v.url)}</a>`,
+                      csv: v => v.url }
+];
+
+// 统计摘要：新增统计卡片只需加一项，list 为当前展示的视频
+const SUMMARY_ITEMS = [
+    { label: "视频数",     value: list => list.length },
+    { label: "总播放量",   value: list => sum(list.map(v => v.views)) },
+    { label: "平均播放",   value: list => Math.round(sum(list.map(v => v.views)) / list.length) },
+    { label: "中位数播放", value: list => median(list.map(v => v.views)) },
+    { label: "最高播放",   value: list => Math.max(...list.map(v => v.views)) },
+    { label: "Shorts / 长视频", value: list => {
+        const s = list.filter(v => v.isShort).length;
+        return `${s} / ${list.length - s}`;
+    } }
+];
+
+/* =====================================================================
+   二、状态
+   ===================================================================== */
+// 查询结果缓存：筛选/排序/关键词切换只重新渲染，不再请求接口
+let cache = { loaded: false, channelId: "", channelTitle: "", rangeLabel: "", videos: [] };
+// 当前展示的列表（导出CSV直接用它）
+let currentList = [];
+// 防止连点查询时，旧请求的结果覆盖新请求
+let queryToken = 0;
+
+/* =====================================================================
+   三、通用工具
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const sum = arr => arr.reduce((s, n) => s + n, 0);
+
+function median(arr) {
+    const a = [...arr].sort((x, y) => x - y);
+    const mid = Math.floor(a.length / 2);
+    return a.length % 2 ? a[mid] : Math.round((a[mid - 1] + a[mid]) / 2);
+}
+
+function escapeHtml(str) {
+    return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+// Date → "YYYY-MM-DD"（本地时间，给 <input type=date> 用）
+function toDateInput(d) {
+    const p = n => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+// "YYYY-MM-DD" → 当天 00:00:00 / 23:59:59.999（本地时间）
+function dayStart(str) {
+    const [y, m, d] = str.split("-").map(Number);
+    return new Date(y, m - 1, d, 0, 0, 0, 0);
+}
+function dayEnd(str) {
+    const [y, m, d] = str.split("-").map(Number);
+    return new Date(y, m - 1, d, 23, 59, 59, 999);
+}
+
+// ISO8601时长 PT1H2M3S → 总秒数
+function parseIsoDuration(str) {
+    const get = re => { const m = str.match(re); return m ? parseInt(m[1]) : 0; };
+    return get(/(\d+)H/) * 3600 + get(/(\d+)M/) * 60 + get(/(\d+)S/);
+}
+
+// 秒 → 00:00 / 1:20:11
+function formatSeconds(s) {
+    const h = Math.floor(s / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const sec = s % 60;
+    const pad = n => String(n).padStart(2, "0");
+    return h > 0 ? `${h}:${pad(m)}:${pad(sec)}` : `${pad(m)}:${pad(sec)}`;
+}
+
+// 统计字段可能被频道隐藏（如关闭点赞/评论），缺失时返回 null
+function toCount(v) {
+    return v === undefined || v === null ? null : Number(v);
+}
+
+function setStatus(text, isError = false) {
+    const el = $("loading");
+    el.innerText = text;
+    el.classList.toggle("error", isError);
+}
+
+/* =====================================================================
+   四、时间范围与频道输入解析
+   ===================================================================== */
+// 返回 {from: Date, to: Date, label: string}；输入不合法时抛出错误
+function getDateRange() {
+    const type = $("rangeType").value;
+    if (type === "custom") {
+        const f = $("dateFrom").value;
+        const t = $("dateTo").value;
+        if (!f || !t) throw new Error("请选择开始和结束日期");
+        if (f > t) throw new Error("开始日期不能晚于结束日期");
+        return { from: dayStart(f), to: dayEnd(t), label: `${f} 至 ${t}` };
+    }
+    const days = Number(type);
+    const from = new Date();
+    from.setDate(from.getDate() - days);
+    return { from, to: new Date(), label: RANGE_OPTIONS.find(o => o.value === type).label };
+}
+
+// 支持三种输入：UC开头的频道ID / @频道名 / 频道链接（含 /channel/UC... 或 /@xxx）
+// 返回 {id} 或 {handle}
+function parseChannelInput(raw) {
+    const s = raw.trim();
+    if (!s) throw new Error("请输入频道ID、@频道名或频道链接");
+    if (/^UC[\w-]{22}$/.test(s)) return { id: s };
+    const byId = s.match(/channel\/(UC[\w-]{22})/);
+    if (byId) return { id: byId[1] };
+    const byHandle = s.match(/@([^\/?#\s]+)/);
+    if (byHandle) return { handle: "@" + decodeURIComponent(byHandle[1]) };
+    throw new Error("无法识别频道，请输入 UC 开头的频道ID、@频道名或频道链接");
+}
+
+/* =====================================================================
+   五、接口层（全部经 Cloudflare Worker 代理）
+   ===================================================================== */
+async function apiProxy(endpoint, paramsObj) {
+    const urlParams = new URLSearchParams();
+    urlParams.set("endpoint", endpoint);
+    Object.entries(paramsObj).forEach(([k, v]) => {
+        if (v !== undefined && v !== null && v !== "") urlParams.set(k, v);
+    });
+    const res = await fetch(CONFIG.WORKER_URL + "?" + urlParams.toString(), {
+        method: "GET",
+        headers: { "X-Pro-Token": CONFIG.PROXY_SECRET }
+    });
+    const rawText = await res.text();
+    let data;
+    try {
+        data = JSON.parse(rawText);
+    } catch (e) {
+        throw new Error(rawText || "Worker返回非JSON");
+    }
+    if (!res.ok) throw new Error(data?.error?.message || "API请求失败");
+    return data;
+}
+
+// 1. 解析频道，拿到上传列表ID和频道名
+async function getChannelInfo(channelRef) {
+    const params = { part: "snippet,contentDetails" };
+    if (channelRef.id) params.id = channelRef.id;
+    else params.forHandle = channelRef.handle;
+    const data = await apiProxy("channels", params);
+    if (!data.items || data.items.length === 0) throw new Error("没有找到这个频道，请检查输入");
+    const item = data.items[0];
+    return {
+        id: item.id,
+        title: item.snippet?.title || "",
+        uploadsId: item.contentDetails.relatedPlaylists.uploads
+    };
+}
+
+// 2. 分页获取上传列表（按时间倒序，翻到开始日期之前就停止，省配额）
+async function getAllVideoItems(playlistId, fromDate) {
+    let list = [];
+    let pageToken = "";
+    do {
+        const data = await apiProxy("playlistItems", {
+            part: "snippet",
+            maxResults: 50,
+            playlistId,
+            pageToken
+        });
+        const items = data.items || [];
+        list = list.concat(items);
+        pageToken = data.nextPageToken || "";
+        if (items.length && new Date(items[items.length - 1].snippet.publishedAt) < fromDate) break;
+    } while (pageToken);
+    return list;
+}
+
+// 3. 先按时间范围过滤，再批量取播放量/点赞/评论/时长（用 videoId 匹配，避免顺序错位）
+async function getVideoStats(videoItems, range) {
+    const inRange = videoItems.filter(it => {
+        const t = new Date(it.snippet.publishedAt);
+        return t >= range.from && t <= range.to;
+    });
+    const result = [];
+    for (let i = 0; i < inRange.length; i += 50) {
+        const batch = inRange.slice(i, i + 50);
+        const srcMap = new Map(batch.map(b => [b.snippet.resourceId.videoId, b]));
+        const data = await apiProxy("videos", {
+            part: "statistics,contentDetails",
+            id: [...srcMap.keys()].join(",")
+        });
+        (data.items || []).forEach(item => {
+            const src = srcMap.get(item.id);
+            if (!src) return;
+            const totalSec = parseIsoDuration(item.contentDetails.duration);
+            result.push({
+                title: src.snippet.title,
+                views: Number(item.statistics.viewCount || 0),
+                likes: toCount(item.statistics.likeCount),
+                comments: toCount(item.statistics.commentCount),
+                ts: new Date(src.snippet.publishedAt).getTime(),
+                publish: src.snippet.publishedAt.split("T")[0],
+                url: `https://www.youtube.com/watch?v=${item.id}`,
+                durationText: formatSeconds(totalSec),
+                isShort: totalSec <= CONFIG.SHORT_MAX_SEC
+            });
+        });
+    }
+    return result;
+}
+
+/* =====================================================================
+   六、查询主流程
+   ===================================================================== */
+async function runQuery() {
+    const token = ++queryToken;
+    const btn = $("queryBtn");
+    let range, channelRef;
+    try {
+        channelRef = parseChannelInput($("channelInput").value);
+        range = getDateRange();
+    } catch (err) {
+        setStatus(err.message, true);
+        return;
+    }
+
+    btn.disabled = true;
+    setStatus("正在加载，请稍等...");
+    $("summary").innerHTML = "";
+    $("resultTable").querySelector("tbody").innerHTML = "";
+    currentList = [];
+
+    try {
+        const channel = await getChannelInfo(channelRef);
+        const items = await getAllVideoItems(channel.uploadsId, range.from);
+        const videos = await getVideoStats(items, range);
+        if (token !== queryToken) return; // 已有更新的查询，丢弃这次结果
+        cache = { loaded: true, channelId: channel.id, channelTitle: channel.title, rangeLabel: range.label, videos };
+        savePrefs();
+        render();
+    } catch (err) {
+        if (token !== queryToken) return;
+        setStatus("查询失败：" + err.message, true);
+        console.error(err);
+    } finally {
+        if (token === queryToken) btn.disabled = false;
+    }
+}
+
+/* =====================================================================
+   七、渲染（只读缓存，不发请求）
+   ===================================================================== */
+function render() {
+    if (!cache.loaded) return;
+    const filter = FILTER_OPTIONS.find(o => o.value === $("filterType").value);
+    const sort = SORT_OPTIONS.find(o => o.value === $("sortType").value);
+    const kw = $("keyword").value.trim().toLowerCase();
+
+    let list = cache.videos.filter(v => filter.test(v) && (!kw || v.title.toLowerCase().includes(kw)));
+    list = [...list].sort(sort.fn);
+    currentList = list;
+
+    const who = cache.channelTitle ? `${cache.channelTitle} · ` : "";
+    setStatus(list.length
+        ? `${who}${cache.rangeLabel}，共 ${list.length} 条视频`
+        : `${who}${cache.rangeLabel}内没有符合条件的视频`);
+    renderSummary(list);
+    renderTable(list);
+}
+
+function renderSummary(list) {
+    $("summary").innerHTML = list.length
+        ? SUMMARY_ITEMS.map(s => {
+            const v = s.value(list);
+            return `<div class="stat"><span>${s.label}</span><b>${typeof v === "number" ? v.toLocaleString() : v}</b></div>`;
+        }).join("")
+        : "";
+}
+
+function renderTable(list) {
+    $("resultTable").querySelector("tbody").innerHTML = list
+        .map((v, i) => `<tr>${COLUMNS.map(c => `<td>${c.html(v, i)}</td>`).join("")}</tr>`)
+        .join("");
+}
+
+/* =====================================================================
+   八、导出 CSV（带 UTF-8 BOM，Excel 不乱码）
+   ===================================================================== */
+function exportCsv() {
+    if (!currentList.length) {
+        alert("暂无数据，无法导出");
+        return;
+    }
+    const rows = [COLUMNS.map(c => c.label)];
+    currentList.forEach((v, i) => rows.push(COLUMNS.map(c => c.csv(v, i))));
+    const csv = rows
+        .map(r => r.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(","))
+        .join("\n");
+    const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `youtube_ranking_${cache.channelId}_${cache.rangeLabel.replace(/\s/g, "")}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+}
+
+/* =====================================================================
+   九、本地记忆（记住上次的频道和时间选择，出错不影响使用）
+   ===================================================================== */
+function savePrefs() {
+    if (!CONFIG.REMEMBER) return;
+    try {
+        localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify({
+            channel: $("channelInput").value.trim(),
+            range: $("rangeType").value,
+            from: $("dateFrom").value,
+            to: $("dateTo").value
+        }));
+    } catch (e) { /* 存储不可用时忽略 */ }
+}
+
+function loadPrefs() {
+    if (!CONFIG.REMEMBER) return;
+    try {
+        const p = JSON.parse(localStorage.getItem(CONFIG.STORAGE_KEY) || "null");
+        if (!p) return;
+        if (p.channel) $("channelInput").value = p.channel;
+        if (p.range && RANGE_OPTIONS.some(o => o.value === p.range)) $("rangeType").value = p.range;
+        if (p.from) $("dateFrom").value = p.from;
+        if (p.to) $("dateTo").value = p.to;
+    } catch (e) { /* 读取失败时忽略 */ }
+}
+
+/* =====================================================================
+   十、初始化
+   ===================================================================== */
+function fillSelect(id, options) {
+    $(id).innerHTML = options
+        .map(o => `<option value="${o.value}" ${o.selected ? "selected" : ""}>${o.label}</option>`)
+        .join("");
+}
+
+function toggleCustomDates() {
+    $("customDates").classList.toggle("show", $("rangeType").value === "custom");
+}
+
+(function init() {
+    fillSelect("rangeType", RANGE_OPTIONS);
+    fillSelect("filterType", FILTER_OPTIONS);
+    fillSelect("sortType", SORT_OPTIONS);
+    $("resultTable").querySelector("thead tr").innerHTML = COLUMNS.map(c => `<th>${c.label}</th>`).join("");
+
+    // 自定义日期默认值：结束=今天，开始=往前推 N 天；不能选未来日期
+    const today = new Date();
+    const start = new Date();
+    start.setDate(start.getDate() - CONFIG.CUSTOM_DEFAULT_DAYS);
+    $("dateTo").value = toDateInput(today);
+    $("dateFrom").value = toDateInput(start);
+    $("dateTo").max = toDateInput(today);
+    $("dateFrom").max = toDateInput(today);
+
+    loadPrefs();
+    toggleCustomDates();
+
+    // 事件统一在这里绑定，HTML 里不再写 onclick
+    $("rangeType").addEventListener("change", toggleCustomDates);
+    $("queryBtn").addEventListener("click", runQuery);
+    $("channelInput").addEventListener("keydown", e => { if (e.key === "Enter") runQuery(); });
+    $("exportBtn").addEventListener("click", exportCsv);
+    ["filterType", "sortType"].forEach(id => $(id).addEventListener("change", render));
+    $("keyword").addEventListener("input", render);
+})();
+</script>
+</body>
+</html>

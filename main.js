@@ -8,16 +8,17 @@ let win;
 
 function createWindow() {
   win = new BrowserWindow({
-    width: 1240,
-    height: 820,
-    minWidth: 900,
-    minHeight: 600,
+    width: 1340,
+    height: 880,
+    minWidth: 980,
+    minHeight: 640,
     title: 'Zena Hub',
     icon: path.join(__dirname, 'icon.png'),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
-      nodeIntegration: false
+      nodeIntegration: false,
+      webviewTag: true
     }
   });
   win.loadFile('index.html');
@@ -29,17 +30,10 @@ app.whenReady().then(() => {
 });
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
 
-ipcMain.handle('get-data', () => {
-  const p = path.join(__dirname, 'data.json');
-  return JSON.parse(fs.readFileSync(p, 'utf-8'));
-});
-
+ipcMain.handle('get-data', () => JSON.parse(fs.readFileSync(path.join(__dirname, 'data.json'), 'utf-8')));
 ipcMain.handle('open-external', (_e, url) => shell.openExternal(url));
 
-// 本地用户数据（收藏 / 备注）
-function userDataPath() {
-  return path.join(app.getPath('userData'), 'userdata.json');
-}
+function userDataPath() { return path.join(app.getPath('userData'), 'userdata.json'); }
 ipcMain.handle('load-userdata', () => {
   try { return JSON.parse(fs.readFileSync(userDataPath(), 'utf-8')); }
   catch { return { favorites: [], notes: {} }; }
@@ -49,7 +43,6 @@ ipcMain.handle('save-userdata', (_e, data) => {
   return true;
 });
 
-// 内容聚合：抓取网页 title / description / 图标
 function fetchHtml(url, redirects = 0) {
   return new Promise((resolve) => {
     if (redirects > 4) return resolve(null);
@@ -60,12 +53,10 @@ function fetchHtml(url, redirects = 0) {
     }, res => {
       if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
         res.resume();
-        const next = new URL(res.headers.location, url).href;
-        return fetchHtml(next, redirects + 1).then(resolve);
+        return fetchHtml(new URL(res.headers.location, url).href, redirects + 1).then(resolve);
       }
       if (res.statusCode !== 200) { res.resume(); return resolve(null); }
-      const chunks = [];
-      let size = 0;
+      const chunks = []; let size = 0;
       res.on('data', c => { size += c.length; if (size > 900000) { res.destroy(); return; } chunks.push(c); });
       res.on('end', () => resolve({ html: Buffer.concat(chunks).toString('utf-8'), finalUrl: url }));
       res.on('error', () => resolve(null));
@@ -84,8 +75,7 @@ function parseMeta(html) {
   const t = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
   if (t) out.title = decodeEntities(t[1].replace(/<[^>]+>/g, ''));
   const d = html.match(/<meta[^>]+name=["']description["'][^>]+content=["']([^"']*)["']/i)
-    || html.match(/<meta[^>]+property=["']og:description["'][^>]+content=["']([^"']*)["']/i)
-    || html.match(/<meta[^>]+content=["']([^"']*)["'][^>]+name=["']description["']/i);
+    || html.match(/<meta[^>]+property=["']og:description["'][^>]+content=["']([^"']*)["']/i);
   if (d) out.description = decodeEntities(d[1]);
   const i = html.match(/<link[^>]+rel=["'](?:icon|shortcut icon)["'][^>]+href=["']([^"']+)["']/i);
   if (i) out.icon = decodeEntities(i[1]);
@@ -101,15 +91,52 @@ ipcMain.handle('fetch-meta', async (_e, url) => {
   return meta;
 });
 
-ipcMain.handle('pick-save-path', async () => {
+ipcMain.handle('pick-save-path', async (_e, opts = {}) => {
   const r = await dialog.showSaveDialog(win, {
-    title: '导出工作台数据',
-    defaultPath: 'zena-hub-export.json',
-    filters: [{ name: 'JSON', extensions: ['json'] }]
+    title: opts.title || '保存文件',
+    defaultPath: opts.name || 'export.json',
+    filters: opts.filters || [{ name: 'JSON', extensions: ['json'] }]
   });
   return r.canceled ? null : r.filePath;
 });
-ipcMain.handle('export-data', (_e, filePath, data) => {
-  fs.writeFileSync(filePath, JSON.stringify(data, null, 2), 'utf-8');
+ipcMain.handle('save-file', (_e, filePath, content) => {
+  fs.writeFileSync(filePath, content, 'utf-8');
   return true;
+});
+ipcMain.handle('read-local-tool', (_e, rel) => {
+  const p = path.join(__dirname, rel);
+  if (!p.startsWith(__dirname)) return null;
+  try { return fs.readFileSync(p, 'utf-8'); } catch { return null; }
+});
+
+// 批量检测 URL 状态码（CMD 工具内置版）
+function checkUrl(url, redirects = 0) {
+  return new Promise(resolve => {
+    if (redirects > 5) return resolve({ code: 0, final: url });
+    let lib = url.startsWith('https:') ? https : http;
+    const req = lib.request(url, {
+      method: 'GET', timeout: 12000,
+      headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) ZenaHub/1.0' }
+    }, res => {
+      if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
+        res.resume();
+        return checkUrl(new URL(res.headers.location, url).href, redirects + 1).then(resolve);
+      }
+      res.resume();
+      resolve({ code: res.statusCode, final: url });
+    });
+    req.on('timeout', () => { req.destroy(); resolve({ code: 0, final: url }); });
+    req.on('error', () => resolve({ code: 0, final: url }));
+    req.end();
+  });
+}
+ipcMain.handle('check-urls', async (_e, urls) => {
+  const out = [];
+  for (const u of urls) {
+    const url = u.trim();
+    if (!url) continue;
+    const r = await checkUrl(url);
+    out.push({ url, code: r.code, final: r.final });
+  }
+  return out;
 });

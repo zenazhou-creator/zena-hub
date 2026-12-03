@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Google Search URL Generator</title>
+<script src="../vendor/tailwindcss.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>
+tailwind.config={theme:{extend:{fontFamily:{sans:['Inter','system-ui','sans-serif'],mono:['JetBrains Mono','ui-monospace','monospace']},colors:{bg:'#F9F8FC',muted:'#F3F0F9',line:'#E2DDF0',acc:'#7E69AB',acch:'#685393',ink:'#2D283D',sub:'#5E5770'}}}}
+</script>
+<style type="text/tailwindcss">
+@layer components{
+.card{@apply bg-white/85 backdrop-blur border border-line rounded-2xl p-4 md:p-5 shadow-[0_4px_20px_-2px_rgba(126,105,171,.08)]}
+.inp{@apply w-full bg-white border border-line rounded-lg px-3 py-2 text-sm text-ink min-h-[36px] focus:outline-none focus:border-acc focus:ring-2 focus:ring-acc/25 disabled:opacity-40}
+.btn{@apply inline-flex items-center justify-center gap-1.5 min-h-[36px] px-3 rounded-lg border border-line bg-white text-ink text-sm font-medium hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acc/40 transition-colors}
+.btn-p{@apply bg-acc text-white border-acc hover:bg-acch}
+.seg{@apply inline-flex items-center min-h-[36px] px-3 rounded-lg border border-line bg-white text-sm font-medium text-ink hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acc/40}
+.seg[aria-pressed=true]{@apply bg-acc text-white border-acc}
+.tab{@apply min-h-[32px] px-3 rounded-md text-sm font-medium text-sub hover:bg-white/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acc/40}
+.tab[aria-pressed=true]{@apply bg-white text-ink shadow-sm}
+.lbl{@apply block text-xs font-semibold text-sub mb-1}
+.chip{@apply inline-flex items-center gap-1 rounded-full bg-muted border border-line pl-2.5 pr-1 py-0.5 text-xs font-medium text-ink}
+.h{@apply text-base font-semibold text-ink mb-3 flex items-baseline gap-2}
+.h i{@apply not-italic text-sm text-acc font-bold}
+}
+</style>
+</head>
+<body class="bg-bg text-ink font-sans text-sm antialiased min-h-screen p-3 md:p-6" style="background-image:radial-gradient(at 0 0,#F3F0F9,transparent 50%),radial-gradient(at 100% 100%,rgba(226,221,240,.6),transparent 50%);background-attachment:fixed">
+<div id="toast" role="status" aria-live="polite" class="fixed top-4 right-4 z-50 max-w-xs bg-ink text-white px-4 py-2.5 rounded-xl shadow-xl text-sm opacity-0 -translate-y-3 transition pointer-events-none"></div>
+<main class="max-w-5xl mx-auto space-y-4">
+
+<header class="card !py-3 flex items-center justify-between gap-3">
+  <div>
+    <h1 class="text-lg font-bold tracking-tight">Google Search URL Generator</h1>
+    <p class="text-sub text-sm">Build Google search links in bulk, by language and country.</p>
+  </div>
+  <span id="badge" class="px-3 py-1 rounded-lg bg-muted border border-line font-medium whitespace-nowrap">0 queries</span>
+</header>
+
+<section class="card" aria-labelledby="h1">
+  <h2 id="h1" class="h"><i>1</i>Keywords</h2>
+  <label for="kw" class="sr-only">Keywords, one per line</label>
+  <textarea id="kw" rows="6" spellcheck="false" class="inp font-mono" placeholder="One keyword per line. Pasting a spreadsheet column works too; only the first column is used."></textarea>
+  <div class="mt-2 flex flex-wrap items-center justify-between gap-2">
+    <p id="kwNote" class="text-sm text-sub">No keywords yet.</p>
+    <div class="flex gap-2"><button id="demo" class="btn">Load demo</button><button id="clear" class="btn">Clear</button></div>
+  </div>
+</section>
+
+<section class="card" aria-labelledby="h2">
+  <h2 id="h2" class="h"><i>2</i>Language and country</h2>
+  <div id="presets" class="flex flex-wrap gap-2 mb-3" role="group" aria-label="Region presets"></div>
+  <div class="grid sm:grid-cols-2 gap-3">
+    <label><span class="lbl">Interface language (hl)</span><select id="hl" class="inp"></select></label>
+    <label><span class="lbl">Country (gl)</span><select id="gl" class="inp"></select></label>
+  </div>
+  <div id="custom" class="hidden"><label><span class="lbl">Custom hl</span><input id="hlc" class="inp" placeholder="e.g. pl"></label><label><span class="lbl">Custom gl</span><input id="glc" class="inp" placeholder="e.g. pl"></label></div>
+
+  <details class="mt-4">
+    <summary class="btn w-fit cursor-pointer">Advanced filters</summary>
+    <div class="grid sm:grid-cols-2 md:grid-cols-3 gap-3 mt-3">
+      <label><span class="lbl">Search type</span><select id="tbm" class="inp"><option value="">Web</option><option value="isch">Images</option><option value="vid">Videos</option><option value="nws">News</option></select></label>
+      <label><span class="lbl">Time range</span><select id="tf" class="inp"><option value="">Any time</option><option value="qdr:d">Past 24 hours</option><option value="qdr:w">Past week</option><option value="qdr:m">Past month</option><option value="qdr:y">Past year</option></select></label>
+      <label><span class="lbl">Results per page</span><select id="num" class="inp"><option value="">Default</option><option>20</option><option>50</option><option>100</option></select></label>
+      <label><span class="lbl">Only this site</span><input id="site" class="inp" placeholder="youtube.com"></label>
+      <label><span class="lbl">URL contains</span><input id="inurl" class="inp" placeholder="blog"></label>
+      <label><span class="lbl">Title contains</span><input id="intitle" class="inp" placeholder="guide"></label>
+      <label><span class="lbl">File type</span><select id="ft" class="inp"><option value="">Any</option><option>pdf</option><option>docx</option><option>pptx</option><option>xlsx</option></select></label>
+      <label class="flex items-center gap-2 mt-5"><input type="checkbox" id="exact" class="w-4 h-4 accent-acc"><span>Exact match (adds quotes)</span></label>
+      <label class="flex items-center gap-2 mt-5"><input type="checkbox" id="pws" class="w-4 h-4 accent-acc"><span>Non-personalized results</span></label>
+    </div>
+  </details>
+
+  <div id="chips" class="flex flex-wrap gap-1.5 mt-3"></div>
+  <div class="mt-3 rounded-lg bg-muted border border-line p-3">
+    <div class="lbl">Preview of the first link</div>
+    <code id="preview" class="block font-mono text-xs break-all text-acch">Add a keyword to see the link.</code>
+  </div>
+</section>
+
+<section class="card !p-0" aria-labelledby="h3">
+  <div class="sticky top-2 z-20 bg-white/95 backdrop-blur rounded-t-2xl border-b border-line p-4 space-y-3">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h2 id="h3" class="h !mb-0"><i>3</i>Results</h2>
+      <span id="count" class="text-sm font-medium text-sub">0 / 0 opened</span>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <button id="next" class="btn btn-p" title="Ctrl/Cmd + Enter">Open next</button>
+      <button id="all" class="btn">Open all pending</button>
+      <button id="copyAll" class="btn">Copy all links</button>
+      <button id="csv" class="btn">Export CSV</button>
+      <button id="reset" class="btn">Reset status</button>
+    </div>
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div id="tabs" class="inline-flex gap-1 p-1 rounded-lg bg-muted border border-line">
+        <button class="tab" data-f="all">All</button><button class="tab" data-f="pending">Pending</button><button class="tab" data-f="visited">Visited</button>
+      </div>
+      <label class="sr-only" for="q">Filter results</label>
+      <input id="q" class="inp !w-56" placeholder="Filter by keyword or link">
+    </div>
+  </div>
+  <ul id="list" class="divide-y divide-line"></ul>
+  <p class="p-4 text-sm text-sub border-t border-line">Opening many tabs at once may be blocked by your browser. If that happens, allow pop-ups for this page, then click Open all pending again.</p>
+</section>
+
+<section class="card !py-3 flex flex-wrap items-center justify-between gap-2">
+  <div class="flex flex-wrap items-center gap-2"><span class="font-semibold">Recent searches</span><span id="hist" class="flex flex-wrap gap-1.5"></span></div>
+  <button id="clearHist" class="btn">Clear history</button>
+</section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LANGS=[['de','German (de)'],['es','Spanish (es)'],['en','English (en)'],['fr','French (fr)'],['it','Italian (it)'],['pt','Portuguese (pt)'],['nl','Dutch (nl)'],['zh-CN','Chinese Simplified (zh-CN)'],['zh-TW','Chinese Traditional (zh-TW)'],['ja','Japanese (ja)'],['ko','Korean (ko)'],['ru','Russian (ru)'],['custom','Custom code...']];
+const CTRY=[['de','Germany (DE)'],['at','Austria (AT)'],['ch','Switzerland (CH)'],['es','Spain (ES)'],['mx','Mexico (MX)'],['ar','Argentina (AR)'],['co','Colombia (CO)'],['us','United States (US)'],['gb','United Kingdom (GB)'],['fr','France (FR)'],['it','Italy (IT)'],['nl','Netherlands (NL)'],['cn','China (CN)'],['tw','Taiwan (TW)'],['jp','Japan (JP)'],['custom','Custom code...']];
+const PRESETS=[['Germany','de','de'],['Austria','de','at'],['Switzerland','de','ch'],['Spain','es','es'],['Mexico','es','mx'],['US','en','us'],['UK','en','gb']];
+const fill=(el,a)=>el.innerHTML=a.map(([v,t])=>`<option value="${v}">${t}</option>`).join('');
+const [kw,hl,gl,hlc,glc,tbm,tf,num,site,inurl,intitle,ft,exact,pws]=['kw','hl','gl','hlc','glc','tbm','tf','num','site','inurl','intitle','ft','exact','pws'].map($);
+fill(hl,LANGS);fill(gl,CTRY);hl.value='de';gl.value='de';
+
+let visited=new Set(store.get('gsug_visited',[])),items=[],filter='all',dupes=0,chipFns=[];
+const saveVisited=()=>store.set('gsug_visited',[...visited]);
+const region=()=>({hl:hl.value==='custom'?(hlc.value.trim()||'de'):hl.value,gl:gl.value==='custom'?(glc.value.trim()||'de'):gl.value});
+const clean=s=>s.trim().replace(/^https?:\/\//,'').replace(/\/$/,'');
+
+function parse(){const seen=new Set(),out=[];dupes=0;
+  kw.value.split('\n').forEach(l=>{const k=l.split('\t')[0].trim();if(!k)return;const key=k.toLowerCase();if(seen.has(key)){dupes++;return}seen.add(key);out.push(k)});return out}
+
+function build(k){
+  let q=exact.checked?`"${k}"`:k;
+  if(site.value.trim())q+=' site:'+clean(site.value);
+  if(ft.value)q+=' filetype:'+ft.value;
+  if(inurl.value.trim())q+=' inurl:'+inurl.value.trim();
+  if(intitle.value.trim())q+=' intitle:'+intitle.value.trim();
+  const r=region(),p=new URLSearchParams({q,hl:r.hl,gl:r.gl});
+  if(tf.value)p.set('tbs',tf.value);if(tbm.value)p.set('tbm',tbm.value);if(num.value)p.set('num',num.value);if(pws.checked)p.set('pws','0');
+  return {kw:k,q,hl:r.hl,gl:r.gl,url:'https://www.google.com/search?'+p}}
+
+function chips(){const c=[],add=(l,f)=>c.push([l,f]);
+  if(exact.checked)add('Exact match',()=>exact.checked=false);
+  if(site.value.trim())add('site: '+clean(site.value),()=>site.value='');
+  if(inurl.value.trim())add('URL contains '+inurl.value.trim(),()=>inurl.value='');
+  if(intitle.value.trim())add('Title contains '+intitle.value.trim(),()=>intitle.value='');
+  if(ft.value)add('File type: '+ft.value,()=>ft.value='');
+  if(tf.value)add(tf.selectedOptions[0].text,()=>tf.value='');
+  if(tbm.value)add(tbm.selectedOptions[0].text+' search',()=>tbm.value='');
+  if(num.value)add(num.value+' results',()=>num.value='');
+  if(pws.checked)add('Non-personalized',()=>pws.checked=false);
+  return c}
+
+function rebuild(){
+  const ks=parse();items=ks.map(build);
+  $('badge').textContent=items.length+(items.length===1?' query':' queries');
+  $('kwNote').textContent=items.length?`${items.length} keyword${items.length===1?'':'s'}`+(dupes?` · ${dupes} duplicate${dupes===1?'':'s'} removed`:''):'No keywords yet.';
+  $('custom').className=(hl.value==='custom'||gl.value==='custom')?'grid grid-cols-2 gap-3 mt-3':'hidden';
+  const r=region();
+  $('presets').innerHTML=PRESETS.map(([n,h,g],i)=>`<button class="seg" data-p="${i}" aria-pressed="${r.hl===h&&r.gl===g}">${n}</button>`).join('');
+  chipFns=chips();
+  $('chips').innerHTML=chipFns.map(([l],i)=>`<span class="chip">${esc(l)}<button class="w-5 h-5 rounded-full hover:bg-line focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acc/40" data-c="${i}" aria-label="Remove filter ${esc(l)}">&times;</button></span>`).join('');
+  $('preview').textContent=items[0]?items[0].url:'Add a keyword to see the link.';
+  render()}
+
+function render(){
+  const term=$('q').value.toLowerCase().trim();
+  document.querySelectorAll('#tabs .tab').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===filter));
+  const rows=items.map((it,i)=>[it,i]).filter(([it])=>{
+    const v=visited.has(it.url);
+    if(filter==='pending'&&v)return false;if(filter==='visited'&&!v)return false;
+    return !term||it.kw.toLowerCase().includes(term)||it.url.toLowerCase().includes(term)});
+  $('list').innerHTML=rows.length?rows.map(([it,i])=>{const v=visited.has(it.url);return `
+  <li class="flex items-start gap-3 px-4 py-3 ${v?'bg-muted/60':''}" data-i="${i}">
+    <span class="w-7 pt-0.5 text-right text-sub tabular-nums">${i+1}</span>
+    <span class="mt-1.5 w-2.5 h-2.5 rounded-full shrink-0 ${v?'bg-emerald-500':'bg-line border border-acc/40'}" title="${v?'Visited':'Pending'}"></span>
+    <div class="min-w-0 flex-1">
+      <div class="font-medium break-words ${v?'text-sub':''}">${esc(it.kw)}</div>
+      ${it.q!==it.kw?`<div class="font-mono text-xs text-acc break-words">${esc(it.q)}</div>`:''}
+      <div class="url hidden mt-1 font-mono text-xs text-sub break-all">${esc(it.url)}</div>
+    </div>
+    <span class="hidden sm:inline text-xs font-mono text-sub bg-muted border border-line rounded px-1.5 py-0.5">${esc(it.hl)}-${esc(it.gl)}</span>
+    <button class="btn" data-a="copy" aria-label="Copy link for ${esc(it.kw)}">Copy</button>
+    <button class="btn" data-a="show" aria-label="Show link for ${esc(it.kw)}">Link</button>
+    <button class="btn btn-p" data-a="open" aria-label="Open search for ${esc(it.kw)}">Open</button>
+  </li>`}).join(''):`<li class="px-4 py-10 text-center text-sub">${items.length?'Nothing matches this filter.':'Add keywords above and your links will appear here.'}</li>`;
+  $('count').textContent=`${items.filter(it=>visited.has(it.url)).length} / ${items.length} opened`}
+
+function toast(m,err){const t=$('toast');t.textContent=m;t.className=t.className.replace(/bg-\S+/,err?'bg-rose-700':'bg-ink');
+  t.classList.remove('opacity-0','-translate-y-3');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.add('opacity-0','-translate-y-3'),2600)}
+async function copy(t,m='Copied'){
+  try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch{}a.remove();if(!ok){toast('Copy failed. Select the text and copy it manually.',1);return}}
+  toast(m)}
+
+function openUrl(it){const w=window.open(it.url,'_blank');if(!w)return false;w.opener=null;visited.add(it.url);addHist(it.kw);return true}
+function openNext(){
+  const it=items.find(x=>!visited.has(x.url));
+  if(!items.length)return toast('Add keywords first.',1);
+  if(!it)return toast('Every link has been opened.');
+  if(!openUrl(it))return toast('Pop-up blocked. Allow pop-ups for this page and try again.',1);
+  saveVisited();render();toast('Opened: '+it.kw)}
+function openAll(){
+  const p=items.filter(x=>!visited.has(x.url));
+  if(!p.length)return toast(items.length?'Nothing pending.':'Add keywords first.',1);
+  if(p.length>8&&!confirm(`Open ${p.length} tabs at once? Your browser may block some of them.`))return;
+  let ok=0;p.forEach(it=>{if(openUrl(it))ok++});
+  saveVisited();render();
+  toast(ok===p.length?`Opened ${ok} tab${ok===1?'':'s'}.`:`Opened ${ok} of ${p.length}. The rest were blocked; allow pop-ups and click again.`,ok!==p.length)}
+
+const cell=s=>{s=String(s);if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
+function exportCsv(){
+  if(!items.length)return toast('Nothing to export.',1);
+  const rows=[['Keyword','Query','HL','GL','URL','Status'],...items.map(d=>[d.kw,d.q,d.hl,d.gl,d.url,visited.has(d.url)?'Visited':'Pending'])];
+  const blob=new Blob(['\uFEFF'+rows.map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`google_urls_${new Date().toISOString().slice(0,10)}.csv`;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('CSV exported.')}
+
+function addHist(k){let h=store.get('gsug_history',[]).filter(x=>x.toLowerCase()!==k.toLowerCase());h.unshift(k);store.set('gsug_history',h.slice(0,8));renderHist()}
+function renderHist(){const h=store.get('gsug_history',[]);
+  $('hist').innerHTML=h.length?h.map(k=>`<button class="btn !min-h-[30px] font-mono text-xs" data-h="${esc(k)}">${esc(k)}</button>`).join(''):'<span class="text-sub">Nothing yet.</span>'}
+
+$('presets').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const[,h,g]=PRESETS[b.dataset.p];hl.value=h;gl.value=g;rebuild()});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;chipFns[b.dataset.c][1]();rebuild()});
+$('list').addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;const li=b.closest('li'),it=items[li.dataset.i];
+  if(b.dataset.a==='copy')copy(it.url,'Link copied.');
+  else if(b.dataset.a==='show')li.querySelector('.url').classList.toggle('hidden');
+  else{if(!openUrl(it))return toast('Pop-up blocked. Allow pop-ups for this page and try again.',1);saveVisited();render()}});
+$('hist').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;const k=b.dataset.h,cur=kw.value.split('\n').map(s=>s.trim());if(!cur.includes(k)){kw.value=(kw.value.trim()?kw.value.replace(/\s+$/,'')+'\n':'')+k;rebuild()}});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){filter=b.dataset.f;render()}});
+[kw,hl,gl,hlc,glc,tbm,tf,num,site,inurl,intitle,ft,exact,pws].forEach(el=>{el.addEventListener('input',rebuild);el.addEventListener('change',rebuild)});
+$('q').addEventListener('input',render);
+$('demo').onclick=()=>{kw.value='foto mit musik hinterlegen\nbilder mit musik unterlegen\ndiashow mit musik erstellen';rebuild()};
+$('clear').onclick=()=>{kw.value='';rebuild();kw.focus()};
+$('next').onclick=openNext;$('all').onclick=openAll;$('csv').onclick=exportCsv;
+$('copyAll').onclick=()=>items.length?copy(items.map(i=>i.url).join('\n'),`${items.length} link${items.length===1?'':'s'} copied.`):toast('Nothing to copy.',1);
+$('reset').onclick=()=>{visited.clear();saveVisited();render();toast('Status reset.')};
+$('clearHist').onclick=()=>{store.set('gsug_history',[]);renderHist()};
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();openNext()}});
+renderHist();rebuild();
+</script>
+</body>
+</html>

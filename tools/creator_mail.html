@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>视频博主合作邮件工具 YT独立视频 / YT评论置顶 / TikTok</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  font-family: "Inter", "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+}
+
+body {
+  padding: 28px;
+  max-width: 1440px;
+  margin: 0 auto;
+  background: #f8f7fc;
+  color: #34313f;
+  font-size: 13px;
+}
+
+/* =========================
+   卡片
+========================= */
+.card {
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid #e7def2;
+  border-radius: 14px;
+  padding: 18px 20px;
+  margin-bottom: 16px;
+  box-shadow:
+    0 2px 8px rgba(91, 67, 122, 0.04),
+    0 8px 24px rgba(91, 67, 122, 0.035);
+}
+
+/* =========================
+   标题
+========================= */
+h3 {
+  margin: 0 0 16px;
+  font-size: 16px;
+  line-height: 1.5;
+  font-weight: 650;
+  color: #55466d;
+  letter-spacing: 0.1px;
+}
+
+/* =========================
+   输入区域
+========================= */
+textarea,
+input,
+select {
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid #ddd4e9;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #403b49;
+  background: #fdfcff;
+  outline: none;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+}
+
+textarea:hover,
+input:hover,
+select:hover {
+  border-color: #cfc0df;
+}
+
+textarea:focus,
+input:focus,
+select:focus {
+  border-color: #a991c5;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(174, 145, 205, 0.12);
+}
+
+textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.template-area {
+  min-height: 220px;
+}
+
+.batch-input {
+  min-height: 140px;
+}
+
+.template-select {
+  max-width: 640px;
+  margin-bottom: 10px;
+}
+
+/* =========================
+   按钮
+========================= */
+.btns {
+  display: flex;
+  gap: 8px;
+  margin: 11px 0 0;
+  flex-wrap: wrap;
+}
+
+button {
+  padding: 8px 15px;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  color: #ffffff;
+  background: #80659c;
+  box-shadow: 0 2px 6px rgba(105, 79, 132, 0.12);
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease,
+    opacity 0.15s ease;
+}
+
+button:hover {
+  opacity: 0.94;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(105, 79, 132, 0.16);
+}
+
+button:active {
+  transform: translateY(0);
+}
+
+/* 辅助按钮：冰蓝绿 */
+button.secondary {
+  background: #78aeb0;
+  box-shadow: 0 2px 6px rgba(87, 145, 148, 0.12);
+}
+
+button.secondary:hover {
+  box-shadow: 0 4px 10px rgba(87, 145, 148, 0.17);
+}
+
+/* 成功 / 复制按钮 */
+button.success {
+  background: #6fa6a3;
+  box-shadow: 0 2px 6px rgba(87, 145, 148, 0.12);
+}
+
+button.success:hover {
+  box-shadow: 0 4px 10px rgba(87, 145, 148, 0.18);
+}
+
+button.small-btn {
+  padding: 6px 10px;
+  font-size: 12px;
+  background: #80659c;
+}
+
+.paste-btn {
+  padding: 7px 13px;
+  font-weight: 500;
+}
+
+/* =========================
+   已复制状态
+========================= */
+.paste-btn.used {
+  background: #72aaa5 !important;
+  box-shadow: none;
+}
+
+.copy-cell.used {
+  color: #5c9b98 !important;
+}
+
+/* =========================
+   批量录入提示
+========================= */
+.card > div[style*="font-size"] {
+  color: #75677f !important;
+  line-height: 1.8;
+}
+
+/* =========================
+   错误提示
+========================= */
+.err-block {
+  background: #fbf4f7;
+  color: #a45c72;
+  border: 1px solid #ead5df;
+  padding: 9px 11px;
+  border-radius: 8px;
+  margin-bottom: 10px;
+  white-space: pre-line;
+  display: none;
+}
+
+/* =========================
+   表格
+========================= */
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  margin-top: 12px;
+  background: #ffffff;
+  border: 1px solid #e7def2;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 3px 12px rgba(91, 67, 122, 0.045);
+}
+
+th,
+td {
+  border: none;
+  border-bottom: 1px solid #eeeaf3;
+  padding: 9px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  background: #f2edf8;
+  color: #5c4e70;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+td {
+  color: #494450;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+tbody tr {
+  transition: background 0.15s ease;
+}
+
+tbody tr:hover {
+  background: #faf8fd;
+}
+
+tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* =========================
+   可复制单元格
+========================= */
+.copy-cell {
+  cursor: pointer;
+  color: #75608e;
+  user-select: none;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+
+.copy-cell:hover {
+  background: #f5f0fa;
+  color: #67527d;
+}
+
+/* URL列 */
+td.url-col {
+  min-width: 220px;
+  max-width: 260px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+td.url-col:hover {
+  background: #effbfb;
+}
+
+/* =========================
+   弹窗
+========================= */
+.mail-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(55, 43, 66, 0.28);
+  backdrop-filter: blur(3px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+}
+
+.mail-modal-inner {
+  width: min(90%, 720px);
+  max-height: 90vh;
+  overflow: auto;
+  background: #ffffff;
+  border: 1px solid #e5dcef;
+  border-radius: 14px;
+  padding: 18px;
+  box-shadow:
+    0 12px 40px rgba(62, 45, 76, 0.15),
+    0 3px 12px rgba(62, 45, 76, 0.06);
+}
+
+.mail-modal-inner strong {
+  color: #55466d;
+  font-size: 14px;
+}
+
+.modal-textarea {
+  min-height: 320px;
+  background: #fcfbfe;
+}
+
+/* =========================
+   Toast
+========================= */
+.toast {
+  position: fixed;
+  bottom: 22px;
+  right: 22px;
+  background: #6fa6a3;
+  color: #ffffff;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  box-shadow: 0 5px 16px rgba(71, 116, 115, 0.2);
+  display: none;
+  z-index: 1200;
+}
+
+/* =========================
+   滚动条
+========================= */
+textarea::-webkit-scrollbar,
+.mail-modal-inner::-webkit-scrollbar {
+  width: 6px;
+}
+
+textarea::-webkit-scrollbar-track,
+.mail-modal-inner::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+textarea::-webkit-scrollbar-thumb,
+.mail-modal-inner::-webkit-scrollbar-thumb {
+  background: #d9cde4;
+  border-radius: 10px;
+}
+
+textarea::-webkit-scrollbar-thumb:hover,
+.mail-modal-inner::-webkit-scrollbar-thumb:hover {
+  background: #bba9cc;
+}
+
+/* =========================
+   移动端
+========================= */
+@media (max-width: 768px) {
+  body {
+    padding: 14px;
+  }
+
+  .card {
+    padding: 14px;
+    border-radius: 11px;
+  }
+
+  h3 {
+    font-size: 15px;
+  }
+
+  table {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  th,
+  td {
+    padding: 8px;
+  }
+
+  input,
+  select {
+    width: 100%;
+  }
+}
+</style>
+
+
+</head>
+<body>
+<div class="card">
+  <h3>📝 邮件模板切换（视频合作版｜变量：{{name}}频道名称 | {{url}}链接地址 | {{contact}}联系方式 | {{price}}报价）</h3>
+  <select id="templateSelect" class="template-select">
+    <option value="yt-video">YouTube独立视频合作</option>
+    <option value="yt-comment">YouTube评论置顶合作</option>
+    <option value="tiktok">TikTok博主合作</option>
+  </select>
+  <textarea id="template" class="template-area"></textarea>
+  <div class="btns">
+    <button onclick="renderAll()">🔄 应用模板到全部</button>
+    <button class="secondary" onclick="resetPresetTemplate()">重置选中预设模板</button>
+  </div>
+</div>
+
+<div class="card">
+  <h3>📥 批量录入（视频博主专用）</h3>
+  <div style="font-size:13px;color:#6b21a8;margin-bottom:8px">
+✅ 基础3列（无报价）：频道名称  频道/视频URL  联系方式<br>
+✅ 4列（带报价）：频道名称  频道/视频URL  联系方式  报价<br>
+👉 分隔符：制表符 / 连续多空格；名称、URL、联系方式不能为空
+  </div>
+  <div id="err-block" class="err-block"></div>
+  <textarea id="batchRaw" class="batch-input" placeholder="示例：
+DeinKIGuide  https://youtube.com/@xxx  contact@example.com
+DeinKIGuide  https://youtube.com/@xxx  contact@example.com  450€
+TikTokCreator  https://tiktok.com/@abc  hello@example.com
+"></textarea>
+  <div class="btns">
+    <button onclick="parseBatch()">✅ 解析生成表格</button>
+    <button class="secondary" onclick="clearAll()">清空全部</button>
+  </div>
+</div>
+
+<div class="card">
+  <h3>📋 生成列表｜列顺序：频道名称 | 联系方式 | 一键粘贴 | 价格 | 预览 | 链接地址</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>频道名称</th>
+        <th>联系方式</th>
+        <th>一键粘贴</th>
+        <th>价格</th>
+        <th>预览</th>
+        <th>链接地址</th>
+      </tr>
+    </thead>
+    <tbody id="tableBody"></tbody>
+  </table>
+</div>
+
+<!-- 邮件预览&编辑弹窗 -->
+<div class="mail-modal" id="mailModal">
+  <div class="mail-modal-inner">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <strong>邮件预览/编辑</strong>
+      <button onclick="closeModal()">✕ 关闭</button>
+    </div>
+    <textarea id="modalMailEdit" class="modal-textarea"></textarea>
+    <div class="btns" style="margin-top:10px">
+      <button onclick="saveModalMail()">✅ 保存修改</button>
+      <button class="success" onclick="copyModalMail()">📋 复制邮件</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">已复制!</div>
+
+<script>
+let listData = [];
+let activeRowIdx = null;
+// 记录每行一键粘贴是否已复制标记
+let usedFlag = new Set();
+const $ = s=>document.querySelector(s);
+const $$ = s=>document.querySelectorAll(s);
+
+const presetTemplates = {
+  "yt-video": `Hallo {{name}},
+
+mein Name ist Zena und ich vertrete das Team von HitPaw Edimakor,einer innovativen Videobearbeitungssoftware mit umfassenden KI-Funktionen.
+
+Beim Besuch Ihres YouTube-Kanals
+{{url}}
+
+hat uns Ihr Content sehr beeindruckt – insbesondere die hohe Qualität und Relevanz Ihrer Videos für Ihre Zielgruppe.
+
+Daher möchten wir anfragen, ob Sie Interesse hätten, ein Video über unser Produkt HitPaw Edimakor zu erstellen.
+
+Hier finden Sie weitere Informationen zu unserer Software:
+https://edimakor.hitpaw.de/
+
+Was gibt es Neues bei Edimakor
+
+Wir würden gerne mit Ihnen eine bezahlte Video-Kooperation umsetzen, bei der Sie HitPaw Edimakor in einem Ihrer Beiträge vorstellen.
+
+Mit freundlichen Grüßen
+Zena
+
+HitPaw Edimakor
+
+🌐 Offizielle Webseite: https://edimakor.hitpaw.de/
+💻 Web-basiertes Studio: https://app.edimakor.ai/de/studio/home
+📺 Deutscher YouTube-Kanal: https://www.youtube.com/@EdimakorDeutsch/
+🆕 Neuigkeiten & Updates: https://edimakor.hitpaw.de/whats-new-in-edimakor-video-editor.html
+
+Bei Fragen oder Interesse an einer Zusammenarbeit stehe ich Ihnen jederzeit gerne zur Verfügung.
+
+—
+HITPAW CO., LIMITED
+SUITE 902, ONE MIDTOWN
+TSUEN WAN, NT
+Hongkong`,
+
+  "yt-comment": `Hallo {{name}},
+
+mein Name ist Zena und ich vertrete das Team von HitPaw Edimakor, einer innovativen Videobearbeitungssoftware, die auf Künstlicher Intelligenz basiert und zahlreiche Funktionen zur Optimierung des Video-Editing-Prozesses bietet.
+
+Wir sind auf Ihr YouTube-Video gestoßen und waren von der Qualität Ihres Inhalts sehr beeindruckt:
+
+{{url}}
+
+Gerne möchten wir anfragen, ob Sie bereit wären, unter diesem Video einen Link zu unserem Produkt zu platzieren. Selbstverständlich sind wir bereit, Sie dafür angemessen finanziell zu unterstützen.Sie müssen lediglich den von mir bereitgestellten Text (der den Link enthält) im Kommentarbereich hinterlassen und diesen dann anpinnen.
+
+Hier finden Sie weitere Informationen zu unserer Software:
+https://edimakor.hitpaw.de/
+
+Was gibt es Neues bei Edimakor
+
+Wir würden uns sehr freuen, wenn diese Zusammenarbeit für Sie von Interesse ist.
+
+Mit freundlichen Grüßen
+Zena
+HitPaw Edimakor
+
+Mit freundlichen Grüßen
+Zena
+
+HitPaw Edimakor
+
+🌐 Offizielle Webseite: https://edimakor.hitpaw.de/
+💻 Web-basiertes Studio: https://app.edimakor.ai/de/studio/home
+📺 Deutscher YouTube-Kanal: https://www.youtube.com/@EdimakorDeutsch/
+🆕 Neuigkeiten & Updates: https://edimakor.hitpaw.de/whats-new-in-edimakor-video-editor.html
+
+Bei Fragen oder Interesse an einer Zusammenarbeit stehe ich Ihnen jederzeit gerne zur Verfügung.
+
+—
+HITPAW CO., LIMITED
+SUITE 902, ONE MIDTOWN
+TSUEN WAN, NT
+Hongkong`,
+
+  "tiktok": `Hallo {{name}},
+
+mein Name ist Zena und ich vertrete das Team von HitPaw Edimakor,einer innovativen Videobearbeitungssoftware mit umfassenden KI-Funktionen.
+
+beim Besuch deines TikTok-Profils
+
+{{url}}
+
+sind wir auf deinen Content aufmerksam geworden – besonders die Qualität deiner Videos und der starke Bezug zu deiner Zielgruppe haben uns beeindruckt 🙌
+
+Daher wollten wir dich fragen, ob du Interesse hättest, ein Video über unser Produkt HitPaw Edimakor zu erstellen 🤝
+
+Hier finden Sie weitere Informationen zu unserer Software:
+https://edimakor.hitpaw.de/
+
+Was gibt es Neues bei Edimakor
+
+Wir würden gerne mit Ihnen eine bezahlte Video-Kooperation umsetzen, bei der Sie HitPaw Edimakor in einem Ihrer Beiträge vorstellen.
+
+Mit freundlichen Grüßen
+Zena
+
+HitPaw Edimakor
+
+🌐 Offizielle Webseite: https://edimakor.hitpaw.de/
+💻 Web-basiertes Studio: https://app.edimakor.ai/de/studio/home
+📺 Deutscher YouTube-Kanal: https://www.youtube.com/@EdimakorDeutsch/
+🆕 Neuigkeiten & Updates: https://edimakor.hitpaw.de/whats-new-in-edimakor-video-editor.html
+
+Bei Fragen oder Interesse an einer Zusammenarbeit stehe ich Ihnen jederzeit gerne zur Verfügung.
+
+—
+HITPAW CO., LIMITED
+SUITE 902, ONE MIDTOWN
+TSUEN WAN, NT
+Hongkong`
+};
+
+$("#templateSelect").onchange = ()=>{
+  const key = $("#templateSelect").value;
+  $("#template").value = presetTemplates[key];
+};
+function resetPresetTemplate(){
+  const key = $("#templateSelect").value;
+  $("#template").value = presetTemplates[key];
+}
+$("#template").value = presetTemplates["yt-video"];
+
+// 解析+格式校验
+function parseBatch(){
+  const raw = $("#batchRaw").value.trim();
+  const errBox = $("#err-block");
+  errBox.style.display = "none";
+  errBox.innerText = "";
+  if(!raw){
+    showErr("❌ 输入内容不能为空");
+    return;
+  }
+  const lines = raw.split(/\n/).filter(x=>x.trim());
+  const newList = [];
+  const errors = [];
+  lines.forEach((line,idx)=>{
+    const rowNum = idx+1;
+    const str = line.trim();
+    const parts = str.split(/\s{2,}|\t/);
+    if(parts.length<3){
+      errors.push(`第${rowNum}行：列数不足，最少需要3列（名称 URL 联系方式）`);
+      return;
+    }
+    const name = parts[0].trim();
+    const url = parts[1].trim();
+    const contact = parts[2].trim();
+    const price = parts[3]?.trim()||"";
+    if(!name) errors.push(`第${rowNum}行：频道名称不能为空`);
+    if(!url) errors.push(`第${rowNum}行：链接地址不能为空`);
+    if(!contact) errors.push(`第${rowNum}行：联系方式不能为空`);
+    if(name && url && contact){
+      newList.push({name,url,contact,price,customMail:""});
+    }
+  })
+  if(errors.length>0){
+    showErr(errors.join("\n"));
+  }
+  listData = newList;
+  usedFlag.clear();
+  renderAll();
+}
+function showErr(msg){
+  const errBox = $("#err-block");
+  errBox.innerText = msg;
+  errBox.style.display = "block";
+}
+
+function renderAll(){
+  const tmpl = $("#template").value;
+  const tb = $("#tableBody");
+  tb.innerHTML = "";
+  listData.forEach((item,idx)=>{
+    let mail = tmpl
+      .replaceAll("{{name}}",item.name)
+      .replaceAll("{{url}}",item.url)
+      .replaceAll("{{contact}}",item.contact)
+      .replaceAll("{{price}}",item.price);
+    if(item.customMail) mail = item.customMail;
+    const tr = document.createElement("tr");
+    const usedClass = usedFlag.has(idx) ? "used" : "";
+    tr.innerHTML = `
+      <td class="copy-cell" onclick="copyText('${escapeStr(item.name)}',this)">${escapeHtml(item.name)}</td>
+      <td class="copy-cell" onclick="copyText('${escapeStr(item.contact)}',this)">${escapeHtml(item.contact)}</td>
+      <td><button class="paste-btn success ${usedClass}" onclick="copyRowMail(${idx},this)">一键粘贴</button></td>
+      <td class="copy-cell" onclick="copyText('${escapeStr(item.price)}',this)">${escapeHtml(item.price)}</td>
+      <td><button class="small-btn" onclick="openMailModal(${idx})">预览</button></td>
+      <td class="url-col copy-cell" onclick="copyText('${escapeStr(item.url)}',this)" title="${escapeHtml(item.url)}">${escapeHtml(item.url)}</td>
+    `;
+    tb.appendChild(tr);
+  })
+}
+
+// 弹窗逻辑
+function openMailModal(idx){
+  activeRowIdx = idx;
+  const item = listData[idx];
+  const tmpl = $("#template").value;
+  let mail = tmpl
+    .replaceAll("{{name}}",item.name)
+    .replaceAll("{{url}}",item.url)
+    .replaceAll("{{contact}}",item.contact)
+    .replaceAll("{{price}}",item.price);
+  if(item.customMail) mail = item.customMail;
+  $("#modalMailEdit").value = mail;
+  $("#mailModal").style.display="flex";
+}
+function closeModal(){
+  $("#mailModal").style.display="none";
+  activeRowIdx = null;
+}
+function saveModalMail(){
+  if(activeRowIdx===null)return;
+  listData[activeRowIdx].customMail = $("#modalMailEdit").value;
+  renderAll();
+  closeModal();
+  showToast("✅ 已保存自定义邮件");
+}
+function copyModalMail(){
+  const txt = $("#modalMailEdit").value;
+  copyText(txt);
+}
+function copyRowMail(idx,btnEl){
+  const item = listData[idx];
+  const tmpl = $("#template").value;
+  let mail = tmpl
+    .replaceAll("{{name}}",item.name)
+    .replaceAll("{{url}}",item.url)
+    .replaceAll("{{contact}}",item.contact)
+    .replaceAll("{{price}}",item.price);
+  if(item.customMail) mail = item.customMail;
+  copyText(mail, btnEl, idx);
+}
+
+async function copyText(txt,el=null,rowIdx=null){
+  try{
+    await navigator.clipboard.writeText(txt);
+    // 标记行已使用 + 变色
+    if(rowIdx!==null){
+      usedFlag.add(rowIdx);
+    }
+    if(el){
+      el.classList.add("used");
+    }
+    showToast("✅ 已复制");
+  }catch(e){
+    prompt("复制失败，请手动复制",txt);
+  }
+}
+function showToast(msg){
+  const t = $("#toast");
+  t.textContent = msg;
+  t.style.display="block";
+  setTimeout(()=>t.style.display="none",1200);
+}
+function escapeHtml(s){
+  return String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+}
+function escapeStr(s){
+  return String(s).replaceAll("'","\\'");
+}
+function clearAll(){
+  $("#batchRaw").value="";
+  listData=[];
+  usedFlag.clear();
+  $("#tableBody").innerHTML="";
+  $("#err-block").style.display="none";
+}
+</script>
+</body>
+</html>

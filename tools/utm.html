@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UTM Link Generator</title>
+<style>
+*{box-sizing:border-box}
+:root{--text:#303746;--muted:#98a0ae;--border:#e6e9ef;--bg:#f6f7fa;--white:#fff;--accent:#7c8fe0;--accent-soft:rgba(124,143,224,.11)}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:13px/1.55 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",Arial,sans-serif}
+button,input,select{font:inherit;-webkit-tap-highlight-color:transparent}
+.app{min-height:100vh;display:flex}
+.sidebar{width:220px;min-width:220px;height:100vh;position:sticky;top:0;padding:22px 14px;background:rgba(255,255,255,.96);border-right:1px solid var(--border);overflow-y:auto}
+.logo{padding:4px 10px 20px}.logo-title{font-size:16px;font-weight:700;color:#283141;letter-spacing:-.25px}.logo-sub{margin-top:3px;font-size:10.5px;color:#a1a8b4}
+.nav-section-title{padding:12px 10px 7px;font-size:9.5px;font-weight:700;letter-spacing:.8px;color:#a1a8b4;text-transform:uppercase}
+.nav-list{display:flex;flex-direction:column}.nav-item{width:100%;border:0;border-radius:9px;background:transparent;padding:9px 10px;margin:2px 0;display:flex;align-items:center;gap:9px;color:#687284;font-family:inherit;font-size:12px;text-align:left;cursor:pointer;transition:.18s}
+.nav-item:hover{background:#f4f5f8;color:#384151}.nav-item.active{background:var(--accent-soft);color:#303847;font-weight:600}
+.nav-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}.nav-icon{width:17px;text-align:center;font-size:12px;opacity:.75}.nav-divider{height:1px;background:#edf0f4;margin:14px 8px}
+.main{flex:1;min-width:0;padding:30px 34px 60px}.container{width:100%;max-width:1080px;margin:0 auto}
+.page-header{margin-bottom:21px}.page-title-row{display:flex;align-items:center;justify-content:space-between;gap:20px}.page-title{margin:0;font-size:20px;line-height:1.3;font-weight:700;letter-spacing:-.4px}.page-desc{margin:6px 0 0;color:var(--muted);font-size:11.5px}
+.current-badge{display:inline-flex;align-items:center;padding:5px 10px;border-radius:20px;font-size:10.5px;font-weight:600;white-space:nowrap}
+.card{margin-bottom:14px;background:var(--white);border:1px solid var(--border);border-radius:13px;box-shadow:0 7px 25px rgba(45,55,72,.045);overflow:hidden}
+.card-header{padding:14px 17px 12px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #f0f1f4}.card-title{font-size:12.5px;font-weight:700;color:#343d4c}.card-description{margin-top:2px;color:#9ba2ae;font-size:10.5px}.card-body{padding:17px}
+.url-row{display:flex;gap:8px}.url-row select{width:180px;flex-shrink:0}
+input,select{width:100%;height:37px;padding:0 10px;border:1px solid #dfe3e9;border-radius:8px;background:#fff;outline:none;color:#343d4b;font-size:11.5px;transition:border-color .16s,box-shadow .16s}
+input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}input[readonly]{background:#f7f8fa;color:#747e8e;cursor:default}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px}.form-label{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;font-size:11px;font-weight:600;color:#505a6a}.label-left{display:flex;align-items:center;gap:6px}.lock{font-size:10px;color:#9da5b1;cursor:pointer;user-select:none}.lock:hover{color:#687385}.editable{font-size:9.5px;font-weight:500;color:#9ba3af}.unlocked{color:#7186db}
+.template-info{display:flex;align-items:center;gap:6px}.info-pill{padding:4px 7px;border-radius:6px;background:#f5f6f8;color:#858e9c;font-size:9.5px}.info-pill strong{color:#596375}
+.reset-row{display:flex;align-items:center;justify-content:flex-end;margin-top:15px}.reset-btn{padding:4px 0;border:0;background:transparent;color:#929aa7;font-size:10.5px;cursor:pointer}.reset-btn:hover{color:#566071}
+.result-card{border-left:3px solid var(--accent)}.result-url{position:relative;min-height:65px;padding:11px 13px;border:1px solid #e1e5eb;border-radius:9px;background:#fafbfc;color:#4c5767;font:10.5px/1.7 ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;word-break:break-all;cursor:pointer;transition:.18s}.result-url:hover{background:var(--accent-soft);border-color:rgba(124,143,224,.25)}.copy-hint{position:absolute;right:10px;bottom:8px;padding:3px 6px;border-radius:5px;background:rgba(255,255,255,.9);color:#8b94a3;font:9px inherit;opacity:0;pointer-events:none}.result-url:hover .copy-hint{opacity:1}
+.quick-section{border-radius:13px;padding:1px;margin-bottom:14px}.quick-section.common{background:#f3f7fc}.quick-section.code{background:#f3f8f3}.quick-section.email{background:#f8f3f8}.quick-header{padding:17px 18px 11px}.quick-title{font-size:13px;font-weight:700;color:#3b4452}.quick-desc{margin-top:3px;color:#8f98a5;font-size:10.5px}.quick-group{margin:0 10px 10px;padding:12px;border-radius:10px;background:rgba(255,255,255,.63)}.quick-group-title{margin-bottom:8px;color:#707a89;font-size:10px;font-weight:700}.quick-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.quick-item{min-width:0;padding:10px 11px;border:1px solid rgba(225,229,235,.85);border-radius:8px;background:rgba(255,255,255,.86);cursor:pointer;transition:background .16s,border-color .16s,transform .16s}.quick-item:hover{background:#fff;border-color:#b4bcc8;transform:translateY(-1px)}.quick-name{margin-bottom:3px;color:#4b5565;font-size:11px;font-weight:650}.quick-value{color:#747e8e;font:10px/1.55 ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;word-break:break-all}.quick-copy-status{margin-top:5px;color:#9ba3ae;font-size:9px}.quick-item.copied{border-color:#b9dcc8;background:#f1faf5}.quick-item.copied .quick-copy-status{color:#4d916d}
+.quick-tag{margin-left:6px;padding:1px 6px;border-radius:5px;background:#f0f2f6;color:#8b94a3;font-size:9px;font-weight:500}
+.quick-empty{grid-column:1/-1;padding:14px 4px;color:#9ba3ae;font-size:11px}
+.code-group{margin-bottom:11px}.code-group:last-child{margin-bottom:0}.code-group-label{padding:3px 2px 6px;color:#778190;font-size:10px;font-weight:700}.code-item{padding:9px 10px;margin-bottom:5px;border-radius:7px;background:#faf7ed;border:1px solid #eee8d9;color:#697383;font:10px/1.55 ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;word-break:break-all;cursor:pointer}.code-item:hover{background:#fffdf5;border-color:#e4ddca}.code-item.copied{background:#f1faf5;border-color:#b9dcc8}
+.toast{position:fixed;right:24px;bottom:24px;padding:8px 12px;border-radius:8px;background:#293241;color:#fff;font-size:10.5px;box-shadow:0 8px 25px #0002;opacity:0;transform:translateY(7px);pointer-events:none;transition:.2s;z-index:999}.toast.show{opacity:1;transform:translateY(0)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid rgba(124,143,224,.35);outline-offset:2px}
+@media(max-width:850px){.sidebar{width:190px;min-width:190px}.main{padding:25px 20px 50px}.form-grid{grid-template-columns:1fr}}
+@media(max-width:650px){.app{display:block}.sidebar{width:100%;min-width:0;height:auto;min-height:0;position:sticky;top:0;padding:10px;border-right:0;border-bottom:1px solid var(--border);z-index:50}.logo{padding:2px 8px 9px}.nav-section-title,.nav-divider{display:none}.nav-list{flex-direction:row;gap:4px;overflow-x:auto}.nav-item{width:auto;flex-shrink:0;padding:7px 9px}.nav-icon{display:none}.main{padding:20px 13px 40px}.current-badge{display:none}.url-row{display:block}.url-row select{width:100%;margin-bottom:7px}.template-info{display:none}.result-url{min-height:80px}.copy-hint{opacity:1}.quick-list{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="logo"><div class="logo-title">UTM Link Generator</div><div class="logo-sub">Campaign URL Tools</div></div>
+  <div class="nav-section-title">UTM Templates</div><div class="nav-list" id="utmNav"></div>
+  <div class="nav-divider"></div>
+  <div class="nav-section-title">Quick Copy</div>
+  <div class="nav-list">
+    <button class="nav-item" data-type="common" onclick="showCommon()"><span class="nav-dot" style="background:#91a8d0"></span><span class="nav-icon">⌁</span><span>通用</span></button>
+    <button class="nav-item" data-type="code" onclick="showCode()"><span class="nav-dot" style="background:#9eb79e"></span><span class="nav-icon">{ }</span><span>代码 & 替换</span></button>
+    <button class="nav-item" data-type="email" onclick="showEmail()"><span class="nav-dot" style="background:#c0a0b8"></span><span class="nav-icon">✉</span><span>合作邮件</span></button>
+  </div>
+  <div class="nav-divider"></div>
+  <div class="nav-section-title">Feature Pages</div>
+  <div class="nav-list" id="featureNav"></div>
+</aside>
+<main class="main"><div class="container">
+<header class="page-header"><div class="page-title-row"><div><h1 class="page-title" id="pageTitle">YouTube 合作</h1><p class="page-desc" id="pageDescription">生成 YouTube 合作 Campaign URL</p></div><div class="current-badge" id="currentBadge">● YouTube</div></div></header>
+<section id="generatorSection">
+  <div class="card"><div class="card-header"><div><div class="card-title">Website URL</div><div class="card-description">选择常用页面，也可以直接输入任意 URL</div></div></div><div class="card-body"><div class="url-row">
+    <select id="urlPreset"><option value="https://edimakor.hitpaw.de/">官网首页</option><option value="https://edimakor.hitpaw.de/sales-promotion.html">活动页</option><option value="custom">自定义 / 直接输入</option></select>
+    <input type="text" id="websiteUrl" value="https://edimakor.hitpaw.de/" placeholder="https://example.com/page">
+  </div></div></div>
+  <div class="card"><div class="card-header"><div><div class="card-title">Campaign Parameters</div><div class="card-description">固定参数已预设，可编辑参数可以直接修改</div></div><div class="template-info"><span class="info-pill">固定 <strong id="fixedCount">3</strong></span><span class="info-pill">可编辑 <strong id="editableCount">2</strong></span></div></div>
+  <div class="card-body"><div class="form-grid" id="utmFields"></div><div class="reset-row"><button class="reset-btn" onclick="resetTemplate()">↺ 恢复默认模板</button></div></div></div>
+  <div class="card result-card" id="resultCard"><div class="card-header"><div><div class="card-title">Generated Campaign URL</div><div class="card-description">实时预览 · 点击链接复制</div></div></div><div class="card-body"><div class="result-url" id="resultURL" onclick="copyGeneratedURL()"><span id="resultText"></span><span class="copy-hint">点击复制</span></div></div></div>
+</section>
+<section id="commonSection" style="display:none"></section><section id="codeSection" style="display:none"></section><section id="emailSection" style="display:none"></section><section id="featureSection" style="display:none"></section>
+</div></main></div><div class="toast" id="toast">已复制</div>
+<script>
+/* =====================================================================
+   维护说明（后期改动只需要改下面这几处）
+   1. 新增 / 删除一个功能页：在 FEATURE_CATEGORIES 对应分类的 items 里加或删一行
+        格式：显示名|页面 slug|中文搜索关键词（第三段可省略）
+        slug 规则：不含 / → /features/xxx.html；含 / （如 create/xxx、ai-dubbing/xxx）→ /文件夹/xxx.html；
+        以 / 开头 → 原样拼在域名后（根目录页，如 /buy-video-editor.html，目录页写 /reviews/）；完整 https 链接 → 原样使用
+        以 # 开头的行会被忽略（可用来暂时停用）
+   2. 新增 / 调整分类：改 FEATURE_CATEGORIES（id 不能和 UTM 模板 key、common/code/email/search 重复）
+   3. 新增 UTM 模板：在 utmTemplates 里复制一段改字段即可
+   4. 官网域名变了：只改下面的 base
+   ===================================================================== */
+const utmTemplates = {
+ youtubePartner:{name:"YouTube 合作",description:"生成 YouTube 合作 Campaign URL",badge:"● YouTube",color:"#7588df",softColor:"rgba(117,136,223,.11)",shadowColor:"rgba(117,136,223,.18)",fields:[
+ {key:"utm_source",label:"Campaign Source",value:"youtube",fixed:true},{key:"utm_medium",label:"Campaign Medium",value:"partner",fixed:true},{key:"utm_campaign",label:"Campaign Name",value:"HitPaw Edimakor",fixed:true},{key:"utm_term",label:"Campaign Term",value:"Smart Dome-zhj-20260528",fixed:false},{key:"utm_content",label:"Campaign Content",value:"Fullvideo-WasserzeichenEntferner",fixed:false}]},
+ youtubeShorts:{name:"YouTube Shorts",description:"生成 YouTube Shorts Campaign URL",badge:"● Shorts",color:"#dc8794",softColor:"rgba(220,135,148,.11)",shadowColor:"rgba(220,135,148,.18)",fields:[
+ {key:"utm_source",label:"Campaign Source",value:"youtube",fixed:true},{key:"utm_medium",label:"Campaign Medium",value:"social",fixed:true},{key:"utm_campaign",label:"Campaign Name",value:"HitPaw Edimakor",fixed:true},{key:"utm_term",label:"Campaign Term",value:"EdimakerOfficialDE",fixed:true},{key:"utm_content",label:"Campaign Content",value:"shorts-WCAw1Nxcouk-zhj-20260714",fixed:false}]},
+ tiktokPartner:{name:"TikTok 合作",description:"生成 TikTok 合作 Campaign URL",badge:"● TikTok",color:"#72a8a2",softColor:"rgba(114,168,162,.11)",shadowColor:"rgba(114,168,162,.18)",fields:[
+ {key:"utm_source",label:"Campaign Source",value:"tiktok",fixed:true},{key:"utm_medium",label:"Campaign Medium",value:"partner",fixed:true},{key:"utm_campaign",label:"Campaign Name",value:"HitPaw Edimakor",fixed:true},{key:"utm_term",label:"Campaign Term",value:"leas.ki.hacks-zhj-20260724",fixed:false},{key:"utm_content",label:"Campaign Content",value:"Fullvideo-WasserzeichenEntferner",fixed:false}]},
+ xVideo:{name:"X 视频",description:"生成 X (Twitter) 视频 Campaign URL",badge:"● X",color:"#6b7b8f",softColor:"rgba(107,123,143,.11)",shadowColor:"rgba(107,123,143,.18)",fields:[
+ {key:"utm_source",label:"Campaign Source",value:"twitter",fixed:true},{key:"utm_medium",label:"Campaign Medium",value:"social",fixed:true},{key:"utm_campaign",label:"Campaign Name",value:"HitPaw Edimakor",fixed:true},{key:"utm_term",label:"Campaign Term",value:"EdimakorDE",fixed:true},{key:"utm_content",label:"Campaign Content",value:"Kraft der Liebe--zhj--20260713",fixed:false}]},
+ xPost:{name:"X 帖子",description:"生成 X (Twitter) 帖子 Campaign URL",badge:"● X Post",color:"#8a8fa8",softColor:"rgba(138,143,168,.11)",shadowColor:"rgba(138,143,168,.18)",fields:[
+ {key:"utm_source",label:"Campaign Source",value:"twitter",fixed:true},{key:"utm_medium",label:"Campaign Medium",value:"social",fixed:true},{key:"utm_campaign",label:"Campaign Name",value:"HitPaw Edimakor",fixed:true},{key:"utm_term",label:"Campaign Term",value:"EdimakorDE",fixed:true},{key:"utm_content",label:"Campaign Content",value:"zhj-20260715",fixed:false}]},
+ ownVideo:{name:"自有视频",description:"生成 Edimakor 自有频道 Campaign URL",badge:"● Own Video",color:"#a58bc2",softColor:"rgba(165,139,194,.11)",shadowColor:"rgba(165,139,194,.18)",fields:[
+ {key:"utm_source",label:"Campaign Source",value:"youtube",fixed:true},{key:"utm_medium",label:"Campaign Medium",value:"social",fixed:true},{key:"utm_campaign",label:"Campaign Name",value:"HitPaw Edimakor",fixed:true},{key:"utm_term",label:"Campaign Term",value:"EdimakorOfficial",fixed:false},{key:"utm_content",label:"Campaign Content",value:"Fotos zum Singen-zhj-20260625",fixed:false}]},
+ wordpress:{name:"WordPress",description:"生成 WordPress Campaign URL",badge:"● WordPress",color:"#7ea5bb",softColor:"rgba(126,165,187,.11)",shadowColor:"rgba(126,165,187,.18)",fields:[
+ {key:"utm_source",label:"Campaign Source",value:"wordpress",fixed:true},{key:"utm_medium",label:"Campaign Medium",value:"social",fixed:true},{key:"utm_campaign",label:"Campaign Name",value:"Edimakor",fixed:true},{key:"utm_term",label:"Campaign Term",value:"edimakor",fixed:true},{key:"utm_content",label:"Campaign Content",value:"zhj-20260728",fixed:false}]}
+};
+
+const base="https://edimakor.hitpaw.de";
+
+const commonItems=[
+{name:"官网首页",value:`${base}/`},{name:"活动页",value:`${base}/sales-promotion.html`},
+{name:"Web App",value:"https://app.edimakor.ai/de/studio/home"},
+{name:"全部功能页",value:`${base}/edimakor-features.html`}
+];
+
+/* ---------- Feature Pages：按「想做什么」分类 ---------- */
+const FEATURE_CATEGORIES=[
+{id:"gen",title:"视频生成",desc:"文字、图片、故事生成视频，做广告与动画",color:"#a58bc2",items:`
+AI Video Generator|ai-video-generator|ai视频 视频生成
+Text to Video|text-to-video|文生视频 文字转视频
+Image to Video|image-to-video|图生视频 图片转视频
+Prompt to Video|prompt-to-video|提示词 生成视频
+Story to Video|story-to-video|故事 小说转视频
+Video to Video|video-to-video|视频转视频 风格转换
+AI Ad Generator|ai-ad-generator|广告 带货 产品视频
+AI Animation Generator|ai-animation-generator|动画 动漫
+AI Slideshow Maker|ai-slideshow-maker|幻灯片 照片视频 相册
+`},
+{id:"avatar",title:"数字人 & 口型",desc:"数字人、说话和唱歌的照片、口型同步",color:"#7588df",items:`
+AI Avatar|ai-avatar|数字人 虚拟人 heygen
+AI Custom Avatar|ai-custom-avatar|自定义数字人 形象克隆
+AI Talking Photo|ai-talking-photo|照片说话 开口说话
+AI Talking Animal|ai-talking-animal|动物说话 会说话的宠物
+AI Singing Photos|ai-singing-photos|照片唱歌 唱歌
+AI Video Lip Sync|ai-video-lip-sync|对口型 口型同步
+AI Influencer Generator|ai-influencer-generator|虚拟网红 AI博主
+`},
+{id:"fun",title:"趣味玩法 · 热点",desc:"适合社媒传播的趣味视频与图片玩法",color:"#dc8794",items:`
+AI Dance Generator|ai-dance-generator|跳舞 舞蹈
+AI Fight Generator|ai-fight-generator|打架 格斗
+AI Hug Video Generator|ai-hug-video-generator|拥抱
+AI Kiss Generator|ai-kiss-generator|亲吻
+AI Santa Video|ai-santa-video|圣诞老人 圣诞
+AI Jesus|ai-jesus|耶稣
+AI Animal Generator|ai-animal-generator|动物
+AI Swap|ai-swap|换脸 换装 换角色
+AI Body Swap|ai-body-swap|换身体
+AI Text to Brainrot|text-to-brainrot|脑腐 梗视频
+AI ASMR|ai-asmr|助眠 解压
+Ghibli Filter|ghibli-filter|吉卜力 动漫风 滤镜
+AI Age Filter|ai-age-filter|年龄 变老 变年轻
+AI Baby Generator|ai-baby-generator|宝宝 婴儿
+AI Cartoon Generator|ai-cartoon-generator|卡通 漫画 bild in cartoon
+AI Muscle Generator|ai-muscle-generator|肌肉
+AI Girl Generator|ai-girl-generator|美女 女孩
+AI Gender Swap|ai-gender-swap|性别转换
+`},
+{id:"remove",title:"去除 & 抠图",desc:"去水印、字幕、文字、马赛克，抠图和去背景",color:"#7ea5bb",items:`
+Watermark Remover|watermark-remover|去水印 水印
+Video Subtitle Remover|video-editor-video-subtitle-remover|去字幕 硬字幕
+Video Text Remover|video-editor-video-text-remover|去文字 去文本
+AI Mosaic Remover|ai-mosaic-remover|去马赛克 马赛克
+Remove Green Screen|remove-green-screen|绿幕 抠像
+AI Video Background Remover|ai-video-background-remover|视频抠背景 去背景
+AI Cutout|ai-cutout|抠图 人物抠像
+Remove Object from Video|remove-object-from-video|去物体 去人物 删除物体
+`},
+{id:"text",title:"字幕 · 翻译 · 文案",desc:"字幕生成、视频翻译、语音转文字和脚本",color:"#d5ae79",items:`
+AI Subtitle Generator|ai-subtitle-generator|自动字幕 字幕生成
+AI Video Translator|ai-video-translator|视频翻译 多语言 本地化
+Speech to Text|speech-to-text|语音转文字 转写
+AI Script Generator|ai-script-generator|脚本 文案
+AI Text-Based Editing|ai-text-based-editing|文本剪辑 按文字剪辑
+`},
+{id:"audio",title:"音频 & 配音",desc:"配音、变声、音乐、人声分离和降噪",color:"#72a8a2",items:`
+AI Audio Editor|ai-audio-editor|音频编辑
+AI Music Generator|ai-music-generator|ai音乐 作曲 suno
+Voice Changer|voice-changer|变声
+Text to Speech|text-to-speech|文字转语音 配音 tts
+AI Voice Clone|ai-voice-clone|声音克隆
+AI Vocal Remover|ai-vocal-remover|人声分离 去人声 伴奏
+AI Sound Effect Generator|ai-sound-effect-generator|音效
+Remove Background Noise|remove-background-noise|降噪 去噪
+AI Podcast Generator|ai-podcast-generator|播客
+`},
+{id:"edit",title:"剪辑 & 画质",desc:"基础剪辑、变速、关键帧、画质增强和录屏",color:"#91a8d0",items:`
+Easy Video Editor|easy-video-editor|视频剪辑 简易剪辑
+AI Clip Maker|ai-clip-maker|长视频转短视频 切片 高光
+Keyframes|keyframes|关键帧
+Reverse Video|reverse-video|倒放
+Speed Ramping|speed-ramping|变速 速度曲线
+Silence Detection|silence-detection|静音检测 去静音
+Video Masking|video-masking|蒙版
+AI Motion Tracking|ai-motion-tracking|运动追踪 跟踪
+Video Enhancer|video-enhancer|画质增强 高清 修复 超分
+Screen Recorder & Live Stream|screen-recorder-live-stream|录屏 直播
+`},
+{id:"fx",title:"特效 & 素材",desc:"特效、滤镜、贴纸、转场和文字动画",color:"#c0a0b8",items:`
+Video Effects|video-effects|视频特效
+Video Filter|video-filter|滤镜
+Video Sticker|video-sticker|贴纸
+Video Transitions|video-transitions|转场
+Text Animation|text-animation|文字动画
+Add Text to Video|add-text-to-video|加文字 添加文字
+Photo Effects|photo-effects|图片特效 照片特效
+`},
+{id:"image",title:"图片 AI",desc:"AI 绘图、图片增强、反推提示词和封面",color:"#9eb79e",items:`
+AI Image Generator|ai-image-generator|ai绘图 文生图
+AI Image Enhancer|ai-image-enhancer|图片增强 图片高清
+Image to Prompt|image-to-prompt|图片转提示词 反推
+Nano Banana|nano-banana|香蕉 修图
+AI Thumbnail Maker|ai-thumbnail-maker|封面 缩略图
+`},
+{id:"create",title:"场景模板 (Create)",desc:"按视频类型选择的制作场景页",color:"#8a8fa8",items:`
+Promo Video Maker|create/promo-video-maker|宣传片 推广
+Explainer Video Maker|create/explainer-video-maker|讲解视频
+YouTube Video Maker|create/youtube-video-maker|youtube
+Instagram Video Maker|create/instagram-video-maker|instagram ins
+TikTok Video Maker|create/tiktok-video-maker|tiktok 抖音
+Wedding Video Maker|create/wedding-video-maker|婚礼
+Music Video Maker|create/music-video-maker|mv 音乐视频
+Training Video Maker|create/training-video-maker|培训
+News Video Maker|create/news-video-maker|新闻
+Birthday Video Maker|create/birthday-video-maker|生日
+Vlog Video Maker|create/vlog-video-maker|vlog 日常
+Invitation Video Maker|create/invitation-video-maker|邀请函
+Intro Video Maker|create/intro-video-maker|片头
+Education Video Maker|create/education-video-maker|教育 教学
+Trailer Video Maker|create/trailer-video-maker|预告片
+`},
+{id:"dubbing",title:"AI 配音 · 语言对",desc:"视频翻译与配音的语言组合落地页（ai-dubbing）",color:"#7ea5bb",items:`
+EN → DE 英语视频译德语|ai-dubbing/translate-german-video-to-english|英语 德语 翻译 配音 synchronisation
+DE → TR 德语视频译土耳其语|ai-dubbing/uebersetze-deutsche-video-ins-tuerkische|德语 土耳其语 翻译 配音
+IT → DE 意大利语视频译德语|ai-dubbing/uebersetze-italienische-videos-ins-deutsche|意大利语 德语 翻译 配音
+FR → DE 法语视频译德语|ai-dubbing/uebersetze-franzoesische-videos-ins-deutsche|法语 德语 翻译 配音
+DE → ES 德语视频译西班牙语|ai-dubbing/uebersetze-deutsche-videos-ins-spanische|德语 西班牙语 翻译 配音
+`},
+{id:"caption",title:"多语言字幕 & 语音",desc:"按语言划分的字幕生成页，以及法语文字转语音",color:"#d5ae79",items:`
+German Subtitle Generator|ai-caption-generator/german-subtitles|德语字幕
+English Subtitle Generator|ai-caption-generator/english-subtitles|英语字幕
+Spanish Subtitle Generator|ai-caption-generator/spanish-subtitles|西班牙语字幕
+French Subtitle Generator|ai-caption-generator/french-subtitles|法语字幕
+Chinese Subtitle Generator|ai-caption-generator/chinese-subtitles|中文字幕
+Arabic Subtitle Generator|ai-caption-generator/arabic-subtitles|阿拉伯语字幕
+Turkish Subtitle Generator|ai-caption-generator/turkish-subtitles|土耳其语字幕
+Greek Subtitle Generator|ai-caption-generator/greek-subtitles|希腊语字幕
+French Text to Speech|ai-voice-generator/french-text-to-speech|法语配音 法语文字转语音
+`},
+{id:"buy",title:"购买 & 定价页",desc:"各平台购买页、AI Credits 和录屏购买页",color:"#dc8794",items:`
+Buy Video Editor (Windows)|/buy-video-editor.html|购买 下单 windows
+Buy Video Editor (Mac)|/buy-video-editor-mac.html|购买 下单 mac
+Buy AI Credits|/buy-edimakor-ai-credits.html|积分 点数 购买
+Buy AI Credits (Mac)|/buy-edimakor-mac-ai-credits.html|积分 点数 购买 mac
+AI Credits Special Offer|/buy-edimakor-ai-credits-special-offer.html|积分 优惠 特惠
+AI Credits Special Offer (Mac)|/buy-edimakor-ai-credits-special-offer-mac.html|积分 优惠 特惠 mac
+Buy Screen Recorder (Windows)|/buy-screen-recorder.html|录屏 购买 windows
+Buy Screen Recorder (Mac)|/buy-screen-recorder-mac.html|录屏 购买 mac
+`},
+{id:"site",title:"产品页 & 站点页",desc:"平台介绍、评价、创作者与合作计划、帮助与关于页",color:"#91a8d0",items:`
+Windows Video Editor|/windows-video-editor.html|windows 视频编辑器 评测
+Mac Video Editor|/mac-video-editor.html|mac 视频编辑器
+What's New|/whats-new-in-edimakor-video-editor.html|更新日志 新版本 新功能
+Certified Creator|/edimakor-certified-creator.html|认证创作者 创作者计划 creator
+Partner Program|/partners.html|合作伙伴 联盟 合作计划
+Reviews|/reviews/|评价 口碑
+Screen Recorder Reviews|/screen-recorder-reviews/|录屏 评价
+Tech Specs|/tech-specs.html|技术参数 配置 支持格式
+Support Center|/support-center.html|客服 帮助 支持
+User Guide|/guide.html|使用手册 入门
+How-to Blog|/how-to.html|教程 博客 技巧
+Video Templates|/video-templates/|视频模板 模板
+About Us|/about-us.html|关于我们
+Contact Us|/contact-us.html|联系我们
+`}
+];
+
+function buildFeatureUrl(slug){
+ if(/^https?:\/\//.test(slug))return slug;
+ if(slug.startsWith("/"))return base+slug;
+ return slug.includes("/")?`${base}/${slug}.html`:`${base}/features/${slug}.html`;
+}
+function parseFeatureItems(cat){
+ return cat.items.split("\n").map(l=>l.trim()).filter(l=>l&&!l.startsWith("#")).map(l=>{
+  const [name,slug,kw=""]=l.split("|").map(s=>s.trim());
+  return {name,slug,kw,value:buildFeatureUrl(slug),cat:cat.title,catId:cat.id};
+ });
+}
+const featureGroups={};
+FEATURE_CATEGORIES.forEach(c=>{featureGroups[c.id]=parseFeatureItems(c);});
+const allFeatures=FEATURE_CATEGORIES.flatMap(c=>featureGroups[c.id]);
+/* 维护检查：同一个页面被放进两个分类时，在浏览器控制台（F12）提示 */
+(()=>{const seen={};allFeatures.forEach(f=>{if(seen[f.slug])console.warn("功能页重复：",f.name,"与",seen[f.slug]);seen[f.slug]=f.name;});})();
+
+const codeGroups=[
+{title:"HTML Links",items:[
+{name:'<a href="https://edimakor.hitpaw.com',value:'<a href="https://edimakor.hitpaw.com'},
+{name:'<a href="https://app.edimakor.ai/en',value:'<a href="https://app.edimakor.ai/en'},
+{name:'<a href="https://www.edimakor.ai/',value:'<a href="https://www.edimakor.ai/'},
+{name:"HitPaw",value:"https://www.hitpaw.com"}]},
+{title:"Replacement",items:[
+{name:'.html">',value:'.html">'},
+{name:"WordPress UTM 替换",value:'.html?utm_source=wordpress&utm_medium=social&utm_campaign=Edimakor&utm_term=edimakor&utm_content=zhj-20260728">'}]},
+{title:"Google Sheets",items:[
+{name:"IMPORTRANGE",value:'=IMPORTRANGE("https://docs.google.com/spreadsheets/d/1EB7y022dmTWqkpC3QBIHffXJ01K9OrIOgFn9w-XUkxU/edit","视频渠道上线!A1:Z")'}]}
+];
+const emailItems=[
+{name:"Video 合作",value:"Video-Kooperation mit HitPaw Edimakor"},
+{name:"Shorts 合作",value:"Shorts-Kooperation mit HitPaw Edimakor"},
+{name:"Video Link 合作",value:"Video-Link-Kooperation mit HitPaw Edimakor"},
+{name:"Blog 合作",value:"Blog-Kooperation mit HitPaw Edimakor"}
+];
+let currentTemplate="youtubePartner",generatedURL="",toastTimer;
+const templateState={};
+function initNav(){
+ const nav=document.getElementById("utmNav");
+ const icons={youtubePartner:"▶",youtubeShorts:"▸",tiktokPartner:"♪",xVideo:"✕",xPost:"✕",ownVideo:"◉",wordpress:"W"};
+ nav.innerHTML=Object.keys(utmTemplates).map(key=>{const t=utmTemplates[key];return `<button class="nav-item ${key===currentTemplate?"active":""}" data-type="${key}" onclick="loadTemplate('${key}')"><span class="nav-dot" style="background:${t.color}"></span><span class="nav-icon">${icons[key]||"•"}</span><span>${escapeHTML(t.name)}</span></button>`}).join("");
+}
+function initFeatureNav(){
+ document.getElementById("featureNav").innerHTML=
+  `<button class="nav-item" data-type="search" onclick="showFeatureSearch()"><span class="nav-dot" style="background:#8b94a3"></span><span class="nav-icon">⌕</span><span>搜索 / 全部 (${allFeatures.length})</span></button>`+
+  FEATURE_CATEGORIES.map(c=>`<button class="nav-item" data-type="${c.id}" onclick="showFeatureCategory('${c.id}')"><span class="nav-dot" style="background:${c.color}"></span><span>${escapeHTML(c.title)}</span></button>`).join("");
+}
+function loadTemplate(key){
+ currentTemplate=key;const t=utmTemplates[key];
+ document.getElementById("pageTitle").textContent=t.name;document.getElementById("pageDescription").textContent=t.description;
+ const badge=document.getElementById("currentBadge");badge.style.display="inline-flex";badge.textContent=t.badge;badge.style.color=t.color;badge.style.background=t.softColor;
+ document.documentElement.style.setProperty("--accent",t.color);document.documentElement.style.setProperty("--accent-soft",t.softColor);
+ hideAllSections();document.getElementById("generatorSection").style.display="block";renderFields();updateNavState(key);
+}
+function renderFields(){
+ const t=utmTemplates[currentTemplate],container=document.getElementById("utmFields");
+ if(!templateState[currentTemplate]){templateState[currentTemplate]={};t.fields.forEach(f=>{templateState[currentTemplate][f.key]=f.value;templateState[currentTemplate][`${f.key}_unlocked`]=false;});}
+ const state=templateState[currentTemplate];container.innerHTML="";
+ let fixed=0,editable=0;
+ t.fields.forEach(f=>{
+  f.fixed?fixed++:editable++;const unlocked=state[`${f.key}_unlocked`]===true,isLocked=f.fixed&&!unlocked;
+  const group=document.createElement("div");group.className="form-group";
+  group.innerHTML=`<label class="form-label"><span class="label-left"><span>${escapeHTML(f.label)}</span>${f.fixed?`<span class="lock ${unlocked?"unlocked":""}" onclick="toggleLock('${f.key}')" title="${unlocked?"点击锁定":"点击解锁"}">${unlocked?"🔓":"🔒"}</span>`:`<span class="editable">可修改</span>`}</span></label><input type="text" id="field-${f.key}" value="${escapeHTML(state[f.key])}" ${isLocked?"readonly":""} oninput="updateField('${f.key}',this.value)">`;
+  container.appendChild(group);
+ });
+ document.getElementById("fixedCount").textContent=fixed;document.getElementById("editableCount").textContent=editable;updateResult();
+}
+function updateField(key,value){templateState[currentTemplate][key]=value;updateResult();}
+function toggleLock(key){const state=templateState[currentTemplate];state[`${key}_unlocked`]=!state[`${key}_unlocked`];renderFields();}
+function resetTemplate(){const t=utmTemplates[currentTemplate];templateState[currentTemplate]={};t.fields.forEach(f=>{templateState[currentTemplate][f.key]=f.value;templateState[currentTemplate][`${f.key}_unlocked`]=false;});renderFields();showToast("已恢复默认模板");}
+const urlPreset=document.getElementById("urlPreset"),websiteInput=document.getElementById("websiteUrl");
+urlPreset.addEventListener("change",function(){if(this.value!=="custom")websiteInput.value=this.value;else{websiteInput.value="";websiteInput.focus();}updateResult();});
+websiteInput.addEventListener("input",function(){const v=this.value.trim();if(!Array.from(urlPreset.options).some(o=>o.value===v))urlPreset.value="custom";updateResult();});
+function updateResult(){
+ const baseURL=websiteInput.value.trim();if(!baseURL){generatedURL="";document.getElementById("resultText").textContent="请输入 Website URL";return;}
+ let finalURL=baseURL;
+ try{const url=new URL(baseURL.startsWith("http")?baseURL:"https://"+baseURL);const t=utmTemplates[currentTemplate],state=templateState[currentTemplate]||{};
+ t.fields.forEach(f=>url.searchParams.set(f.key,state[f.key]??""));finalURL=url.toString();}
+ catch(e){finalURL="URL 格式不正确";}
+ generatedURL=finalURL;document.getElementById("resultText").textContent=finalURL;
+}
+async function copyGeneratedURL(){
+ if(!generatedURL){showToast("请先填写 Website URL");return;}if(generatedURL==="URL 格式不正确"){showToast("URL 格式不正确");return;}
+ if(await copyText(generatedURL)){const result=document.getElementById("resultURL"),hint=result.querySelector(".copy-hint");result.style.background="#f1faf5";result.style.borderColor="#b9dcc8";hint.textContent="已复制";hint.style.opacity="1";showToast("链接已复制");setTimeout(()=>{result.style.background="";result.style.borderColor="";hint.textContent="点击复制";},1500);}
+}
+function showCommon(){
+ setPageTitle("通用","常用链接");hideAllSections();const s=document.getElementById("commonSection");s.style.display="block";
+ s.innerHTML=`<div class="quick-section common"><div class="quick-header"><div class="quick-title">通用链接</div><div class="quick-desc">点击条目复制链接</div></div><div class="quick-group"><div class="quick-list">${commonItems.map((item,i)=>createQuickItem(item,"common",i)).join("")}</div></div></div>`;
+ updateNavState("common");
+}
+function showCode(){
+ setPageTitle("代码 & 替换","HTML、链接和常用代码");hideAllSections();const s=document.getElementById("codeSection");s.style.display="block";
+ s.innerHTML=`<div class="quick-section code"><div class="quick-header"><div class="quick-title">代码 & 替换</div></div><div class="quick-group">${codeGroups.map((g,gi)=>`<div class="code-group"><div class="code-group-label">${escapeHTML(g.title)}</div>${g.items.map((item,ii)=>createCodeItem(item,gi,ii)).join("")}</div>`).join("")}</div></div>`;
+ updateNavState("code");
+}
+function showEmail(){
+ setPageTitle("合作邮件","常用合作邮件标题");hideAllSections();const s=document.getElementById("emailSection");s.style.display="block";
+ s.innerHTML=`<div class="quick-section email"><div class="quick-header"><div class="quick-title">合作邮件</div></div><div class="quick-group"><div class="quick-list">${emailItems.map((item,i)=>createQuickItem(item,"email",i)).join("")}</div></div></div>`;
+ updateNavState("email");
+}
+function showFeatureCategory(id){
+ const c=FEATURE_CATEGORIES.find(x=>x.id===id),items=featureGroups[id];if(!c||!items){showToast("未找到对应的功能分类");return;}
+ setPageTitle(c.title,`${c.desc} · 共 ${items.length} 个页面，点击复制链接`);hideAllSections();
+ const s=document.getElementById("featureSection");s.style.display="block";
+ s.innerHTML=`<div class="quick-section common"><div class="quick-header"><div class="quick-title">${escapeHTML(c.title)}</div><div class="quick-desc">${escapeHTML(c.desc)}</div></div><div class="quick-group"><div class="quick-list">${items.map((it,i)=>createQuickItem(it,id,i)).join("")}</div></div></div>`;
+ updateNavState(id);
+}
+function showFeatureSearch(){
+ setPageTitle("搜索功能页",`共 ${allFeatures.length} 个页面，可搜英文名、中文关键词或分类名；多个词用空格分隔`);hideAllSections();
+ const s=document.getElementById("featureSection");s.style.display="block";
+ s.innerHTML=`<div class="quick-section common"><div class="quick-header"><input type="text" id="featureSearch" placeholder="例如：watermark / 去水印 / 数字人 / 配音" oninput="renderFeatureSearch(this.value)" autocomplete="off"></div><div class="quick-group"><div class="quick-list" id="featureSearchResults"></div></div></div>`;
+ updateNavState("search");renderFeatureSearch("");document.getElementById("featureSearch").focus();
+}
+function renderFeatureSearch(q){
+ const kws=q.toLowerCase().split(/\s+/).filter(Boolean);
+ featureGroups.search=allFeatures.filter(f=>{const hay=`${f.name} ${f.slug} ${f.kw} ${f.cat}`.toLowerCase();return kws.every(k=>hay.includes(k));});
+ document.getElementById("featureSearchResults").innerHTML=featureGroups.search.length?featureGroups.search.map((it,i)=>createQuickItem(it,"search",i)).join(""):`<div class="quick-empty">没有匹配的功能页，换个关键词试试</div>`;
+}
+function createQuickItem(item,type,index){
+ const tag=type==="search"&&item.cat?`<span class="quick-tag">${escapeHTML(item.cat)}</span>`:"";
+ return `<div class="quick-item" id="quick-${type}-${index}" onclick="copyQuickItem('${type}',${index})"><div class="quick-name">${escapeHTML(item.name)}${tag}</div><div class="quick-value">${escapeHTML(item.value)}</div><div class="quick-copy-status" id="quick-status-${type}-${index}"></div></div>`;
+}
+function createCodeItem(item,gi,ii){return `<div class="code-item" id="code-${gi}-${ii}" onclick="copyCodeItem(${gi},${ii})">${escapeHTML(item.value)}</div>`;}
+async function copyQuickItem(type,index){
+ const allGroups={common:commonItems,email:emailItems,...featureGroups};const item=allGroups[type]?.[index];if(!item)return;
+ const success=await copyText(String(item.value??""));if(!success){showToast("复制失败，请检查浏览器权限");return;}
+ const el=document.getElementById(`quick-${type}-${index}`),status=document.getElementById(`quick-status-${type}-${index}`);
+ if(el)el.classList.add("copied");if(status)status.textContent="已复制";showToast("已复制");
+ setTimeout(()=>{if(el)el.classList.remove("copied");if(status)status.textContent="";},1500);
+}
+async function copyCodeItem(gi,ii){const item=codeGroups[gi]?.items[ii];if(!item)return;if(!(await copyText(item.value))){showToast("复制失败");return;}const el=document.getElementById(`code-${gi}-${ii}`);if(el)el.classList.add("copied");showToast("已复制");setTimeout(()=>{if(el)el.classList.remove("copied");},1500);}
+function hideAllSections(){["generatorSection","commonSection","codeSection","emailSection","featureSection"].forEach(id=>document.getElementById(id).style.display="none");}
+function setPageTitle(title,description){document.getElementById("pageTitle").textContent=title;document.getElementById("pageDescription").textContent=description;document.getElementById("currentBadge").style.display="none";}
+function updateNavState(key){document.querySelectorAll(".nav-item").forEach(item=>item.classList.toggle("active",item.dataset.type===key));}
+async function copyText(text){
+ try{await navigator.clipboard.writeText(text);return true;}
+ catch(e){const ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand("copy");}catch(err){ok=false;}ta.remove();return ok;}
+}
+function showToast(message){const toast=document.getElementById("toast");toast.textContent=message;toast.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove("show"),1500);}
+function escapeHTML(value){return String(value).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#039;");}
+initNav();initFeatureNav();loadTemplate("youtubePartner");
+</script>
+</body>
+</html>

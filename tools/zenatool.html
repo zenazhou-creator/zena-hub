@@ -1,0 +1,2480 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Edimakor Content Tools</title>
+
+<style>
+:root{
+  --bg:#f7f5fc;
+  --card:rgba(255,255,255,.97);
+  --primary:#7c5ce6;
+  --primary-dark:#6544d4;
+  --primary-soft:#eee9ff;
+  --primary-soft-2:#f5f1ff;
+  --text:#252238;
+  --muted:#817c95;
+  --border:#e8e2f5;
+  --shadow:0 8px 24px rgba(91,67,150,.065);
+  --radius:14px;
+}
+
+*{ box-sizing:border-box; }
+
+html{ scroll-behavior:smooth; }
+
+body{
+  margin:0;
+  background:
+    radial-gradient(circle at 8% 0%,rgba(124,92,230,.10),transparent 25%),
+    radial-gradient(circle at 92% 8%,rgba(185,160,255,.11),transparent 22%),
+    var(--bg);
+  color:var(--text);
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  font-size:12px;
+}
+
+button,
+textarea{ font:inherit; }
+
+button{ cursor:pointer; }
+
+.app{
+  width:min(1180px,calc(100% - 28px));
+  margin:0 auto;
+  padding:20px 0 35px;
+}
+
+
+/* =========================
+   HEADER
+========================= */
+
+.header{
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:15px;
+  margin-bottom:12px;
+}
+
+.header-main{ min-width:0; }
+
+.eyebrow{
+  display:inline-flex;
+  padding:5px 9px;
+  border-radius:999px;
+  background:var(--primary-soft);
+  color:var(--primary-dark);
+  font-size:9px;
+  font-weight:800;
+  letter-spacing:.08em;
+}
+
+h1{
+  margin:7px 0 3px;
+  font-size:24px;
+  line-height:1.15;
+  letter-spacing:-.03em;
+}
+
+.header p{
+  margin:0;
+  color:var(--muted);
+  font-size:11px;
+}
+
+
+/* =========================
+   GLOBAL LANGUAGE
+========================= */
+
+.global-lang{
+  display:flex;
+  align-items:center;
+  gap:2px;
+  padding:3px;
+  flex:none;
+  border:1px solid var(--border);
+  border-radius:8px;
+  background:rgba(255,255,255,.9);
+  box-shadow:0 4px 14px rgba(70,50,110,.06);
+}
+
+.global-lang button{
+  appearance:none;
+  border:0;
+  outline:0;
+  padding:5px 9px;
+  border-radius:5px;
+  background:transparent;
+  color:var(--muted);
+  font-size:9px;
+  font-weight:800;
+}
+
+.global-lang button.active{
+  background:var(--primary-soft);
+  color:var(--primary-dark);
+}
+
+
+/* =========================
+   FLOATING MODULE NAV
+========================= */
+
+.module-nav{
+  position:sticky;
+  top:10px;
+  z-index:100;
+  display:flex;
+  justify-content:center;
+  margin:0 auto 12px;
+  pointer-events:none;
+}
+
+.module-nav-inner{
+  display:flex;
+  align-items:center;
+  gap:3px;
+  padding:4px;
+  border:1px solid var(--border);
+  border-radius:10px;
+  background:rgba(255,255,255,.92);
+  box-shadow:0 7px 22px rgba(70,50,110,.09);
+  backdrop-filter:blur(12px);
+  pointer-events:auto;
+}
+
+.module-nav a{
+  display:block;
+  padding:5px 9px;
+  border-radius:6px;
+  color:#70697f;
+  text-decoration:none;
+  font-size:9px;
+  font-weight:800;
+  white-space:nowrap;
+}
+
+.module-nav a:hover{
+  color:var(--primary-dark);
+  background:var(--primary-soft);
+}
+
+
+/* =========================
+   GRID
+========================= */
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(12,1fr);
+  gap:11px;
+}
+
+.card{
+  min-width:0;
+  padding:13px;
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+}
+
+.card.full{ grid-column:1/-1; }
+
+.card-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin-bottom:8px;
+}
+
+.card-title{
+  display:flex;
+  align-items:center;
+  gap:7px;
+}
+
+.card-number{
+  width:21px;
+  height:21px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex:none;
+  border-radius:6px;
+  background:var(--primary-soft);
+  color:var(--primary-dark);
+  font-size:9px;
+  font-weight:900;
+}
+
+.card h2{
+  margin:0;
+  font-size:13px;
+  line-height:1.2;
+}
+
+.card-desc{
+  margin:3px 0 0 28px;
+  color:var(--muted);
+  font-size:9px;
+  line-height:1.35;
+}
+
+
+/* =========================
+   INPUT
+========================= */
+
+textarea{
+  width:100%;
+  min-height:68px;
+  padding:8px 9px;
+  resize:vertical;
+  border:1px solid var(--border);
+  border-radius:8px;
+  outline:none;
+  background:#fcfbfe;
+  color:var(--text);
+  font-size:10px;
+  line-height:1.45;
+}
+
+textarea:focus{
+  border-color:#b8a8ef;
+  box-shadow:0 0 0 3px rgba(124,92,230,.07);
+  background:#fff;
+}
+
+#urlInput,
+#pcTrendInput{ min-height:68px; }
+
+#htmlReplaceInput{
+  min-height:125px;
+  font-family:Consolas,Monaco,"Courier New",monospace;
+  font-size:9px;
+}
+
+.actions{
+  display:flex;
+  gap:6px;
+  margin-top:6px;
+}
+
+.btn{
+  border:0;
+  border-radius:7px;
+  padding:6px 10px;
+  font-size:9px;
+  font-weight:750;
+  transition:.15s ease;
+}
+
+.btn-primary{
+  color:#fff;
+  background:linear-gradient(135deg,#8568ea,#7153dc);
+}
+
+.btn-soft{
+  color:var(--primary-dark);
+  background:var(--primary-soft);
+}
+
+.btn:hover{ transform:translateY(-1px); }
+
+
+/* =========================
+   URL TABLE
+========================= */
+
+.table-wrap{
+  margin-top:7px;
+  overflow:auto;
+  border:1px solid var(--border);
+  border-radius:8px;
+}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+  min-width:650px;
+}
+
+th{
+  padding:5px 7px;
+  text-align:left;
+  background:#faf9fd;
+  color:#77708b;
+  font-size:8px;
+  font-weight:800;
+  border-bottom:1px solid var(--border);
+}
+
+td{
+  padding:5px 7px;
+  border-bottom:1px solid #eeeaf5;
+  vertical-align:top;
+  font-size:9px;
+  line-height:1.35;
+  transition:background .15s ease;
+}
+
+tr:last-child td{ border-bottom:0; }
+
+.copy-cell{ cursor:pointer; }
+
+.copy-cell:hover{ background:var(--primary-soft-2); }
+
+.cell-url{
+  width:42%;
+  max-width:42%;
+  color:#5e4bb4;
+}
+
+.cell-url .url-text{
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+  overflow:hidden;
+  word-break:break-all;
+  line-height:1.35;
+}
+
+.cell-path{
+  color:#49425b;
+  word-break:break-word;
+}
+
+.path-main{ font-weight:700; }
+
+.path-note{
+  color:var(--muted);
+  font-size:8px;
+}
+
+.empty{
+  padding:14px;
+  text-align:center;
+  color:var(--muted);
+  font-size:9px;
+}
+
+
+/* =========================
+   AD PREVIEW
+   The visual itself is clickable.
+========================= */
+
+.preview{ margin-top:7px; }
+
+.click-preview{
+  cursor:pointer;
+  transition:.15s ease;
+  user-select:none;
+}
+
+.click-preview:hover{
+  box-shadow:0 0 0 2px rgba(124,92,230,.16);
+}
+
+
+/* =========================
+   AD MODULES (② + ③)
+   紧凑卡片预览，只显示文本内容
+========================= */
+
+.ad-grid{
+  display:grid;
+  grid-template-columns:repeat(12,1fr);
+  gap:11px;
+  align-items:start;
+}
+
+.ad-card.ad-mobile,
+.ad-card.ad-pc{ grid-column:1/-1; }
+
+.ad-card .preview{
+  max-width:520px;
+  margin-top:8px;
+}
+
+
+/* =========================
+   MOBILE PREVIEW（卡片）
+========================= */
+
+.mobile-preview-frame{
+  padding:8px;
+  border:1px dashed #d9d0ec;
+  border-radius:8px;
+  background:#faf9fd;
+}
+
+.mobile-preview-inner{ width:100%; }
+
+.bottom-ad-preview{
+  padding:10px 12px;
+  color:#fff;
+  background:linear-gradient(135deg,#241d3a,#6544d4);
+  border-radius:6px;
+}
+
+.bottom-ad-preview .ad-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+
+.ad-brand{
+  display:flex;
+  align-items:center;
+  gap:5px;
+}
+
+.ad-brand img{
+  width:20px;
+  height:20px;
+  object-fit:contain;
+}
+
+.ad-brand strong{ font-size:10px; }
+
+.ad-copy{
+  margin-top:3px;
+  color:rgba(255,255,255,.8);
+  font-size:8px;
+  line-height:1.4;
+}
+
+.ad-btn{
+  flex:none;
+  padding:5px 9px;
+  border-radius:5px;
+  background:#fff;
+  color:#5d45bd;
+  font-size:8.5px;
+  font-weight:800;
+  white-space:nowrap;
+}
+
+
+/* =========================
+   PC PREVIEW（卡片）
+========================= */
+
+.pc-preview{
+  padding:11px 12px;
+  border:1px dashed #d9d0ec;
+  border-radius:8px;
+  background:#faf9fd;
+}
+
+.pc-logo-row{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  margin-bottom:4px;
+}
+
+.pc-logo-row img{
+  width:20px;
+  height:20px;
+  object-fit:contain;
+}
+
+.pc-logo-row strong{ font-size:10.5px; }
+
+.pc-description{
+  margin-bottom:8px;
+  color:#70697f;
+  font-size:8.5px;
+  line-height:1.45;
+}
+
+.pc-system{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:6px;
+}
+
+.pc-preview-btn{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  min-height:24px;
+  padding:4px 6px;
+  border-radius:5px;
+  font-size:8.5px;
+  font-weight:800;
+}
+
+.pc-preview-btn.download{
+  color:#fff;
+  background:#7c5ce6;
+}
+
+.pc-preview-btn.buy{
+  color:#6b52cb;
+  border:1px solid #bcaeed;
+  background:#fff;
+}
+
+.pc-trend-title{
+  margin:10px 0 6px;
+  padding-top:8px;
+  border-top:1px solid #eeeaf5;
+  font-size:9.5px;
+  font-weight:800;
+}
+
+.pc-trend-item{
+  display:flex;
+  gap:6px;
+  align-items:center;
+  margin-bottom:5px;
+}
+
+.pc-trend-item:last-child{ margin-bottom:0; }
+
+.pc-trend-item img{
+  width:13px;
+  height:13px;
+  flex:none;
+  object-fit:contain;
+}
+
+.pc-trend-item span{
+  color:#625b72;
+  font-size:8.5px;
+  line-height:1.35;
+}
+
+
+/* =========================
+   REPLACER
+========================= */
+
+.replace-rules{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:5px;
+  margin-bottom:6px;
+}
+
+.replace-rule{
+  min-width:0;
+  padding:6px 7px;
+  border:1px solid var(--border);
+  border-radius:7px;
+  background:#faf9fd;
+  font-size:7.5px;
+  line-height:1.35;
+}
+
+.replace-rule code{
+  color:var(--primary-dark);
+  background:var(--primary-soft-2);
+  padding:2px 4px;
+  border-radius:4px;
+  word-break:break-all;
+}
+
+.replace-arrow{
+  display:block;
+  margin:2px 0;
+  color:var(--muted);
+}
+
+.replace-result{
+  margin-top:5px;
+  padding:5px 7px;
+  border:1px solid var(--border);
+  border-radius:7px;
+  background:#faf9fd;
+  color:#625b72;
+  font-size:8px;
+  line-height:1.35;
+}
+
+.replace-count{
+  color:var(--primary-dark);
+  font-weight:800;
+}
+
+.code-box{
+  max-height:150px;
+  overflow:auto;
+  margin-top:6px;
+  padding:7px 8px;
+  border:1px solid var(--border);
+  border-radius:7px;
+  background:#191720;
+  color:#e9e4f6;
+  font-family:Consolas,Monaco,"Courier New",monospace;
+  font-size:7.5px;
+  line-height:1.45;
+  white-space:pre-wrap;
+  word-break:break-word;
+  cursor:pointer;
+  transition:background .15s ease,border-color .15s ease;
+}
+
+.code-box:hover{ border-color:#b9a9ec; }
+
+
+/* =========================================================
+   CLICK COLOR CYCLE
+   每点击一次就换一种颜色：
+   绿 → 蓝 → 黄 → 粉 → 绿 ...（循环）
+   这些规则放在 hover 规则之后，所以会覆盖 hover 颜色。
+========================================================= */
+
+/* 表格单元格 */
+.copy-cell.click-c1{ background:#dff3e6; }
+.copy-cell.click-c2{ background:#deeafb; }
+.copy-cell.click-c3{ background:#fdefcf; }
+.copy-cell.click-c4{ background:#fbe1ec; }
+
+/* Mobile / PC 预览框 */
+.click-preview.click-c1{ background:#dff3e6; border-color:#8fcfa8; }
+.click-preview.click-c2{ background:#deeafb; border-color:#93b7ea; }
+.click-preview.click-c3{ background:#fdefcf; border-color:#e6c064; }
+.click-preview.click-c4{ background:#fbe1ec; border-color:#e79ab9; }
+
+/* 替换结果代码框（深色底，用深色调 + 彩色边框） */
+.code-box.click-c1{ background:#15281d; border-color:#5fb583; }
+.code-box.click-c2{ background:#15243a; border-color:#6c9be0; }
+.code-box.click-c3{ background:#33291a; border-color:#d9b04d; }
+.code-box.click-c4{ background:#341c28; border-color:#d97ba1; }
+
+
+/* =========================
+   REPLACE RULES PANEL（可解锁编辑）
+========================= */
+
+.rules-panel{ margin-top:9px; }
+
+.rules-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin-bottom:5px;
+}
+
+.rules-title{
+  color:#625b72;
+  font-size:9px;
+  font-weight:800;
+}
+
+.rules-tools{
+  display:flex;
+  gap:5px;
+}
+
+.rules-btn{
+  border:0;
+  border-radius:6px;
+  padding:4px 8px;
+  background:var(--primary-soft);
+  color:var(--primary-dark);
+  font-size:8.5px;
+  font-weight:750;
+}
+
+.rules-btn.unlocked{
+  background:#dff3e6;
+  color:#3f7d5c;
+}
+
+.rule-label{
+  margin-bottom:2px;
+  color:var(--muted);
+  font-size:7.5px;
+  font-weight:700;
+}
+
+.rule-input{
+  width:100%;
+  padding:5px 6px;
+  border:1px solid var(--border);
+  border-radius:6px;
+  outline:none;
+  background:#fff;
+  color:var(--primary-dark);
+  font-family:Consolas,Monaco,"Courier New",monospace;
+  font-size:8px;
+}
+
+.rule-input:focus{
+  border-color:#b8a8ef;
+  box-shadow:0 0 0 3px rgba(124,92,230,.07);
+}
+
+.rule-input[readonly]{
+  background:#f3f1f8;
+  color:#7d7791;
+  cursor:default;
+}
+
+.result-row{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:4px 6px;
+  margin-top:4px;
+  padding-top:4px;
+  border-top:1px dashed #e8e2f5;
+}
+
+.result-row code{
+  padding:1px 4px;
+  border-radius:4px;
+  background:var(--primary-soft-2);
+  color:var(--primary-dark);
+  font-size:7.5px;
+  word-break:break-all;
+}
+
+.result-num{
+  color:var(--primary-dark);
+  font-weight:800;
+}
+
+.result-num.zero{
+  color:#a9a3b8;
+  font-weight:600;
+}
+
+.result-sep{ color:#c2bdd0; }
+
+
+/* =========================
+   TOAST
+========================= */
+
+.toast{
+  position:fixed;
+  left:50%;
+  bottom:18px;
+  transform:translate(-50%,15px);
+  padding:7px 11px;
+  border-radius:7px;
+  background:#292433;
+  color:#fff;
+  font-size:9px;
+  box-shadow:0 8px 25px rgba(30,20,50,.2);
+  opacity:0;
+  pointer-events:none;
+  transition:.2s ease;
+  z-index:9999;
+}
+
+.toast.show{
+  opacity:1;
+  transform:translate(-50%,0);
+}
+
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media(max-width:900px){
+  .replace-rules{ grid-template-columns:1fr; }
+}
+
+@media(max-width:600px){
+
+  .app{
+    width:calc(100% - 18px);
+    padding-top:12px;
+  }
+
+  .header{ display:block; }
+
+  .global-lang{
+    margin-top:10px;
+    width:max-content;
+  }
+
+  h1{ font-size:21px; }
+
+  .card{ padding:10px; }
+
+  .module-nav{ top:6px; }
+
+  .module-nav-inner{
+    max-width:100%;
+    overflow:auto;
+    justify-content:flex-start;
+  }
+
+  .module-nav a{
+    padding:5px 7px;
+    font-size:8px;
+  }
+
+
+  .cell-url{
+    width:38%;
+    max-width:38%;
+  }
+
+}
+</style>
+</head>
+
+
+<body>
+
+<div class="app">
+
+
+<!-- =========================
+     HEADER
+========================= -->
+
+<header class="header">
+
+  <div class="header-main">
+
+    <div class="eyebrow">EDIMAKOR · CONTENT WORKSPACE</div>
+
+    <h1 id="pageTitle">HTML Content Tools</h1>
+
+    <p id="pageSubtitle">URL-Analyse, Werbemodule und HTML-Link-Ersetzung schnell erstellen.</p>
+
+  </div>
+
+  <!-- ONE GLOBAL LANGUAGE SWITCH -->
+  <div class="global-lang">
+    <button type="button" id="globalDeBtn">DE</button>
+    <button type="button" id="globalEsBtn">ES</button>
+  </div>
+
+</header>
+
+
+<!-- =========================
+     FLOATING NAV
+========================= -->
+
+<nav class="module-nav">
+  <div class="module-nav-inner">
+    <a href="#urlTool" id="navUrl">① URL</a>
+    <a href="#adTools" id="navAds">②③ Ads</a>
+    <a href="#replacerTool" id="navReplacer">④ Replacer</a>
+  </div>
+</nav>
+
+
+<main class="grid">
+
+
+<!-- =====================================================
+     ① URL ANALYZER
+===================================================== -->
+
+<section class="card full" id="urlTool">
+
+  <div class="card-head">
+    <div>
+      <div class="card-title">
+        <div class="card-number">①</div>
+        <h2 id="urlTitle">URL-Analyse</h2>
+      </div>
+      <p class="card-desc" id="urlDesc">Eine URL pro Zeile · Klick auf Tabellenzelle = kopieren</p>
+    </div>
+  </div>
+
+  <textarea
+    id="urlInput"
+    placeholder="https://edimakor.hitpaw.de/photo-generation-tips/ai-cake-generator-copy.html
+https://edimakor.hitpaw.de/ai-video-tools/create-ai-streamer.html"></textarea>
+
+  <div class="actions">
+    <button type="button" class="btn btn-primary" id="analyzeBtn">URLs analysieren</button>
+    <button type="button" class="btn btn-soft" id="clearUrlBtn">Leeren</button>
+  </div>
+
+  <div class="table-wrap" id="urlTableWrap">
+    <div class="empty" id="urlEmpty">Noch keine URLs analysiert.</div>
+  </div>
+
+</section>
+
+
+<!-- =====================================================
+     ② + ③ ADS
+===================================================== -->
+
+<div
+  class="card full"
+  id="adTools"
+  style="padding:0;border:0;background:transparent;box-shadow:none;">
+
+  <div class="ad-grid">
+
+    <!-- ② PC -->
+    <section class="card ad-card ad-pc">
+
+      <div class="card-head">
+        <div>
+          <div class="card-title">
+            <div class="card-number">②</div>
+            <h2 id="pcTitle">PC Right-side Ad</h2>
+          </div>
+          <p class="card-desc" id="pcInputHint">URL + Tab + Beschriftung · 3–5 Einträge</p>
+        </div>
+      </div>
+
+      <textarea
+        id="pcTrendInput"
+        placeholder="URL[TAB]Beschriftung
+https://edimakor.hitpaw.de/ai-video-tools/example.html    Beispielartikel
+https://edimakor.hitpaw.de/photo-tips/example.html    Foto-Tipps
+https://edimakor.hitpaw.de/video-editing-tips/example.html    Video-Tipps"></textarea>
+
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="pcGenerateBtn">PC-Modul erstellen</button>
+        <button type="button" class="btn btn-soft" id="pcClearBtn">Leeren</button>
+      </div>
+
+      <!-- The whole PC preview is the copy button. -->
+      <div class="preview">
+        <div id="pcPreview"></div>
+      </div>
+
+    </section>
+
+    <!-- ③ MOBILE -->
+    <section class="card ad-card ad-mobile">
+
+      <div class="card-head">
+        <div>
+          <div class="card-title">
+            <div class="card-number">③</div>
+            <h2 id="mobileTitle">Mobile Bottom Ad</h2>
+          </div>
+        </div>
+      </div>
+
+      <!-- The preview itself is the copy button. -->
+      <div class="preview">
+        <div class="mobile-preview-frame click-preview" id="mobilePreviewClick">
+          <div class="mobile-preview-inner" id="mobileAdPreview"></div>
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+</div>
+
+
+<!-- =====================================================
+     ④ HTML REPLACER
+===================================================== -->
+
+<section class="card full" id="replacerTool">
+
+  <div class="card-head">
+    <div>
+      <div class="card-title">
+        <div class="card-number">④</div>
+        <h2 id="replaceTitle">HTML Code Batch Replacer</h2>
+      </div>
+      <p class="card-desc" id="replaceDesc">Vollständigen HTML-Code einfügen · nur definierte Links werden ersetzt</p>
+    </div>
+  </div>
+
+  <textarea
+    id="htmlReplaceInput"
+    placeholder="Hier den vollständigen HTML-Code einfügen..."></textarea>
+
+  <div class="actions">
+    <button type="button" class="btn btn-primary" id="replaceButton">Links ersetzen</button>
+    <button type="button" class="btn btn-soft" id="replaceClearButton">Leeren</button>
+  </div>
+
+  <div id="replaceResult" class="replace-result">Noch kein Ergebnis.</div>
+
+  <!-- The output itself is clickable. No separate copy button. -->
+  <div id="replaceOutput" class="code-box">Der ersetzte HTML-Code wird hier angezeigt.</div>
+
+  <!-- 替换规则：默认锁定，可解锁后自行编辑 -->
+  <div class="rules-panel">
+
+    <div class="rules-head">
+
+      <span class="rules-title" id="rulesTitle">Ersetzungsregeln</span>
+
+      <span class="rules-tools">
+        <button type="button" class="rules-btn" id="rulesLockBtn">🔒 Entsperren</button>
+        <button type="button" class="rules-btn" id="rulesResetBtn">↺ Standard</button>
+      </span>
+
+    </div>
+
+    <div class="replace-rules" id="replaceRules"></div>
+
+  </div>
+
+</section>
+
+
+</main>
+
+</div>
+
+
+<div class="toast" id="toast"></div>
+
+
+<script>
+
+/* =========================================================
+   GLOBAL STATE
+========================================================= */
+
+let currentLang = "de";
+let toastTimer = null;
+
+/* PC 预览会被重新渲染，所以点击次数单独保存 */
+let pcClicks = 0;
+
+
+/* =========================================================
+   CLICK COLOR CYCLE
+   每点击一次换一种颜色，共 4 种（绿 → 蓝 → 黄 → 粉），循环。
+   颜色样式见 CSS：.click-c1 ~ .click-c4
+========================================================= */
+
+const CLICK_COLOR_COUNT = 4;
+
+function applyClickColor(el){
+
+  if(!el) return;
+
+  for(let i = 1; i <= CLICK_COLOR_COUNT; i++){
+    el.classList.remove("click-c" + i);
+  }
+
+  const n = parseInt(el.dataset.clicks || "0", 10);
+
+  if(n > 0){
+    el.classList.add("click-c" + (((n - 1) % CLICK_COLOR_COUNT) + 1));
+  }
+
+}
+
+function cycleClick(el){
+
+  if(!el) return 0;
+
+  const n = parseInt(el.dataset.clicks || "0", 10) + 1;
+
+  el.dataset.clicks = String(n);
+
+  applyClickColor(el);
+
+  return n;
+
+}
+
+function resetClick(el){
+
+  if(!el) return;
+
+  el.dataset.clicks = "0";
+
+  applyClickColor(el);
+
+}
+
+
+/* =========================================================
+   GENERAL
+========================================================= */
+
+function showToast(message){
+
+  const toast = document.getElementById("toast");
+
+  toast.textContent = message;
+
+  toast.classList.add("show");
+
+  clearTimeout(toastTimer);
+
+  toastTimer = setTimeout(() => {
+    toast.classList.remove("show");
+  }, 1600);
+
+}
+
+
+async function copyText(text){
+
+  if(!text) return;
+
+  try{
+
+    await navigator.clipboard.writeText(text);
+
+  }catch(error){
+
+    const textarea = document.createElement("textarea");
+
+    textarea.value = text;
+    textarea.style.position = "fixed";
+    textarea.style.left = "-9999px";
+
+    document.body.appendChild(textarea);
+
+    textarea.select();
+
+    document.execCommand("copy");
+
+    textarea.remove();
+
+  }
+
+  showToast(currentLang === "de" ? "Kopiert" : "Copiado");
+
+}
+
+
+function escapeHtml(value){
+
+  return String(value)
+    .replace(/&/g,"&amp;")
+    .replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;")
+    .replace(/'/g,"&#039;");
+
+}
+
+
+function escapeAttribute(value){
+
+  return String(value)
+    .replace(/&/g,"&amp;")
+    .replace(/"/g,"&quot;");
+
+}
+
+
+/* =========================================================
+   LANGUAGE CONFIG
+========================================================= */
+
+const UI = {
+
+  de:{
+
+    pageTitle:"HTML Content Tools",
+    pageSubtitle:"URL-Analyse, Werbemodule und HTML-Link-Ersetzung schnell erstellen.",
+
+    navUrl:"① URL",
+    navAds:"②③ Ads",
+    navReplacer:"④ Replacer",
+
+    urlTitle:"URL-Analyse",
+    urlDesc:"Eine URL pro Zeile · Klick auf Tabellenzelle = kopieren",
+
+    urlPlaceholder:
+`https://edimakor.hitpaw.de/photo-generation-tips/ai-cake-generator-copy.html
+https://edimakor.hitpaw.de/ai-video-tools/create-ai-streamer.html`,
+
+    analyze:"URLs analysieren",
+    clear:"Leeren",
+    urlEmpty:"Noch keine URLs analysiert.",
+    urlInputEmpty:"Bitte zuerst URLs eingeben.",
+    invalidUrl:"Ungültige URL",
+
+    tableUrl:"URL",
+    tableDirectory:"Verzeichnis",
+    tableForm:"Form",
+    tableFilename:"Dateiname",
+
+    mobileTitle:"Mobile Bottom Ad",
+
+    pcTitle:"PC Right-side Ad",
+    pcInputHint:"URL + Tab + Beschriftung · 3–5 Einträge",
+
+    pcPlaceholder:
+`URL[TAB]Beschriftung
+https://edimakor.hitpaw.de/ai-video-tools/example.html    Beispielartikel
+https://edimakor.hitpaw.de/photo-tips/example.html    Foto-Tipps
+https://edimakor.hitpaw.de/video-editing-tips/example.html    Video-Tipps`,
+
+    pcGenerate:"PC-Modul erstellen",
+    pcEmpty:"Artikel oben eingeben",
+
+    replaceTitle:"HTML Code Batch Replacer",
+    replaceDesc:"Vollständigen HTML-Code einfügen · nur definierte Links werden ersetzt",
+    replacePlaceholder:"Hier den vollständigen HTML-Code einfügen...",
+    replaceButton:"Links ersetzen",
+    replaceClear:"Leeren",
+    replaceEmptyResult:"Noch kein Ergebnis.",
+    replaceEmptyOutput:"Der ersetzte HTML-Code wird hier angezeigt.",
+    replaceNoInput:"Bitte HTML-Code eingeben",
+    replaceNoResult:"Noch kein Ergebnis",
+    replaceNoLinks:"Keine passenden Links gefunden",
+
+    rulesTitle:"Ersetzungsregeln (bearbeitbar)",
+    rulesUnlock:"🔒 Entsperren",
+    rulesLock:"🔓 Sperren",
+    rulesReset:"↺ Standard",
+    rulesResetDone:"Regeln zurückgesetzt",
+    ruleFrom:"Suchen",
+    ruleTo:"Ersetzen durch",
+    resReplaced:"ersetzt",
+    resTarget:"im Original vorhanden",
+    resTotal:"ersetzt",
+    resLinkOne:"Link",
+    resLinkMany:"Links",
+
+    replaceRules:[
+      ['href="https://edimakor.hitpaw.com','href="https://edimakor.hitpaw.de'],
+      ['href="https://app.edimakor.ai/en','href="https://app.edimakor.ai/de'],
+      ['href="https://www.edimakor.ai/','href="https://www.edimakor.ai/de']
+    ]
+
+  },
+
+
+  es:{
+
+    pageTitle:"Herramientas de contenido HTML",
+    pageSubtitle:"Analiza URLs, crea módulos publicitarios y reemplaza enlaces HTML rápidamente.",
+
+    navUrl:"① URL",
+    navAds:"②③ Anuncios",
+    navReplacer:"④ Reemplazador",
+
+    urlTitle:"Análisis de URL",
+    urlDesc:"Una URL por línea · Haz clic en una celda para copiar",
+
+    urlPlaceholder:
+`https://edimakor.hitpaw.es/photo-generation-tips/ai-cake-generator-copy.html
+https://edimakor.hitpaw.es/ai-video-tools/create-ai-streamer.html`,
+
+    analyze:"Analizar URLs",
+    clear:"Limpiar",
+    urlEmpty:"Aún no hay URLs analizadas.",
+    urlInputEmpty:"Introduce primero las URLs.",
+    invalidUrl:"URL no válida",
+
+    tableUrl:"URL",
+    tableDirectory:"Directorio",
+    tableForm:"Forma",
+    tableFilename:"Nombre de archivo",
+
+    mobileTitle:"Anuncio inferior móvil",
+
+    pcTitle:"Anuncio lateral PC",
+    pcInputHint:"URL + Tab + texto · 3–5 entradas",
+
+    pcPlaceholder:
+`URL[TAB]Texto
+https://edimakor.hitpaw.es/ai-video-tools/example.html    Artículo de ejemplo
+https://edimakor.hitpaw.es/photo-tips/example.html    Consejos de fotos
+https://edimakor.hitpaw.es/video-editing-tips/example.html    Consejos de edición`,
+
+    pcGenerate:"Crear módulo PC",
+    pcEmpty:"Introduce artículos arriba",
+
+    replaceTitle:"Reemplazador de código HTML",
+    replaceDesc:"Pega el código HTML completo · solo se reemplazarán los enlaces definidos",
+    replacePlaceholder:"Pega aquí el código HTML completo...",
+    replaceButton:"Reemplazar enlaces",
+    replaceClear:"Limpiar",
+    replaceEmptyResult:"Aún no hay resultados.",
+    replaceEmptyOutput:"El código HTML reemplazado aparecerá aquí.",
+    replaceNoInput:"Introduce el código HTML",
+    replaceNoResult:"Aún no hay resultados",
+    replaceNoLinks:"No se encontraron enlaces para reemplazar",
+
+    rulesTitle:"Reglas de reemplazo (editables)",
+    rulesUnlock:"🔒 Desbloquear",
+    rulesLock:"🔓 Bloquear",
+    rulesReset:"↺ Predeterminado",
+    rulesResetDone:"Reglas restablecidas",
+    ruleFrom:"Buscar",
+    ruleTo:"Reemplazar por",
+    resReplaced:"reemplazados",
+    resTarget:"ya existentes en el original",
+    resTotal:"reemplazados",
+    resLinkOne:"enlace",
+    resLinkMany:"enlaces",
+
+    replaceRules:[
+      ['href="https://edimakor.hitpaw.com','href="https://edimakor.hitpaw.es'],
+      ['href="https://app.edimakor.ai/en','href="https://app.edimakor.ai/es'],
+      ['href="https://www.edimakor.ai/','href="https://www.edimakor.ai/es']
+    ]
+
+  }
+
+};
+
+
+/* 替换规则的当前值（可编辑），每种语言各保存一份 */
+
+const ruleState = {
+  de:UI.de.replaceRules.map(rule => [rule[0],rule[1]]),
+  es:UI.es.replaceRules.map(rule => [rule[0],rule[1]])
+};
+
+let rulesUnlocked = false;
+
+function getRules(){
+  return ruleState[currentLang];
+}
+
+
+/* =========================================================
+   MOBILE AD
+========================================================= */
+
+const MOBILE_AD = {
+
+  de:{
+    id:"v80im6",
+    logoAlt:"HitPaw Edimakor",
+    description:"Bester KI-Videoeditor mit vielen Videobearbeitungselementen und KI-Funktionen.",
+    buyText:"Jetzt kaufen",
+    buyUrl:"https://edimakor.hitpaw.de/buy-video-editor.html"
+  },
+
+  es:{
+    id:"a3ooxh",
+    logoAlt:"HitpawEdimakor",
+    description:"El mejor editor de video de IA con muchos recursos de edición de video y funciones de IA.",
+    buyText:"Comprar Ahora",
+    buyUrl:"https://edimakor.hitpaw.es/buy-video-editor.html"
+  }
+
+};
+
+
+function getMobileAdCode(){
+
+  const d = MOBILE_AD[currentLang];
+
+  return `<div class="bottom-ad" id="${d.id}">
+  <div class="close-icon"></div>
+  <div class="d-flex align-items-center justify-content-md-between">
+    <div class="text-white">
+      <div class="sub-title d-flex align-items-end">
+        <img class="img-fluid logo" src="https://edimakor.hitpaw.com/images/logos/hitpaw-edimakor.png" width="40" height="40" alt="${d.logoAlt}">
+        <span class="fw-bolder">HitPaw Edimakor</span>
+      </div>
+      <p class="small mt-1 mb-0">${d.description}</p>
+    </div>
+    <div class="btn-box">
+      <a href="${d.buyUrl}" class="btn btn-white">
+        ${d.buyText}
+      </a>
+    </div>
+  </div>
+</div>`;
+
+}
+
+
+function renderMobileAd(){
+
+  const d = MOBILE_AD[currentLang];
+
+  document.getElementById("mobileAdPreview").innerHTML = `
+
+      <div class="bottom-ad-preview">
+
+        <div class="ad-row">
+
+          <div>
+
+            <div class="ad-brand">
+              <img
+                src="https://edimakor.hitpaw.com/images/logos/hitpaw-edimakor.png"
+                alt="${escapeHtml(d.logoAlt)}">
+              <strong>HitPaw Edimakor</strong>
+            </div>
+
+            <div class="ad-copy">${escapeHtml(d.description)}</div>
+
+          </div>
+
+          <div class="ad-btn">${escapeHtml(d.buyText)}</div>
+
+        </div>
+
+      </div>
+
+    `;
+
+}
+
+
+/* =========================================================
+   PC AD
+========================================================= */
+
+const PC_CONFIG = {
+
+  de:{
+
+    winDownload:"https://download.hitpaw.com/downloads/hitpaw-edimakor-full_8670.exe",
+    macDownload:"https://download.hitpaw.com/downloads/hitpaw-edimakor-mac-full_8671.zip",
+    winBuy:"https://edimakor.hitpaw.de/buy-video-editor.html",
+    macBuy:"https://edimakor.hitpaw.de/buy-video-editor-mac.html",
+
+    downloadText:"Jetzt herunterladen",
+    buyText:"Jetzt kaufen",
+
+    description:"Bester KI-Videoeditor mit vielen Videobearbeitungselementen und KI-Funktionen.",
+
+    hotTitle:"Heiß &amp; im Trend",
+
+    hotArticles:[
+      ["https://edimakor.hitpaw.de/subtitle-tips/","Tipps für Untertitel"],
+      ["https://edimakor.hitpaw.de/ai-translation/","KI-Übersetzung"],
+      ["https://edimakor.hitpaw.de/video-editing-tips/","Videobearbeitung von Filmmaterial"],
+      ["https://edimakor.hitpaw.de/photo-tips/","Tipps für Fotobearbeitung"],
+      ["https://edimakor.hitpaw.de/video-editing-footage/","Video-Material &amp; Footage"]
+    ]
+
+  },
+
+
+  es:{
+
+    winDownload:"https://download.hitpaw.com/downloads/hitpaw-edimakor-full_8692.exe",
+    macDownload:"https://download.hitpaw.com/downloads/hitpaw-edimakor-mac-full_8693.zip",
+    winBuy:"https://edimakor.hitpaw.es/buy-video-editor.html",
+    macBuy:"https://edimakor.hitpaw.es/buy-video-editor-mac.html",
+
+    downloadText:"Descargar Ahora",
+    buyText:"Comprar Ahora",
+
+    description:"El mejor editor de video con IA, con numerosos recursos de edición y funciones de IA.",
+
+    hotTitle:"Popular &amp; Tendencia",
+
+    hotArticles:[
+      ["https://edimakor.hitpaw.es/subtitle-tips/","Consejos de Subtítulos"],
+      ["https://edimakor.hitpaw.es/ai-translation/","Traducción de IA"],
+      ["https://edimakor.hitpaw.es/video-recording-tips/","Consejos de Grabación"],
+      ["https://edimakor.hitpaw.es/video-editing-tips/","Consejos para Editar Vídeo"]
+    ]
+
+  }
+
+};
+
+
+/*
+  IMPORTANT:
+  The user-entered PC trend articles are NEVER replaced
+  when switching DE / ES.
+*/
+
+function parseTrendInput(){
+
+  const input = document.getElementById("pcTrendInput").value.trim();
+
+  if(!input){
+    return [];
+  }
+
+  return input
+
+    .split(/\n+/)
+
+    .map(line => line.trim())
+
+    .filter(Boolean)
+
+    .map(line => {
+
+      let parts;
+
+      if(line.includes("\t")){
+        parts = line.split("\t");
+      }else if(line.includes(" | ")){
+        parts = line.split(" | ");
+      }else{
+        parts = line.split(/\s{2,}/);
+      }
+
+      return {
+        url:(parts[0] || "").trim(),
+        text:(parts.slice(1).join(" ") || "").trim()
+      };
+
+    })
+
+    .filter(item => item.url && item.text);
+
+}
+
+
+function generateTrendPreview(){
+
+  const items = parseTrendInput().slice(0,5);
+
+  if(!items.length){
+
+    return `
+
+      <div class="pc-trend-item">
+
+        <span style="color:#9a94a6;">
+          ${escapeHtml(PC_CONFIG[currentLang].hotTitle.replace("&amp;","&"))}
+        </span>
+
+      </div>
+
+    `;
+
+  }
+
+  return items
+    .map((item,index) => {
+
+      const icon = Math.min(index + 1,3);
+
+      return `
+
+        <div class="pc-trend-item">
+
+          <img
+            src="https://edimakor.hitpaw.com/images/edimakor-2025/article/hot-and-trend-icon-${icon}.png"
+            alt="">
+
+          <span>${escapeHtml(item.text)}</span>
+
+        </div>
+
+      `;
+
+    })
+    .join("");
+
+}
+
+
+function generateTrendHtml(items){
+
+  return items
+    .map((item,index) => {
+
+      const iconNumber = Math.min(index + 1,3);
+
+      return `
+    <li>
+      <a href="${escapeAttribute(item.url)}">
+        <img
+          class="img-fluid"
+          src="https://edimakor.hitpaw.com/images/edimakor-2025/article/hot-and-trend-icon-${iconNumber}.png"
+          alt="hot-and-trending">
+        <span>${escapeHtml(item.text)}</span>
+      </a>
+    </li>`;
+
+    })
+    .join("");
+
+}
+
+
+function generateHotArticles(items){
+
+  return items
+    .map(item => `
+
+    <li>
+      <a
+        href="${escapeAttribute(item[0])}"
+        target="_blank">
+        ${item[1]}
+      </a>
+    </li>
+
+  `)
+    .join("");
+
+}
+
+
+function getPcCode(){
+
+  const config = PC_CONFIG[currentLang];
+
+  /*
+    Always use exactly the articles entered by the user.
+    Language switching only changes the fixed module content.
+  */
+
+  const trendItems = parseTrendInput();
+
+  return `<div class="ad-module mb-4">
+  <div class="d-flex align-items-center justify-content-center mb-2">
+    <img class="lozad" src="https://images.hitpaw.com/images/common/loading.svg"
+         data-src="https://edimakor.hitpaw.com/images/logos/hitpaw-edimakor.png" width="38" height="38"
+         alt="${currentLang === "es" ? "HitpawEdimakor Logo" : "HitPaw Edimakor Logo"}">
+    <span class="h5 ms-2 mb-0">HitPaw Edimakor</span>
+  </div>
+
+  <p class="p1 fw-normal text-center mb-0">${config.description}</p>
+
+  <div class="btn-groups">
+
+    <div class="sys-win">
+
+      <div class="mb-3">
+        <a href="${config.winDownload}" class="btn btn-lg btn-primary">
+          <svg width="28" height="28">
+            <use xlink:href="#win-path"></use>
+          </svg>
+          <span>${config.downloadText}</span>
+        </a>
+      </div>
+
+      <div>
+        <a href="${config.winBuy}" class="btn btn-lg btn-outline-primary">
+          <svg width="22" height="22">
+            <use xlink:href="#shop-cart-path"></use>
+          </svg>
+          <span>${config.buyText}</span>
+        </a>
+      </div>
+
+    </div>
+
+
+    <div class="sys-mac">
+
+      <div class="mb-3">
+        <a href="${config.macDownload}" class="btn btn-lg btn-primary">
+          <svg width="28" height="28">
+            <use xlink:href="#mac-path"></use>
+          </svg>
+          <span>${config.downloadText}</span>
+        </a>
+      </div>
+
+      <div>
+        <a href="${config.macBuy}" class="btn btn-lg btn-outline-primary">
+          <svg width="22" height="22">
+            <use xlink:href="#shop-cart-path"></use>
+          </svg>
+          <span>${config.buyText}</span>
+        </a>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+<div class="hot-and-trending">
+
+  <p class="h5 mb-0">${config.hotTitle}</p>
+
+  <ul class="list-trend mb-0">
+    ${generateTrendHtml(trendItems)}
+  </ul>
+
+  <ul class="hot-articles mb-0">
+    ${generateHotArticles(config.hotArticles)}
+  </ul>
+
+</div>`;
+
+}
+
+
+function renderPcPreview(){
+
+  const config = PC_CONFIG[currentLang];
+
+  document.getElementById("pcPreview").innerHTML = `
+
+      <div
+        class="pc-preview click-preview"
+        id="pcPreviewClick">
+
+        <div class="pc-logo-row">
+
+          <img
+            src="https://edimakor.hitpaw.com/images/logos/hitpaw-edimakor.png"
+            alt="HitPaw Edimakor">
+
+          <strong>HitPaw Edimakor</strong>
+
+        </div>
+
+        <div class="pc-description">
+          ${escapeHtml(config.description)}
+        </div>
+
+        <div class="pc-system">
+
+          <div class="pc-preview-btn download">
+            ↓ ${escapeHtml(config.downloadText)}
+          </div>
+
+          <div class="pc-preview-btn buy">
+            🛒 ${escapeHtml(config.buyText)}
+          </div>
+
+        </div>
+
+        <div class="pc-trend-title">
+          ${config.hotTitle.replace("&amp;","&")}
+        </div>
+
+        ${generateTrendPreview()}
+
+      </div>
+
+    `;
+
+  /*
+    IMPORTANT:
+    Event is attached directly to the newly rendered
+    preview element. Clicking ANYWHERE on the visual
+    copies the complete PC HTML code.
+  */
+
+  const preview = document.getElementById("pcPreviewClick");
+
+  /* 预览被重新渲染后，恢复之前的点击颜色 */
+  preview.dataset.clicks = String(pcClicks);
+  applyClickColor(preview);
+
+  preview.addEventListener("click", () => {
+
+    copyText(getPcCode());
+
+    cycleClick(preview);
+
+    pcClicks = parseInt(preview.dataset.clicks, 10);
+
+  });
+
+}
+
+
+function generatePcCode(){
+
+  renderPcPreview();
+
+}
+
+
+function clearPc(){
+
+  document.getElementById("pcTrendInput").value = "";
+
+  /* 内容已变化 → 颜色重置 */
+  pcClicks = 0;
+
+  renderPcPreview();
+
+}
+
+
+/* =========================================================
+   ④ HTML BATCH REPLACER
+========================================================= */
+
+function renderReplaceUI(){
+
+  const config = UI[currentLang];
+
+  document.getElementById("replaceTitle").textContent = config.replaceTitle;
+  document.getElementById("replaceDesc").textContent = config.replaceDesc;
+  document.getElementById("htmlReplaceInput").placeholder = config.replacePlaceholder;
+  document.getElementById("replaceButton").textContent = config.replaceButton;
+  document.getElementById("replaceClearButton").textContent = config.replaceClear;
+
+  renderRules();
+
+  /*
+    IMPORTANT:
+    We intentionally DO NOT touch:
+    - htmlReplaceInput.value
+    - replaceOutput.textContent
+    - replaceResult.textContent
+  */
+
+}
+
+
+function renderRules(){
+
+  const config = UI[currentLang];
+
+  document.getElementById("rulesTitle").textContent = config.rulesTitle;
+
+  const lockBtn = document.getElementById("rulesLockBtn");
+
+  lockBtn.textContent = rulesUnlocked ? config.rulesLock : config.rulesUnlock;
+  lockBtn.classList.toggle("unlocked", rulesUnlocked);
+
+  document.getElementById("rulesResetBtn").textContent = config.rulesReset;
+
+  document.getElementById("replaceRules").innerHTML =
+    getRules()
+      .map((rule,index) => `
+
+        <div class="replace-rule">
+
+          <div class="rule-label">${config.ruleFrom} ${index + 1}</div>
+
+          <input
+            class="rule-input"
+            type="text"
+            spellcheck="false"
+            data-rule="${index}"
+            data-side="0"
+            value="${escapeAttribute(rule[0])}"
+            ${rulesUnlocked ? "" : "readonly"}>
+
+          <span class="replace-arrow">↓</span>
+
+          <div class="rule-label">${config.ruleTo}</div>
+
+          <input
+            class="rule-input"
+            type="text"
+            spellcheck="false"
+            data-rule="${index}"
+            data-side="1"
+            value="${escapeAttribute(rule[1])}"
+            ${rulesUnlocked ? "" : "readonly"}>
+
+        </div>
+
+      `)
+      .join("");
+
+}
+
+
+function toggleRulesLock(){
+
+  rulesUnlocked = !rulesUnlocked;
+
+  renderRules();
+
+}
+
+
+function resetRules(){
+
+  ruleState[currentLang] =
+    UI[currentLang].replaceRules.map(rule => [rule[0],rule[1]]);
+
+  renderRules();
+
+  showToast(UI[currentLang].rulesResetDone);
+
+}
+
+
+function countOccurrences(source, search){
+
+  if(!search) return 0;
+
+  return source.split(search).length - 1;
+
+}
+
+
+function replaceAllExact(source, search, replacement){
+
+  /* 空的搜索内容会造成死循环，直接跳过 */
+  if(!search){
+    return { result:source, count:0 };
+  }
+
+  let result = source;
+  let count = 0;
+  let position = 0;
+
+  while(true){
+
+    const index = result.indexOf(search, position);
+
+    if(index === -1){
+      break;
+    }
+
+    /*
+      如果目标内容本身就以搜索内容开头
+      （例如 .../ → .../de），而这里已经是目标链接，
+      就跳过，避免重复替换成 .../dede
+    */
+    if(
+      replacement.startsWith(search) &&
+      result.startsWith(replacement, index)
+    ){
+
+      position = index + replacement.length;
+
+      continue;
+
+    }
+
+    result =
+      result.slice(0,index) +
+      replacement +
+      result.slice(index + search.length);
+
+    position = index + replacement.length;
+
+    count++;
+
+  }
+
+  return { result, count };
+
+}
+
+
+function replaceHtmlLinks(){
+
+  const config = UI[currentLang];
+
+  const input = document.getElementById("htmlReplaceInput").value;
+
+  if(!input.trim()){
+
+    showToast(config.replaceNoInput);
+
+    return;
+
+  }
+
+  const rules = getRules();
+
+  let output = input;
+
+  /*
+    每条规则统计两个数字：
+    replaced = 找到旧链接并替换的数量
+    existing = 原文里本来就已经是目标链接的数量（不替换，只统计）
+  */
+  const stats = rules.map(rule => {
+
+    const existing = countOccurrences(input, rule[1]);
+
+    const result = replaceAllExact(output, rule[0], rule[1]);
+
+    output = result.result;
+
+    return {
+      from:rule[0],
+      to:rule[1],
+      replaced:result.count,
+      existing
+    };
+
+  });
+
+  const total = stats.reduce((sum,item) => sum + item.replaced, 0);
+
+  const outputBox = document.getElementById("replaceOutput");
+
+  outputBox.textContent = output;
+
+  /* 生成了新的结果 → 颜色重置 */
+  resetClick(outputBox);
+
+  const numHtml = value =>
+    `<span class="result-num ${value ? "" : "zero"}">${value}</span>`;
+
+  const rows = stats
+    .map((item,index) => `
+
+      <div class="result-row">
+
+        <span class="result-sep">#${index + 1}</span>
+
+        <code>${escapeHtml(item.from)}</code>
+
+        ${escapeHtml(config.resReplaced)}: ${numHtml(item.replaced)}
+
+        <span class="result-sep">·</span>
+
+        <code>${escapeHtml(item.to)}</code>
+
+        ${escapeHtml(config.resTarget)}: ${numHtml(item.existing)}
+
+      </div>
+
+    `)
+    .join("");
+
+  document.getElementById("replaceResult").innerHTML = `
+
+      <span class="replace-count">
+        ${total}
+        ${total === 1 ? config.resLinkOne : config.resLinkMany}
+        ${config.resTotal}
+      </span>
+
+      ${rows}
+
+    `;
+
+  showToast(
+
+    total
+
+      ? currentLang === "de"
+        ? `${total} ${total === 1 ? "Link" : "Links"} ersetzt`
+        : `${total} enlaces reemplazados`
+
+      : config.replaceNoLinks
+
+  );
+
+}
+
+
+function clearHtmlReplacer(){
+
+  const config = UI[currentLang];
+
+  document.getElementById("htmlReplaceInput").value = "";
+
+  const outputBox = document.getElementById("replaceOutput");
+
+  outputBox.textContent = config.replaceEmptyOutput;
+
+  resetClick(outputBox);
+
+  document.getElementById("replaceResult").textContent = config.replaceEmptyResult;
+
+}
+
+
+function copyReplacedHtml(){
+
+  const outputBox = document.getElementById("replaceOutput");
+
+  const output = outputBox.textContent;
+
+  const config = UI[currentLang];
+
+  if(
+    !output ||
+    output === config.replaceEmptyOutput
+  ){
+
+    showToast(config.replaceNoResult);
+
+    return;
+
+  }
+
+  copyText(output);
+
+  cycleClick(outputBox);
+
+}
+
+
+/* =========================================================
+   URL ANALYZER
+========================================================= */
+
+function analyzeUrls(){
+
+  const config = UI[currentLang];
+
+  const input = document.getElementById("urlInput").value.trim();
+
+  const wrap = document.getElementById("urlTableWrap");
+
+  if(!input){
+
+    wrap.innerHTML = `
+      <div class="empty">
+        ${config.urlInputEmpty}
+      </div>
+    `;
+
+    return;
+
+  }
+
+  const urls = input
+    .split(/\n+/)
+    .map(item => item.trim())
+    .filter(Boolean);
+
+  let rows = "";
+
+  urls.forEach(url => {
+
+    try{
+
+      const parsed = new URL(url);
+
+      let pathname = parsed.pathname.replace(/^\/+|\/+$/g,"");
+
+      const parts = pathname.split("/");
+
+      let filename = parts.pop() || "";
+
+      filename = filename
+        .replace(/\.html$/i,"")
+        .replace(/-copy$/i,"");
+
+      const directory = parts.length
+        ? parts[parts.length - 1]
+        : "";
+
+      const formed = directory
+        ? directory + "/" + filename + ".html"
+        : filename + ".html";
+
+      rows += `
+
+        <tr>
+
+          <td
+            class="copy-cell cell-url"
+            data-copy="${escapeAttribute(url)}">
+
+            <div class="url-text">
+              ${escapeHtml(url)}
+            </div>
+
+          </td>
+
+
+          <td
+            class="copy-cell cell-path"
+            data-copy="${escapeAttribute(directory)}">
+
+            ${escapeHtml(directory)}
+
+          </td>
+
+
+          <td
+            class="copy-cell cell-path"
+            data-copy="${escapeAttribute(formed)}">
+
+            <div class="path-main">
+              ${escapeHtml(formed)}
+            </div>
+
+            <div class="path-note">
+              ${escapeHtml(filename)}
+            </div>
+
+          </td>
+
+
+          <td
+            class="copy-cell cell-path"
+            data-copy="${escapeAttribute(filename)}">
+
+            ${escapeHtml(filename)}
+
+          </td>
+
+        </tr>
+
+      `;
+
+    }catch(error){
+
+      rows += `
+
+        <tr>
+
+          <td
+            class="copy-cell cell-url"
+            data-copy="${escapeAttribute(url)}">
+
+            <div class="url-text">
+              ${escapeHtml(url)}
+            </div>
+
+          </td>
+
+
+          <td colspan="3">
+
+            <span style="color:#b05a67;">
+              ${config.invalidUrl}
+            </span>
+
+          </td>
+
+        </tr>
+
+      `;
+
+    }
+
+  });
+
+  wrap.innerHTML = `
+
+    <table>
+
+      <thead>
+
+        <tr>
+          <th>${config.tableUrl}</th>
+          <th>${config.tableDirectory}</th>
+          <th>${config.tableForm}</th>
+          <th>${config.tableFilename}</th>
+        </tr>
+
+      </thead>
+
+      <tbody>
+        ${rows}
+      </tbody>
+
+    </table>
+
+  `;
+
+  wrap
+    .querySelectorAll(".copy-cell")
+    .forEach(cell => {
+
+      cell.addEventListener("click", () => {
+
+        /* 空内容（例如没有目录）不复制，也不变色 */
+        if(!cell.dataset.copy) return;
+
+        copyText(cell.dataset.copy);
+
+        cycleClick(cell);
+
+      });
+
+    });
+
+}
+
+
+function clearUrls(){
+
+  const config = UI[currentLang];
+
+  document.getElementById("urlInput").value = "";
+
+  document.getElementById("urlTableWrap").innerHTML = `
+
+      <div class="empty">
+        ${config.urlEmpty}
+      </div>
+
+    `;
+
+}
+
+
+/* =========================================================
+   GLOBAL LANGUAGE SWITCH
+========================================================= */
+
+function setLanguage(lang){
+
+  if(
+    lang !== "de" &&
+    lang !== "es"
+  ){
+    return;
+  }
+
+  currentLang = lang;
+
+  /* 切换语言后，复制出的代码不同 → Mobile / PC 颜色重置 */
+  resetClick(document.getElementById("mobilePreviewClick"));
+
+  pcClicks = 0;
+
+  updateGlobalLanguageUI();
+
+  renderAll();
+
+}
+
+
+function updateGlobalLanguageUI(){
+
+  document
+    .getElementById("globalDeBtn")
+    .classList.toggle("active", currentLang === "de");
+
+  document
+    .getElementById("globalEsBtn")
+    .classList.toggle("active", currentLang === "es");
+
+}
+
+
+function renderAll(){
+
+  const config = UI[currentLang];
+
+  /* Header */
+
+  document.getElementById("pageTitle").textContent = config.pageTitle;
+  document.getElementById("pageSubtitle").textContent = config.pageSubtitle;
+
+  /* Navigation */
+
+  document.getElementById("navUrl").textContent = config.navUrl;
+  document.getElementById("navAds").textContent = config.navAds;
+  document.getElementById("navReplacer").textContent = config.navReplacer;
+
+  /* URL module */
+
+  document.getElementById("urlTitle").textContent = config.urlTitle;
+  document.getElementById("urlDesc").textContent = config.urlDesc;
+  document.getElementById("urlInput").placeholder = config.urlPlaceholder;
+  document.getElementById("analyzeBtn").textContent = config.analyze;
+  document.getElementById("clearUrlBtn").textContent = config.clear;
+
+  /*
+    IMPORTANT:
+    Do not automatically re-analyze or clear
+    existing URL input when changing language.
+    Existing table also remains untouched.
+  */
+
+  /* Mobile */
+
+  document.getElementById("mobileTitle").textContent = config.mobileTitle;
+
+  renderMobileAd();
+
+  /* PC */
+
+  document.getElementById("pcTitle").textContent = config.pcTitle;
+  document.getElementById("pcInputHint").textContent = config.pcInputHint;
+  document.getElementById("pcTrendInput").placeholder = config.pcPlaceholder;
+  document.getElementById("pcGenerateBtn").textContent = config.pcGenerate;
+
+  /* Re-rendering PC preview does NOT touch input. */
+
+  renderPcPreview();
+
+  /* Replacer */
+
+  renderReplaceUI();
+
+}
+
+
+/* =========================================================
+   EVENT BINDINGS
+========================================================= */
+
+/* Global language */
+
+document.getElementById("globalDeBtn").addEventListener("click", () => setLanguage("de"));
+document.getElementById("globalEsBtn").addEventListener("click", () => setLanguage("es"));
+
+/* URL */
+
+document.getElementById("analyzeBtn").addEventListener("click", analyzeUrls);
+document.getElementById("clearUrlBtn").addEventListener("click", clearUrls);
+
+/* Mobile preview = COPY */
+
+document.getElementById("mobilePreviewClick").addEventListener("click", () => {
+
+  copyText(getMobileAdCode());
+
+  cycleClick(document.getElementById("mobilePreviewClick"));
+
+});
+
+/* PC */
+
+document.getElementById("pcGenerateBtn").addEventListener("click", generatePcCode);
+document.getElementById("pcClearBtn").addEventListener("click", clearPc);
+
+/*
+  Update PC preview live while typing.
+  This does NOT change the input.
+  内容变化后代码也变了，所以颜色重置。
+*/
+
+document.getElementById("pcTrendInput").addEventListener("input", () => {
+
+  pcClicks = 0;
+
+  renderPcPreview();
+
+});
+
+/* Replacer */
+
+document.getElementById("replaceButton").addEventListener("click", replaceHtmlLinks);
+document.getElementById("replaceClearButton").addEventListener("click", clearHtmlReplacer);
+
+/* 规则：解锁 / 编辑 / 恢复默认 */
+
+document.getElementById("rulesLockBtn").addEventListener("click", toggleRulesLock);
+document.getElementById("rulesResetBtn").addEventListener("click", resetRules);
+
+document.getElementById("replaceRules").addEventListener("input", event => {
+
+  const target = event.target;
+
+  if(!target.classList.contains("rule-input")) return;
+
+  const rule = ruleState[currentLang][parseInt(target.dataset.rule,10)];
+
+  if(rule){
+    rule[parseInt(target.dataset.side,10)] = target.value;
+  }
+
+});
+
+/* Output itself = copy. */
+
+document.getElementById("replaceOutput").addEventListener("click", copyReplacedHtml);
+
+
+/* =========================================================
+   INIT
+========================================================= */
+
+renderAll();
+
+</script>
+
+</body>
+</html>
