@@ -109,46 +109,49 @@
     },
     {
       "id": "ga4regex",
-      "name": "GA4 正则匹配式统计",
+      "name": "GA4 正则匹配",
       "cat": "SEO 与分析",
       "type": "web",
       "url": "https://zenazhou-creator.github.io/regex/",
       "tags": [
         "GA4",
-        "正则"
+        "正则",
+        "统计"
       ],
       "local": "tools/ga4regex.html",
       "mode": "local"
     },
     {
       "id": "videorank",
-      "name": "频道热门播放排行评估",
+      "name": "频道播放排行",
       "cat": "SEO 与分析",
       "type": "web",
       "url": "https://zenazhou-creator.github.io/video-rank/",
       "tags": [
         "YouTube",
-        "排行"
+        "排行",
+        "评估"
       ],
       "local": "tools/videorank.html",
       "mode": "local"
     },
     {
       "id": "videoviews",
-      "name": "视频链接查询播放量统计",
+      "name": "视频播放量查询",
       "cat": "SEO 与分析",
       "type": "web",
       "url": "https://gist.githack.com/zenazhou-creator/0ae22cfd644fe58cc4e25a61805c3578/raw/video-view.html",
       "tags": [
         "YouTube",
-        "播放量"
+        "播放量",
+        "统计"
       ],
       "local": "tools/video_views.html",
       "mode": "local"
     },
     {
       "id": "ximpression",
-      "name": "自动抓取 X Impression 统计",
+      "name": "X Impression 抓取",
       "cat": "SEO 与分析",
       "type": "code",
       "lang": "javascript",
@@ -156,7 +159,8 @@
       "tags": [
         "X",
         "Impression",
-        "书签脚本"
+        "书签脚本",
+        "统计"
       ],
       "note": "在 X 时间线页面打开控制台粘贴运行。修改脚本顶部起止日期即可；日期字符串必须用单引号，避免与 JS 外层双引号冲突。"
     },

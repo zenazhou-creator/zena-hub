@@ -50,7 +50,30 @@ app.whenReady().then(() => {
 });
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
 
-ipcMain.handle('get-data', () => JSON.parse(fs.readFileSync(path.join(__dirname, 'data.json'), 'utf-8')));
+function userDataPath() { return path.join(app.getPath('userData'), 'userdata.json'); }
+function userToolsDir() { return path.join(app.getPath('userData'), 'userTools'); }
+function backupDir() { return path.join(app.getPath('userData'), 'backups'); }
+function toolFile(id) { return path.join(userToolsDir(), String(id).replace(/[^a-zA-Z0-9_-]/g, '_') + '.html'); }
+function readUser() { try { return JSON.parse(fs.readFileSync(userDataPath(), 'utf-8')); } catch { return {}; } }
+
+ipcMain.handle('get-data', () => {
+  const base = JSON.parse(fs.readFileSync(path.join(__dirname, 'data.json'), 'utf-8'));
+  const u = readUser();
+  const hidden = new Set(Array.isArray(u.hidden) ? u.hidden : []);
+  const overrides = (u.overrides && typeof u.overrides === 'object') ? u.overrides : {};
+  const meta = (u.metaOverrides && typeof u.metaOverrides === 'object') ? u.metaOverrides : {};
+  const custom = Array.isArray(u.customItems)
+    ? u.customItems.map(x => ({ ...x, userOwned: x.mode === 'local', mode: x.mode || 'local' })) : [];
+  const items = base.items.filter(i => !hidden.has(i.id))
+    .map(i => {
+      let x = overrides[i.id] ? { ...i, userOwned: true } : i;
+      if (meta[x.id]) x = { ...x, ...meta[x.id], metaEdited: true };
+      return x;
+    })
+    .concat(custom);
+  const categories = Array.from(new Set([...base.categories, ...custom.map(i => i.cat)]));
+  return { ...base, items, categories };
+});
 ipcMain.handle('open-external', (_e, url) => shell.openExternal(url));
 
 // 自绘标题栏的窗口控制
@@ -59,10 +82,9 @@ ipcMain.handle('win-max', () => { if (win) { win.isMaximized() ? win.unmaximize(
 ipcMain.handle('win-close', () => { if (win) win.close(); });
 ipcMain.handle('win-is-max', () => !!(win && win.isMaximized()));
 
-function userDataPath() { return path.join(app.getPath('userData'), 'userdata.json'); }
 ipcMain.handle('load-userdata', () => {
-  try { return JSON.parse(fs.readFileSync(userDataPath(), 'utf-8')); }
-  catch { return { favorites: [], notes: {} }; }
+  const u = readUser();
+  return Object.keys(u).length ? u : { favorites: [], notes: {} };
 });
 ipcMain.handle('save-userdata', (_e, data) => {
   fs.writeFileSync(userDataPath(), JSON.stringify(data, null, 2), 'utf-8');
@@ -147,6 +169,55 @@ ipcMain.handle('read-local-tool', (_e, rel) => {
 });
 ipcMain.handle('get-inject', () => fs.readFileSync(path.join(__dirname, 'inject-theme.js'), 'utf-8'));
 ipcMain.handle('get-dict', () => JSON.parse(fs.readFileSync(path.join(__dirname, 'i18n-data.json'), 'utf-8')));
+
+// 用户自有工具：源码存到 userData/userTools，覆盖内置工具的本地页
+ipcMain.handle('read-user-tool', (_e, id) => {
+  try { return fs.readFileSync(toolFile(id), 'utf-8'); } catch { return null; }
+});
+ipcMain.handle('save-user-tool', (_e, id, html, meta = {}) => {
+  try {
+    if (!fs.existsSync(userToolsDir())) fs.mkdirSync(userToolsDir(), { recursive: true });
+    fs.writeFileSync(toolFile(id), String(html || ''), 'utf-8');
+    const u = readUser();
+    if (meta.overrides) { u.overrides = u.overrides || {}; u.overrides[id] = true; }
+    fs.writeFileSync(userDataPath(), JSON.stringify(u, null, 2), 'utf-8');
+    return true;
+  } catch { return false; }
+});
+ipcMain.handle('delete-user-tool', (_e, id, custom) => {
+  try { fs.unlinkSync(toolFile(id)); } catch {}
+  const u = readUser();
+  if (u.overrides) delete u.overrides[id];
+  if (custom) u.customItems = (u.customItems || []).filter(x => x.id !== id);
+  fs.writeFileSync(userDataPath(), JSON.stringify(u, null, 2), 'utf-8');
+  return true;
+});
+ipcMain.handle('fetch-source', async (_e, url) => {
+  const r = await fetchHtml(url);
+  return r ? { html: r.html, url: r.finalUrl } : null;
+});
+ipcMain.handle('pick-html-path', async () => {
+  const r = await dialog.showOpenDialog(win, {
+    title: '选择工具 HTML 文件', properties: ['openFile'],
+    filters: [{ name: 'HTML', extensions: ['html', 'htm'] }]
+  });
+  return r.canceled ? null : r.filePaths[0];
+});
+
+// 退出前自动备份用户数据（速记/收藏/自定义工具清单），只保留最近 7 份
+function backupUserData() {
+  try {
+    const u = readUser();
+    if (!Object.keys(u).length) return;
+    const dir = backupDir();
+    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+    const d = new Date(), stamp = d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+    fs.writeFileSync(path.join(dir, 'backup-' + stamp + '.json'), JSON.stringify(u, null, 2), 'utf-8');
+    const files = fs.readdirSync(dir).filter(f => /^backup-\d{8}\.json$/.test(f)).sort();
+    while (files.length > 7) { try { fs.unlinkSync(path.join(dir, files.shift())); } catch {} }
+  } catch {}
+}
+app.on('before-quit', backupUserData);
 
 // 批量检测 URL 状态码（CMD 工具内置版）
 function checkUrl(url, redirects = 0) {

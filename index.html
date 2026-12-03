@@ -14,8 +14,10 @@
   <div class="tb-right">
     <div class="tb-search"><span class="tb-search-ico">⌕</span><input id="search" type="text"></div>
     <button id="splitBtn" class="tb-ico" title="分屏">▥</button>
-    <button id="importBtn" class="tb-ico" title="导入数据">↥</button>
-    <button id="exportBtn" class="tb-ico" title="导出数据">↧</button>
+    <div class="tb-menu-wrap">
+      <button id="addBtn" class="tb-ico add" title="添加工具">+</button>
+      <div id="addMenu" class="tb-menu"></div>
+    </div>
     <div class="tb-menu-wrap">
       <button id="themeBtn" class="tb-ico" title="皮肤">◐</button>
       <div id="themeMenu" class="tb-menu"></div>
@@ -49,6 +51,30 @@
     </div>
   </main>
 </div>
+<div id="addOverlay" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-head"><h3 id="addModalTitle"></h3><button id="addClose" class="modal-x">×</button></div>
+    <div class="modal-tabs" id="addTabs">
+      <button data-mode="url" class="active"></button>
+      <button data-mode="file"></button>
+      <button data-mode="manual"></button>
+    </div>
+    <div class="modal-body">
+      <div class="frow" id="rowUrl"><label id="lblUrl"></label><div class="finput"><input id="fUrl" type="text"><button id="fFetch" class="pmini"></button></div></div>
+      <div class="frow" id="rowFile" style="display:none"><label id="lblFile"></label><div class="finput"><button id="fPick" class="pmini"></button><span id="fFileName"></span></div></div>
+      <div class="frow"><label id="lblName"></label><input id="fName" type="text"></div>
+      <div class="frow"><label id="lblCat"></label><select id="fCat"></select></div>
+      <div class="frow"><label id="lblTags"></label><input id="fTags" type="text"></div>
+      <div class="frow"><label id="lblDesc"></label><input id="fDesc" type="text"></div>
+      <div class="frow" id="rowMode"><label id="lblMode"></label><div class="radio-row">
+        <label><input type="radio" name="fMode" value="local" checked><span id="lblLocal"></span></label>
+        <label><input type="radio" name="fMode" value="online"><span id="lblOnline"></span></label>
+      </div></div>
+    </div>
+    <div class="modal-foot"><button id="fCancel" class="pmini"></button><button id="fSave" class="pmini primary"></button></div>
+  </div>
+</div>
+<div id="ctxMenu" class="ctx-menu"></div>
 <div id="toast" class="toast"></div>
 <script src="i18n.js"></script>
 <script src="icons.js"></script>
