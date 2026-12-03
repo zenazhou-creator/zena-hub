@@ -296,28 +296,42 @@ function renderTabs() {
     };
   });
 }
+/* ===== 面板复用：切换工具不销毁未变化的 iframe / webview ===== */
+const paneCache = new Map();
+let splitterNodes = [];
+
+function paneOf(id) { return panes.find(p => p.id === id); }
+function showToolInPane(id) {
+  const existing = panes.find(p => p.itemId === id);
+  if (existing) { activePane = existing.id; return 'reuse'; }
+  const p = paneOf(activePane) || panes[0];
+  if (!p) return 'none';
+  if (!p.itemId) { p.itemId = id; return 'empty'; }
+  if (panes.length < 3) { const np = addPane(); np.itemId = id; return 'new'; }
+  p.itemId = id; return 'replace';
+}
+function replacedPaneToast(how) {
+  if (how !== 'replace') return;
+  toast(LANG === 'zh' ? '最多 3 个面板，已替换当前面板' : LANG === 'en' ? 'Max 3 panes, current pane replaced' : 'Max. 3 Bereiche, aktueller Bereich ersetzt');
+}
 function openTool(item) {
   if (!item) return;
   recordUsage(item.id);
-  let t = tabs.find(x => x.id === item.id);
-  if (!t) { t = { id: item.id, item, panes: [] }; tabs.push(t); }
-  const p = panes.find(x => x.id === activePane) || panes[0];
-  p.itemId = item.id;
+  if (!tabs.some(x => x.id === item.id)) tabs.push({ id: item.id, item, panes: [] });
+  const how = showToolInPane(item.id);
   activeTab = item.id;
   $('#homeView').classList.remove('active'); $('#toolView').classList.add('active');
   renderTabs(); renderWorkspace(); saveUser(); renderNav();
+  replacedPaneToast(how);
 }
 function activateTab(id) {
   if (id === 'home') { showHome(); return; }
+  if (!tabs.some(x => x.id === id)) return;
   activeTab = id;
-  const t = tabs.find(x => x.id === id);
-  if (!t) return;
-  let p = panes.find(x => x.id === activePane);
-  if (p && p.itemId && p.itemId !== id && panes.length < 3) p = addPane();
-  if (!p) p = panes[0];
-  p.itemId = id;
+  const how = showToolInPane(id);
   $('#homeView').classList.remove('active'); $('#toolView').classList.add('active');
   renderTabs(); renderWorkspace(); saveUser();
+  replacedPaneToast(how);
 }
 function closeTab(id) {
   tabs = tabs.filter(x => x.id !== id);
@@ -339,33 +353,72 @@ function splitPane() {
   addPane(); renderWorkspace(); saveUser();
   toast(LANG === 'zh' ? '已新增面板，点标签选择工具' : LANG === 'en' ? 'Pane added, pick a tool tab' : 'Bereich hinzugefügt');
 }
-function renderWorkspace() {
-  const ws = $('#workspace'); ws.innerHTML = '';
+function makeSplitter(idx) {
+  const sp = document.createElement('div');
+  sp.className = 'splitter'; sp.dataset.split = idx;
+  sp.onmousedown = startSplit;
+  return sp;
+}
+function buildPaneNode(p) {
+  const pid = p.id;
+  const pane = document.createElement('div');
+  pane.className = 'pane'; pane.dataset.pane = pid;
+  if (p.ratio) pane.style.flex = p.ratio;
+  pane.onclick = () => { activePane = pid; };
+  const item = p.itemId ? DATA.items.find(x => x.id === p.itemId) : null;
+  const bar = document.createElement('div'); bar.className = 'pane-bar';
+  bar.innerHTML = `<div class="pane-title"><span class="src-dot-sm" style="background:${item ? 'var(--src-' + srcOf(item) + ')' : 'var(--line)'}"></span><h2>${item ? esc(nameOf(item)) : esc(tr('emptyPane') || '空面板')}</h2></div><div class="pane-actions"><button class="pmini" data-act="home">${esc(tr('back'))}</button><button class="pmini" data-act="close">×</button></div>`;
+  bar.querySelector('[data-act="home"]').onclick = e => { e.stopPropagation(); showHome(); };
+  bar.querySelector('[data-act="close"]').onclick = e => {
+    e.stopPropagation();
+    const cur = paneOf(pid) || p;
+    if (panes.length === 1) { cur.itemId = null; renderWorkspace(); showHome(); return; }
+    panes = panes.filter(x => x.id !== pid);
+    if (activePane === pid) activePane = panes[0].id;
+    renderWorkspace(); saveUser();
+  };
+  const stage = document.createElement('div'); stage.className = 'pane-stage'; stage.dataset.stage = pid;
+  pane.appendChild(bar); pane.appendChild(stage);
+  // 先挂到 DOM，面板内部用全局 $('#id') 取元素时才不会为空
+  $('#workspace').appendChild(pane);
+  if (item) renderPaneContent(p, stage);
+  else stage.innerHTML = `<div class="pane-empty">${svgIcon('grid')}<span>${esc(tr('emptyPaneHint') || '点击上方标签，在此面板打开工具')}</span></div>`;
+  return { pane, stage, itemId: p.itemId };
+}
+function renderWorkspace(opts = {}) {
+  const ws = $('#workspace');
+  const force = new Set(opts.force || []);
+  const wanted = [];
   panes.forEach((p, i) => {
-    const pane = document.createElement('div');
-    pane.className = 'pane'; pane.dataset.pane = p.id;
-    if (p.ratio) pane.style.flex = p.ratio;
-    pane.onclick = () => { activePane = p.id; };
-    const item = p.itemId ? DATA.items.find(x => x.id === p.itemId) : null;
-    const bar = document.createElement('div'); bar.className = 'pane-bar';
-    bar.innerHTML = `<div class="pane-title"><span class="src-dot-sm" style="background:${item ? 'var(--src-' + srcOf(item) + ')' : 'var(--line)'}"></span><h2>${item ? esc(nameOf(item)) : esc(tr('emptyPane') || '空面板')}</h2></div><div class="pane-actions"><button class="pmini" data-act="home">${esc(tr('back'))}</button><button class="pmini" data-act="close">×</button></div>`;
-    bar.querySelector('[data-act="home"]').onclick = e => { e.stopPropagation(); showHome(); };
-    bar.querySelector('[data-act="close"]').onclick = e => {
-      e.stopPropagation();
-      if (panes.length === 1) { p.itemId = null; renderWorkspace(); showHome(); return; }
-      panes = panes.filter(x => x.id !== p.id);
-      if (activePane === p.id) activePane = panes[0].id;
-      renderWorkspace(); saveUser();
-    };
-    const stage = document.createElement('div'); stage.className = 'pane-stage'; stage.dataset.stage = p.id;
-    pane.appendChild(bar); pane.appendChild(stage); ws.appendChild(pane);
-    if (i < panes.length - 1) {
-      const sp = document.createElement('div'); sp.className = 'splitter'; sp.dataset.split = i;
-      sp.onmousedown = startSplit; ws.appendChild(sp);
+    let e = paneCache.get(p.id);
+    if (!e || e.itemId !== p.itemId || force.has(p.itemId)) {
+      if (e) e.pane.remove();
+      e = buildPaneNode(p);
+      paneCache.set(p.id, e);
+    } else {
+      e.pane.style.flex = p.ratio || '';
+      e.itemId = p.itemId;
     }
-    if (item) renderPaneContent(p, stage);
-    else stage.innerHTML = `<div class="pane-empty">${svgIcon('grid')}<span>${esc(tr('emptyPaneHint') || '点击上方标签，在此面板打开工具')}</span></div>`;
+    wanted.push(e.pane);
+    if (i < panes.length - 1) {
+      if (!splitterNodes[i]) splitterNodes[i] = makeSplitter(i);
+      splitterNodes[i].dataset.split = i;
+      splitterNodes[i].onmousedown = startSplit;
+      wanted.push(splitterNodes[i]);
+    }
   });
+  for (const [id, e] of paneCache) {
+    if (!panes.some(p => p.id === id)) { e.pane.remove(); paneCache.delete(id); }
+  }
+  splitterNodes.slice(Math.max(0, panes.length - 1)).forEach(sp => { if (sp) sp.remove(); });
+  splitterNodes = splitterNodes.slice(0, Math.max(0, panes.length - 1));
+  let ref = null;
+  for (let i = wanted.length - 1; i >= 0; i--) {
+    const node = wanted[i];
+    if (node.parentNode !== ws || node.nextSibling !== ref) ws.insertBefore(node, ref);
+    ref = node;
+  }
+  Array.from(ws.children).forEach(ch => { if (!wanted.includes(ch)) ch.remove(); });
 }
 function startSplit(e) {
   const sp = e.currentTarget, idx = parseInt(sp.dataset.split);
@@ -530,23 +583,25 @@ function renderPanel(stage, item) {
   } else if (item.id === 'ximpression') {
     const saved = USER.notes['ximp_dates'] || { start: '2026-11-01', end: '2026-11-30' };
     stage.innerHTML = `<div class="panel-box"><h3>${esc(p.xTitle)}</h3><p class="hint">${esc(p.xHint)}</p>
-      <div class="panel-row"><label>${esc(p.startDate)}<input type="date" id="xs_${item.id}" value="${esc(saved.start)}"></label><label>${esc(p.endDate)}<input type="date" id="xe_${item.id}" value="${esc(saved.end)}"></label><label>${esc(p.scrolls)}<input type="number" id="xc_${item.id}" value="30" min="1" max="200" style="width:70px"></label></div>
+      <div class="panel-row"><label>${esc(p.startDate)}<input type="date" id="xs_${item.id}" value="${esc(saved.start)}"></label><label>${esc(p.endDate)}<input type="date" id="xe_${item.id}" value="${esc(saved.end)}"></label><label>${esc(p.scrolls)}<input type="number" id="xc_${item.id}" value="${esc(USER.notes['ximp_scrolls'] || 30)}" min="1" max="200" style="width:70px"></label></div>
       <div class="panel-actions"><button class="pmini" id="xg_${item.id}">${esc(p.genScript)}</button><button class="pmini" id="xo_${item.id}">${esc(p.copyScript)}</button></div>
-      <textarea id="xt_${item.id}" style="min-height:220px;font-family:Consolas,monospace;font-size:11px" readonly></textarea></div>`;
+      <textarea id="xt_${item.id}" style="min-height:220px;font-family:Consolas,monospace;font-size:11px" readonly>${esc(USER.notes['ximp_script'] || '')}</textarea></div>`;
     const a = $(`#xs_${item.id}`), b = $(`#xe_${item.id}`), c = $(`#xc_${item.id}`);
-    [a, b, c].forEach(el => el.oninput = () => { USER.notes['ximp_dates'] = { start: a.value, end: b.value }; saveUser(); });
+    [a, b, c].forEach(el => el.oninput = () => { USER.notes['ximp_dates'] = { start: a.value, end: b.value }; USER.notes['ximp_scrolls'] = c.value; saveUser(); });
     const build = () => {
       const s = item.content.replace(/'2026-11-01T00:00:00\+08:00'/g, `'${a.value}T00:00:00+08:00'`).replace(/'2026-11-30T23:59:59\+08:00'/g, `'${b.value}T23:59:59+08:00'`).replace(/const scrollTimes = 30;/, `const scrollTimes = ${c.value || 30};`);
-      $(`#xt_${item.id}`).value = s; return s;
+      USER.notes['ximp_script'] = s; $(`#xt_${item.id}`).value = s; saveUser(); return s;
     };
     $(`#xg_${item.id}`).onclick = () => { build(); toast(p.scriptReady); };
     $(`#xo_${item.id}`).onclick = () => copy(build()); build();
   } else {
     stage.innerHTML = `<div class="panel-box"><h3>${esc(p.irTitle)}</h3><p class="hint">${esc(p.irHint)}</p>
-      <div class="panel-row"><label style="flex:1;min-width:240px">${esc(p.sheetUrl)}<input type="text" id="iu_${item.id}" value="https://docs.google.com/spreadsheets/d/1EB7y022dmTWqkpC3QBIHffXJ01K9OrIOgFn9w-XUkxU"></label><label>${esc(p.sheetName)}<input type="text" id="is_${item.id}" value="视频渠道上线"></label><label>${esc(p.range)}<input type="text" id="ir_${item.id}" value="E122:E1000" style="width:90px"></label></div>
+      <div class="panel-row"><label style="flex:1;min-width:240px">${esc(p.sheetUrl)}<input type="text" id="iu_${item.id}" value="${esc(USER.notes['imp_url'] || 'https://docs.google.com/spreadsheets/d/1EB7y022dmTWqkpC3QBIHffXJ01K9OrIOgFn9w-XUkxU')}"></label><label>${esc(p.sheetName)}<input type="text" id="is_${item.id}" value="${esc(USER.notes['imp_sheet'] || '视频渠道上线')}"></label><label>${esc(p.range)}<input type="text" id="ir_${item.id}" value="${esc(USER.notes['imp_range'] || 'E122:E1000')}" style="width:90px"></label></div>
       <div class="panel-actions"><button class="pmini" id="ig_${item.id}">${esc(p.genFormula)}</button><button class="pmini" id="io_${item.id}">${esc(p.copyFormula)}</button></div>
-      <textarea id="it_${item.id}" style="min-height:60px;font-family:Consolas,monospace;font-size:11px" readonly></textarea></div>`;
-    const build = () => { const f = `=ARRAYFORMULA(IMPORTRANGE("${$(`#iu_${item.id}`).value.trim()}","${$(`#is_${item.id}`).value.trim()}!${$(`#ir_${item.id}`).value.trim()}"))`; $(`#it_${item.id}`).value = f; return f; };
+      <textarea id="it_${item.id}" style="min-height:60px;font-family:Consolas,monospace;font-size:11px" readonly>${esc(USER.notes['imp_formula'] || '')}</textarea></div>`;
+    const iu = $(`#iu_${item.id}`), is = $(`#is_${item.id}`), ir = $(`#ir_${item.id}`);
+    [iu, is, ir].forEach(el => el.oninput = () => { USER.notes['imp_url'] = iu.value; USER.notes['imp_sheet'] = is.value; USER.notes['imp_range'] = ir.value; saveUser(); });
+    const build = () => { const f = `=ARRAYFORMULA(IMPORTRANGE("${iu.value.trim()}","${is.value.trim()}!${ir.value.trim()}"))`; USER.notes['imp_formula'] = f; $(`#it_${item.id}`).value = f; saveUser(); return f; };
     $(`#ig_${item.id}`).onclick = () => { build(); toast(p.formulaReady); };
     $(`#io_${item.id}`).onclick = () => copy(build()); build();
   }
@@ -581,55 +636,59 @@ function renderBuiltinPanel(stage, item) {
 
 function renderTextKit(stage) {
   const p = tr('tk'), tabs = ['regex', 'json', 'dedupe', 'stamp'];
-  let cur = 'regex';
+  let cur = USER.notes.tk_tab && tabs.includes(USER.notes.tk_tab) ? USER.notes.tk_tab : 'regex';
   const body = `<div class="tk-tabs">${tabs.map(k => `<button data-tk="${k}" class="${k === cur ? 'active' : ''}">${esc(p[k])}</button>`).join('')}</div><div id="tkBody"></div>`;
   panelShell(stage, nameOf(DATA.items.find(x => x.id === 'textkit')), descOf(DATA.items.find(x => x.id === 'textkit')), body);
   const show = () => {
     stage.querySelectorAll('[data-tk]').forEach(b => b.classList.toggle('active', b.dataset.tk === cur));
     const b = $('#tkBody');
     if (cur === 'regex') {
-      b.innerHTML = `<div class="tk-row"><label>${esc(p.pattern)}<input id="tkPat" type="text" placeholder="\\d+"></label><label style="width:90px">${esc(p.flags)}<input id="tkFlags" type="text" placeholder="gi" style="width:80px"></label></div>
+      b.innerHTML = `<div class="tk-row"><label>${esc(p.pattern)}<input id="tkPat" type="text" value="${esc(USER.notes.tk_pat || '')}" placeholder="\\d+"></label><label style="width:90px">${esc(p.flags)}<input id="tkFlags" type="text" value="${esc(USER.notes.tk_flags || '')}" placeholder="gi" style="width:80px"></label></div>
         <textarea id="tkText" placeholder="${esc(p.tkInput)}">${esc(USER.notes.tk_text || '')}</textarea>
-        <div class="panel-actions"><button class="pmini" id="tkRun">${esc(p.tkMatch)}</button><button class="pmini" id="tkCopy">${esc(p.tkCopy)}</button></div><div id="tkOut" class="result"></div>`;
+        <div class="panel-actions"><button class="pmini" id="tkRun">${esc(p.tkMatch)}</button><button class="pmini" id="tkCopy">${esc(p.tkCopy)}</button></div><div id="tkOut" class="result">${esc(USER.notes.tk_regex_out || '')}</div>`;
       const pat = $('#tkPat'), flags = $('#tkFlags'), text = $('#tkText');
+      pat.oninput = () => { USER.notes.tk_pat = pat.value; saveUser(); };
+      flags.oninput = () => { USER.notes.tk_flags = flags.value; saveUser(); };
       text.oninput = () => { USER.notes.tk_text = text.value; saveUser(); };
       const run = () => {
         try {
           const re = new RegExp(pat.value, flags.value.includes('g') ? flags.value : flags.value + 'g');
           const out = [...text.value.matchAll(re)].map((m, i) => `${i + 1}. ${m[0]}  @${m.index}`);
-          $('#tkOut').textContent = out.length ? out.join('\n') : p.tkNoMatch;
-        } catch (e) { $('#tkOut').textContent = e.message; }
+          USER.notes.tk_regex_out = out.length ? out.join('\n') : p.tkNoMatch;
+          $('#tkOut').textContent = USER.notes.tk_regex_out;
+        } catch (e) { USER.notes.tk_regex_out = e.message; $('#tkOut').textContent = e.message; }
+        saveUser();
       };
       $('#tkRun').onclick = run; $('#tkCopy').onclick = () => copy($('#tkOut').textContent);
     } else if (cur === 'json') {
       b.innerHTML = `<textarea id="tkJson" style="min-height:230px;font-family:Consolas,monospace;font-size:11.5px" placeholder='{"key": "value"}'>${esc(USER.notes.tk_json || '')}</textarea>
-        <div class="panel-actions"><button class="pmini" id="tkPretty">${esc(p.tkFormat)}</button><button class="pmini" id="tkMin">${esc(p.tkMin || 'Minify')}</button><button class="pmini" id="tkJsonCopy">${esc(p.tkCopy)}</button></div><div id="tkJsonOut" class="result"></div>`;
+        <div class="panel-actions"><button class="pmini" id="tkPretty">${esc(p.tkFormat)}</button><button class="pmini" id="tkMin">${esc(p.tkMin || 'Minify')}</button><button class="pmini" id="tkJsonCopy">${esc(p.tkCopy)}</button></div><div id="tkJsonOut" class="result">${esc(USER.notes.tk_json_out || '')}</div>`;
       const ta = $('#tkJson'); ta.oninput = () => { USER.notes.tk_json = ta.value; saveUser(); };
-      const fmt = min => { try { const o = JSON.parse(ta.value); $('#tkJsonOut').textContent = min ? JSON.stringify(o) : JSON.stringify(o, null, 2); } catch (e) { $('#tkJsonOut').textContent = e.message; } };
+      const fmt = min => { try { const o = JSON.parse(ta.value); USER.notes.tk_json_out = min ? JSON.stringify(o) : JSON.stringify(o, null, 2); } catch (e) { USER.notes.tk_json_out = e.message; } $('#tkJsonOut').textContent = USER.notes.tk_json_out; saveUser(); };
       $('#tkPretty').onclick = () => fmt(false); $('#tkMin').onclick = () => fmt(true);
       $('#tkJsonCopy').onclick = () => copy($('#tkJsonOut').textContent);
     } else if (cur === 'dedupe') {
       b.innerHTML = `<p class="hint">${esc(p.tkDedupeTip)}</p><textarea id="tkDed" style="min-height:230px">${esc(USER.notes.tk_dedupe || '')}</textarea>
-        <div class="panel-actions"><button class="pmini" id="tkDedRun">${esc(p.tkDedupeRun)}</button><button class="pmini" id="tkDedCopy">${esc(p.tkCopy)}</button></div><div id="tkDedOut" class="result"></div>`;
+        <div class="panel-actions"><button class="pmini" id="tkDedRun">${esc(p.tkDedupeRun)}</button><button class="pmini" id="tkDedCopy">${esc(p.tkCopy)}</button></div><div id="tkDedOut" class="result">${esc(USER.notes.tk_dedupe_out || '')}</div>`;
       const ta = $('#tkDed'); ta.oninput = () => { USER.notes.tk_dedupe = ta.value; saveUser(); };
-      $('#tkDedRun').onclick = () => { const seen = new Set(); $('#tkDedOut').textContent = ta.value.split('\n').filter(x => { const k = x.trim(); if (!k || seen.has(k)) return false; seen.add(k); return true; }).join('\n'); };
+      $('#tkDedRun').onclick = () => { const seen = new Set(); USER.notes.tk_dedupe_out = ta.value.split('\n').filter(x => { const k = x.trim(); if (!k || seen.has(k)) return false; seen.add(k); return true; }).join('\n'); $('#tkDedOut').textContent = USER.notes.tk_dedupe_out; saveUser(); };
       $('#tkDedCopy').onclick = () => copy($('#tkDedOut').textContent);
     } else {
       b.innerHTML = `<p class="hint">${esc(p.tkStampTip)}</p><div class="tk-row"><label>${esc(p.tkStampToDate)}<input id="tsIn" type="text" placeholder="1764748800"></label><label style="width:60px">&nbsp;</label></div>
         <div class="tk-row"><label>${esc(p.tkDateToStamp)}<input id="tdIn" type="text" placeholder="2026-12-03 12:00:00"></label></div>
-        <div class="panel-actions"><button class="pmini" id="tsRun">${esc(p.tkStamp)}</button><button class="pmini" id="tsNow">${esc(p.tkStampNow)}</button><button class="pmini" id="tsCopy">${esc(p.tkCopy)}</button></div><div id="tsOut" class="result"></div>`;
+        <div class="panel-actions"><button class="pmini" id="tsRun">${esc(p.tkStamp)}</button><button class="pmini" id="tsNow">${esc(p.tkStampNow)}</button><button class="pmini" id="tsCopy">${esc(p.tkCopy)}</button></div><div id="tsOut" class="result">${esc(USER.notes.tk_stamp_out || '')}</div>`;
       $('#tsRun').onclick = () => {
         const v = $('#tsIn').value.trim(), lines = [];
         if (v) { const n = Number(v), ms = v.length >= 13 ? n : n * 1000; lines.push(`${esc(p.tkStampToDate)}: ${new Date(ms).toLocaleString(locale())}`); }
         const d = new Date($('#tdIn').value.trim().replace(/-/g, '/'));
         if (!isNaN(d.getTime())) lines.push(`${esc(p.tkDateToStamp)}: ${Math.floor(d.getTime() / 1000)} / ${d.getTime()}`);
-        $('#tsOut').textContent = lines.join('\n') || '—';
+        USER.notes.tk_stamp_out = lines.join('\n') || '—'; $('#tsOut').textContent = USER.notes.tk_stamp_out; saveUser();
       };
-      $('#tsNow').onclick = () => { $('#tsOut').textContent = `${Date.now()} ms\n${Math.floor(Date.now() / 1000)} s\n${new Date().toLocaleString(locale())}`; };
+      $('#tsNow').onclick = () => { USER.notes.tk_stamp_out = `${Date.now()} ms\n${Math.floor(Date.now() / 1000)} s\n${new Date().toLocaleString(locale())}`; $('#tsOut').textContent = USER.notes.tk_stamp_out; saveUser(); };
       $('#tsCopy').onclick = () => copy($('#tsOut').textContent);
     }
   };
-  stage.querySelectorAll('[data-tk]').forEach(b => b.onclick = () => { cur = b.dataset.tk; show(); });
+  stage.querySelectorAll('[data-tk]').forEach(b => b.onclick = () => { cur = b.dataset.tk; USER.notes.tk_tab = cur; saveUser(); show(); });
   show();
 }
 
@@ -668,7 +727,8 @@ const CMD_GROUPS = [
 ];
 function renderCmdCheat(stage) {
   const p = tr('cc');
-  const body = `<input id="ccSearch" type="text" placeholder="${esc(p.ccSearch)}" style="width:100%;margin-bottom:10px"><div id="ccList"></div>`;
+  const savedKw = USER.notes.cc_kw || '';
+  const body = `<input id="ccSearch" type="text" value="${esc(savedKw)}" placeholder="${esc(p.ccSearch)}" style="width:100%;margin-bottom:10px"><div id="ccList"></div>`;
   panelShell(stage, nameOf(DATA.items.find(x => x.id === 'cmdcheat')), descOf(DATA.items.find(x => x.id === 'cmdcheat')), body);
   const draw = kw => {
     kw = kw.trim().toLowerCase();
@@ -682,8 +742,8 @@ function renderCmdCheat(stage) {
     $('#ccList').innerHTML = html || `<p class="hint">${esc(p.ccEmpty)}</p>`;
     $('#ccList').querySelectorAll('[data-cmd]').forEach(b => b.onclick = () => copy(b.dataset.cmd));
   };
-  $('#ccSearch').oninput = e => draw(e.target.value);
-  draw('');
+  $('#ccSearch').oninput = e => { USER.notes.cc_kw = e.target.value; saveUser(); draw(e.target.value); };
+  draw(savedKw);
 }
 
 function renderHeatmap(stage) {
@@ -708,7 +768,7 @@ function renderHeatmap(stage) {
 function renderTodo(stage) {
   const p = tr('todo');
   if (!Array.isArray(USER.todos)) USER.todos = [];
-  const body = `<div class="todo-add"><input id="todoIn" type="text" placeholder="${esc(p.todoPlaceholder)}"><button class="pmini" id="todoAdd">${esc(p.todoNew)}</button></div><div id="todoList"></div>`;
+  const body = `<div class="todo-add"><input id="todoIn" type="text" value="${esc(USER.notes.todo_draft || '')}" placeholder="${esc(p.todoPlaceholder)}"><button class="pmini" id="todoAdd">${esc(p.todoNew)}</button></div><div id="todoList"></div>`;
   const extra = `<div class="panel-actions"><button class="pmini" id="todoClear">${esc(p.todoClear)}</button></div>`;
   panelShell(stage, nameOf(DATA.items.find(x => x.id === 'todo')), '', body, extra);
   const draw = () => {
@@ -717,7 +777,8 @@ function renderTodo(stage) {
     $('#todoList').querySelectorAll('[data-i]').forEach(el => el.onclick = () => { USER.todos[+el.dataset.i].done = !USER.todos[+el.dataset.i].done; saveUser(); draw(); });
     $('#todoList').querySelectorAll('[data-del]').forEach(el => el.onclick = () => { USER.todos.splice(+el.dataset.del, 1); saveUser(); draw(); });
   };
-  $('#todoAdd').onclick = () => { const v = $('#todoIn').value.trim(); if (!v) return; USER.todos.push({ text: v, done: false, at: Date.now() }); $('#todoIn').value = ''; saveUser(); draw(); };
+  $('#todoAdd').onclick = () => { const v = $('#todoIn').value.trim(); if (!v) return; USER.todos.push({ text: v, done: false, at: Date.now() }); $('#todoIn').value = ''; USER.notes.todo_draft = ''; saveUser(); draw(); };
+  $('#todoIn').oninput = e => { USER.notes.todo_draft = e.target.value; saveUser(); };
   $('#todoIn').onkeydown = e => { if (e.key === 'Enter') $('#todoAdd').click(); };
   $('#todoClear').onclick = () => { USER.todos = USER.todos.filter(t => !t.done); saveUser(); draw(); };
   draw();
@@ -777,7 +838,7 @@ function renderBookmarkImport(stage) {
 function renderScenes(stage) {
   const p = tr('sc');
   if (!Array.isArray(USER.scenes)) USER.scenes = [];
-  const body = `<div class="sc-add"><input id="scName" type="text" placeholder="${esc(p.scName)}"><button class="pmini" id="scSave">${esc(p.scNew)}</button></div><div id="scList"></div>`;
+  const body = `<div class="sc-add"><input id="scName" type="text" value="${esc(USER.notes.sc_draft || '')}" placeholder="${esc(p.scName)}"><button class="pmini" id="scSave">${esc(p.scNew)}</button></div><div id="scList"></div>`;
   panelShell(stage, nameOf(DATA.items.find(x => x.id === 'scenes')), p.scTip, body);
   const draw = () => {
     $('#scList').innerHTML = USER.scenes.length ? USER.scenes.map((s, i) => `<div class="sc-row"><div><b>${esc(s.name)}</b><span class="sc-meta">${(s.tabs || []).length} ${esc(p.scTabs)} · ${(s.panes || []).length} ${esc(p.scPanes)}</span></div><div><button class="pmini" data-load="${i}">${esc(p.scLoad)}</button><button class="pmini" data-del="${i}">${esc(p.scDel)}</button></div></div>`).join('') : `<p class="hint">${esc(p.scEmpty)}</p>`;
@@ -795,8 +856,9 @@ function renderScenes(stage) {
   $('#scSave').onclick = () => {
     const name = $('#scName').value.trim() || new Date().toLocaleString(locale());
     USER.scenes.push({ name, tabs: tabs.map(t => t.id), panes: panes.map(pn => ({ ...pn })), at: Date.now() });
-    $('#scName').value = ''; saveUser(); draw(); toast(p.scSaved);
+    $('#scName').value = ''; USER.notes.sc_draft = ''; saveUser(); draw(); toast(p.scSaved);
   };
+  $('#scName').oninput = e => { USER.notes.sc_draft = e.target.value; saveUser(); };
   draw();
 }
 
@@ -816,11 +878,17 @@ function renderQuickLinks(stage) {
   const body = `<div id="qlGrid" class="ql-grid"></div><div class="ql-web"><div id="qlWebHead"></div><div id="qlWebBox"></div></div>`;
   const extra = `<div class="panel-actions"><button class="pmini" id="qlAdd">${esc(p.qlAdd)}</button></div>`;
   panelShell(stage, nameOf(DATA.items.find(x => x.id === 'quicklinks')), p.qlTip, body, extra);
+  const lastOpen = USER.notes.ql_open && USER.quicklinks.find(l => l.url === USER.notes.ql_open);
+  if (lastOpen) {
+    $('#qlWebHead').textContent = lastOpen.name;
+    $('#qlWebBox').innerHTML = `<webview src="${esc(lastOpen.url)}" style="width:100%;height:100%;border:0"></webview>`;
+  }
   const draw = () => {
     $('#qlGrid').innerHTML = USER.quicklinks.map((l, i) => `<button class="ql-item" data-i="${i}"><span>${esc(l.name)}</span><small>${esc(l.url.replace(/^https?:\/\//, '').split('/')[0])}</small><span class="ql-del" data-del="${i}">×</span></button>`).join('') || `<p class="hint">${esc(p.qlEmpty)}</p>`;
     $('#qlGrid').querySelectorAll('.ql-item').forEach(el => el.onclick = e => {
       if (e.target.dataset.del !== undefined) { USER.quicklinks.splice(+e.target.dataset.del, 1); saveUser(); draw(); return; }
       const l = USER.quicklinks[+el.dataset.i];
+      USER.notes.ql_open = l.url; saveUser();
       $('#qlWebHead').textContent = l.name;
       $('#qlWebBox').innerHTML = `<webview src="${esc(l.url)}" style="width:100%;height:100%;border:0"></webview>`;
     });
@@ -831,12 +899,14 @@ function renderQuickLinks(stage) {
 
 function renderImageKit(stage) {
   const p = tr('ik');
-  const body = `<div class="ik-row"><button class="pmini" id="ikPick">${esc(p.ikPick)}</button><label>${esc(p.ikQuality)} <input type="range" id="ikQ" min="30" max="100" value="80"><span id="ikQv">80</span></label><label>${esc(p.ikScale)} <input type="range" id="ikS" min="20" max="100" value="100"><span id="ikSv">100%</span></label><label>${esc(p.ikFormat)} <select id="ikF"><option>image/webp</option><option>image/jpeg</option><option>image/png</option></select></label></div>
+  const qv = Number(USER.notes.ik_q || 80), sv = Number(USER.notes.ik_s || 100), fv = USER.notes.ik_f || 'image/webp';
+  const body = `<div class="ik-row"><button class="pmini" id="ikPick">${esc(p.ikPick)}</button><label>${esc(p.ikQuality)} <input type="range" id="ikQ" min="30" max="100" value="${qv}"><span id="ikQv">${qv}</span></label><label>${esc(p.ikScale)} <input type="range" id="ikS" min="20" max="100" value="${sv}"><span id="ikSv">${sv}%</span></label><label>${esc(p.ikFormat)} <select id="ikF">${['image/webp', 'image/jpeg', 'image/png'].map(f => `<option${f === fv ? ' selected' : ''}>${f}</option>`).join('')}</select></label></div>
     <div class="panel-actions"><button class="pmini primary" id="ikRun">${esc(p.ikRun)}</button></div><div id="ikOut" class="ik-out"><p class="hint">${esc(p.ikEmpty)}</p></div>`;
   panelShell(stage, nameOf(DATA.items.find(x => x.id === 'imagekit')), p.ikTip, body);
   let img = null;
-  $('#ikQ').oninput = e => $('#ikQv').textContent = e.target.value;
-  $('#ikS').oninput = e => $('#ikSv').textContent = e.target.value + '%';
+  $('#ikQ').oninput = e => { $('#ikQv').textContent = e.target.value; USER.notes.ik_q = e.target.value; saveUser(); };
+  $('#ikS').oninput = e => { $('#ikSv').textContent = e.target.value + '%'; USER.notes.ik_s = e.target.value; saveUser(); };
+  $('#ikF').onchange = e => { USER.notes.ik_f = e.target.value; saveUser(); };
   $('#ikPick').onclick = () => {
     const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
     inp.onchange = () => {
@@ -941,7 +1011,7 @@ async function saveToolFromDialog() {
   const url = $('#fUrl').value.trim();
   if (editingItem) {
     USER.metaOverrides[editingItem.id] = { name, desc, tags, cat };
-    saveUser(); await reloadData();
+    saveUser(); await reloadData({ force: [editingItem.id] });
     closeAddDialog(); toast(tr('toastUpdated')); return;
   }
   const id = 'u' + Date.now().toString(36);
@@ -960,10 +1030,10 @@ async function saveToolFromDialog() {
   saveUser(); await reloadData();
   closeAddDialog(); toast(tr('toastAdded'));
 }
-async function reloadData() {
+async function reloadData(opts = {}) {
   DATA = await window.api.getData();
   tabs.forEach(t => { if (t.id !== 'home') t.item = DATA.items.find(x => x.id === t.id) || t.item; });
-  applyStaticText(); renderLangMenu(); renderThemeMenu(); renderNav(); renderTabs(); render(); renderWorkspace();
+  applyStaticText(); renderLangMenu(); renderThemeMenu(); renderNav(); renderTabs(); render(); renderWorkspace(opts);
 }
 function showCtxMenu(e, id) {
   const item = DATA.items.find(x => x.id === id);
@@ -988,7 +1058,7 @@ async function ctxAction(act, item) {
     if (item.custom) {
       const c = USER.customItems.find(x => x.id === item.id); if (c) c.mode = 'local';
     } else USER.overrides[item.id] = true;
-    saveUser(); await reloadData(); toast(tr('toastUpdated'));
+    saveUser(); await reloadData({ force: [item.id] }); toast(tr('toastUpdated'));
   } else if (act === 'delete' || act === 'reset') {
     await window.api.deleteUserTool(item.id, !!item.custom);
     if (act === 'delete') USER.customItems = USER.customItems.filter(x => x.id !== item.id);
