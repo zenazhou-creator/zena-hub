@@ -1,7 +1,7 @@
 let DATA, USER = { favorites: [], notes: {} };
 let currentCat = '全部', keyword = '';
 let LANG = getLang();
-let INJECT_JS = '', PAGE_DICT = {};
+let INJECT_JS = '', injectDict = {};
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const tabs = [];
@@ -35,7 +35,7 @@ function toast(msg) {
 async function init() {
   DATA = await window.api.getData();
   INJECT_JS = await window.api.getInject();
-  PAGE_DICT = await window.api.getDict();
+  injectDict = await window.api.getDict();
   try { USER = await window.api.loadUserData(); } catch { USER = { favorites: [], notes: {} }; }
   if (!USER.favorites) USER.favorites = [];
   if (!USER.notes) USER.notes = {};
@@ -106,6 +106,22 @@ function visibleItems() {
   });
 }
 
+// 给每个工具分配一个简笔图标（emoji），按 id / 名称匹配
+const ICONS = {
+  utm:'🔗', track:'🔗', batchopen:'🗂', gistcdn:'🧩', sitemap:'🗺', gsearch:'🔍',
+  ga4regex:'📊', videorank:'📈', 'video views':'▶️', ximpression:'𝕏', datastudio:'📊',
+  chanid:'🆔', zenatool:'📝', imggroup:'🖼', picturecode:'<>', rename:'🏷', bilder:'👀',
+  copytable:'📋', extractimg:'🖼', webp2jpg:'🔄', pickcolor:'🎨', 'creator mail':'✉️',
+  blogmail:'✉️', skill:'🛠', finder:'🔎', ytdownload:'⬇️', importrange:'📑', cmdcheck:'✅',
+  lofi:'🎵', destroy:'💥', town:'😄', moyu:'🐟', pose:'🧍', costume:'👕', notes:'📓',
+  recipe:'🍳', translate:'🌐'
+};
+const CAT_ICONS = {
+  '全部':'◈', '收藏':'★', '链接与 UTM':'🔗', 'SEO 与分析':'📈', '文章与图片':'🖼',
+  '邮件模板':'✉️', '红人工具':'🎬', '代码片段':'⌘', '素材与娱乐':'🎲'
+};
+function iconOf(item) { return ICONS[item.id] || (item.type === 'note' ? '📄' : '🧩'); }
+
 function render() {
   const items = visibleItems();
   $('#count').textContent = `${items.length} ${tr('countSuffix')}`;
@@ -114,7 +130,7 @@ function render() {
   const cats = ['全部', '收藏', ...DATA.categories];
   $('#nav').innerHTML = cats.map(c => {
     const n = c === '全部' ? DATA.items.length : c === '收藏' ? USER.favorites.length : DATA.items.filter(i => i.cat === c).length;
-    return `<div class="nav-item${c === currentCat ? ' active' : ''}" data-cat="${esc(c)}"><span>${esc(catName(c))}</span><span class="n">${n}</span></div>`;
+    return `<div class="nav-item${c === currentCat ? ' active' : ''}" data-cat="${esc(c)}"><span class="nav-ico">${CAT_ICONS[c] || '◈'}</span><span class="nav-label">${esc(catName(c))}</span><span class="n">${n}</span></div>`;
   }).join('');
   document.querySelectorAll('.nav-item').forEach(el => el.onclick = () => {
     currentCat = el.dataset.cat;
@@ -123,30 +139,33 @@ function render() {
   });
 
   $('#grid').innerHTML = items.map(i => {
-    const tags = (i.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join('');
+    const tags = (i.tags || []).slice(0,2).map(t => `<span class="tag">${esc(t)}</span>`).join('');
     const badge = i.mode === 'local' ? tr('builtin') : i.mode === 'online' ? tr('online') : i.type === 'code' ? tr('code') : tr('note');
-    const btn = i.type === 'web' ? tr('openTool') : tr('useTool');
-    return `<div class="card" data-id="${esc(i.id)}">
-      <div class="card-top"><div class="card-name">${esc(nameOf(i))}</div>
-        <div class="star${USER.favorites.includes(i.id) ? ' on' : ''}" data-act="star" data-id="${esc(i.id)}" title="${esc(tr('fav'))}">★</div></div>
-      <div><span class="badge ${i.mode === 'local' ? 'local' : i.mode === 'online' ? 'online' : esc(i.type)}">${esc(badge)}</span></div>
-      <div class="card-meta">${esc(descOf(i))}</div>
-      <div class="tags">${tags}</div>
-      <div class="card-foot"><button class="btn primary" data-act="open" data-id="${esc(i.id)}">${esc(btn)}</button></div>
+    return `<div class="card" data-id="${esc(i.id)}" tabindex="0">
+      <div class="card-ico">${iconOf(i)}</div>
+      <div class="card-body">
+        <div class="card-top"><div class="card-name">${esc(nameOf(i))}</div>
+          <div class="star${USER.favorites.includes(i.id) ? ' on' : ''}" data-act="star" data-id="${esc(i.id)}" title="${esc(tr('fav'))}">★</div></div>
+        <div class="card-meta">${esc(descOf(i))}</div>
+        <div class="card-bottom"><span class="badge ${i.mode === 'local' ? 'local' : i.mode === 'online' ? 'online' : esc(i.type)}">${esc(badge)}</span><span class="tags">${tags}</span></div>
+      </div>
+      <span class="card-arrow">›</span>
     </div>`;
   }).join('') || `<p style="color:var(--muted)">${esc(tr('noMatch'))}</p>`;
 
-  document.querySelectorAll('[data-act]').forEach(el => el.onclick = e => {
+  document.querySelectorAll('[data-act="star"]').forEach(el => el.onclick = e => {
     e.stopPropagation();
-    const id = el.dataset.id, item = DATA.items.find(x => x.id === id);
-    if (el.dataset.act === 'star') {
-      const idx = USER.favorites.indexOf(id);
-      idx >= 0 ? USER.favorites.splice(idx, 1) : USER.favorites.push(id);
-      saveUser(); if (currentCat === '收藏') render(); else el.classList.toggle('on');
-      toast(idx >= 0 ? tr('toastUnfaved') : tr('toastFaved'));
-    } else if (el.dataset.act === 'open') openTool(item);
+    const id = el.dataset.id;
+    const idx = USER.favorites.indexOf(id);
+    idx >= 0 ? USER.favorites.splice(idx, 1) : USER.favorites.push(id);
+    saveUser(); if (currentCat === '收藏') render(); else el.classList.toggle('on');
+    toast(idx >= 0 ? tr('toastUnfaved') : tr('toastFaved'));
   });
-  document.querySelectorAll('.card').forEach(c => c.onclick = () => openTool(DATA.items.find(x => x.id === c.dataset.id)));
+  document.querySelectorAll('.card').forEach(c => {
+    const open = () => openTool(DATA.items.find(x => x.id === c.dataset.id));
+    c.onclick = open;
+    c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } };
+  });
 }
 
 function saveUser() { window.api.saveUserData(USER); }
@@ -188,7 +207,7 @@ function injectIntoFrame(f) {
     if (!d || !d.body) return false;
     if (d.querySelector('style[data-zena-theme]')) return true;
     const s = d.createElement('script');
-    s.textContent = `window.__ZENA_LANG__=${JSON.stringify(LANG)};window.__ZENA_DICT__=${JSON.stringify(PAGE_DICT)};` + INJECT_JS;
+    s.textContent = `window.__ZENA_LANG__=${JSON.stringify(LANG)};window.__ZENA_DICT__=${JSON.stringify(injectDict)};` + INJECT_JS;
     (d.head || d.documentElement).appendChild(s);
     return true;
   } catch (e) { return false; }

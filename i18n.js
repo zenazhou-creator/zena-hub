@@ -2,7 +2,7 @@ const I18N = {
   zh: {
     ui: {
       brandSub: '个人工具工作台', search: '搜索工具 / 标签…', all: '全部', fav: '收藏',
-      home: '工作台', export: '导出数据', version: 'v1.2 · 三语版',
+      home: '工作台', export: '导出数据', version: 'v1.2.1 · 三语版',
       catAll: '全部工具', catFav: '你收藏的常用工具', countSuffix: '项',
       noMatch: '没有匹配的项目', openTool: '打开工具', useTool: '使用工具',
       builtin: '内置工具', online: '在线', code: '代码', note: '笔记',
