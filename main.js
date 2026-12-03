@@ -1,7 +1,123 @@
-const { app, BrowserWindow, ipcMain, shell, dialog, session, net } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, dialog, session, net, Notification } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const http = require('http');
+
+// 统一导出目录：默认「文档/Zena Hub 导出」，可在设置里改
+function exportDir() {
+  try {
+    const u = JSON.parse(fs.readFileSync(userDataPath(), 'utf-8'));
+    if (u.exportDir && typeof u.exportDir === 'string' && fs.existsSync(u.exportDir)) return u.exportDir;
+  } catch {}
+  return path.join(app.getPath('documents'), 'Zena Hub 导出');
+}
+function setExportDir(dir) {
+  const u = readUser(); u.exportDir = dir;
+  fs.writeFileSync(userDataPath(), JSON.stringify(u, null, 2), 'utf-8');
+  return true;
+}
+ipcMain.handle('get-export-dir', () => exportDir());
+ipcMain.handle('set-export-dir', (_e, dir) => {
+  try { if (!dir) return false; if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true }); setExportDir(dir); return true; } catch { return false; }
+});
+ipcMain.handle('pick-dir', async () => {
+  const r = await dialog.showOpenDialog(win, { title: '选择导出文件夹', properties: ['openDirectory'] });
+  return r.canceled ? null : r.filePaths[0];
+});
+ipcMain.handle('open-path', async (_e, p) => {
+  try {
+    if (fs.existsSync(p) && fs.statSync(p).isDirectory()) await shell.openPath(p);
+    else shell.showItemInFolder(p);
+  } catch {}
+  return true;
+});
+
+// ===== 下载接管：弹保存框、统一导出目录、应用内列表 + 后台完成提醒 =====
+function decodeDataUrl(url) {
+  try {
+    const m = /^data:([^;,]*)(;base64)?,(.*)$/is.exec(url);
+    if (!m) return null;
+    const mime = m[1] || 'application/octet-stream';
+    const body = m[3];
+    const buf = m[2] ? Buffer.from(body, 'base64') : Buffer.from(decodeURIComponent(body), 'binary');
+    return { buf, mime };
+  } catch { return null; }
+}
+function safeName(name) {
+  return String(name || 'download').replace(/[\\/:*?"<>|]/g, '_').slice(0, 120) || 'download';
+}
+function notifyDone(filename, filePath) {
+  try {
+    if (Notification.isSupported()) {
+      new Notification({ title: '导出完成', body: filename + ' 已保存到 ' + filePath, icon: path.join(__dirname, 'icon.png'), silent: false }).show();
+    }
+  } catch {}
+}
+function pushDownload(rec) {
+  try {
+    if (win && !win.isDestroyed() && win.webContents) win.webContents.send('download-event', rec);
+  } catch {}
+}
+const DOWNLOAD_DIR = () => path.join(app.getPath('userData'), 'downloads.json');
+function readDownloads() { try { return JSON.parse(fs.readFileSync(DOWNLOAD_DIR(), 'utf-8')); } catch { return []; } }
+function writeDownloads(list) {
+  try {
+    const dir = path.dirname(DOWNLOAD_DIR());
+    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(DOWNLOAD_DIR(), JSON.stringify(list.slice(-30), null, 2), 'utf-8');
+  } catch {}
+}
+ipcMain.handle('get-downloads', () => readDownloads());
+ipcMain.handle('clear-downloads', () => { writeDownloads([]); return true; });
+
+let downloadHookReady = false;
+function setupDownloadHandler() {
+  if (downloadHookReady) return;
+  downloadHookReady = true;
+  session.defaultSession.on('will-download', (event, item, webContents) => {
+    item.pause();
+    const name = safeName(item.getFilename());
+    const dir = exportDir();
+    try { if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true }); } catch {}
+    const ext = (path.extname(name) || '').slice(1).toLowerCase();
+    const filters = ext ? [{ name: ext.toUpperCase() + ' 文件', extensions: [ext] }, { name: '所有文件', extensions: ['*'] }] : [{ name: '所有文件', extensions: ['*'] }];
+    const rec = { id: Date.now() + '-' + Math.random().toString(36).slice(2, 7), name, path: '', size: 0, at: Date.now(), state: 'choosing' };
+    dialog.showSaveDialog(win, {
+      title: '保存导出文件',
+      defaultPath: path.join(dir, name),
+      filters
+    }).then(r => {
+      if (r.canceled || !r.filePath) {
+        item.cancel();
+        rec.state = 'canceled';
+        pushDownload({ type: 'update', item: rec });
+        return;
+      }
+      rec.path = r.filePath;
+      item.setSavePath(r.filePath);
+      rec.size = item.getTotalBytes() || 0;
+      rec.state = 'downloading';
+      pushDownload({ type: 'start', item: rec });
+      item.on('updated', () => {
+        rec.size = item.getTotalBytes() || rec.size;
+        pushDownload({ type: 'progress', id: rec.id, received: item.getReceivedBytes(), size: rec.size });
+      });
+      item.on('done', (_e, state) => {
+        if (state === 'completed') {
+          rec.state = 'done';
+          rec.size = item.getTotalBytes() || rec.size;
+          notifyDone(name, r.filePath);
+        } else if (state === 'cancelled') rec.state = 'canceled';
+        else rec.state = 'failed';
+        const list = readDownloads().filter(x => x.id !== rec.id);
+        list.push(rec);
+        writeDownloads(list);
+        pushDownload({ type: 'update', item: rec });
+      });
+      item.resume();
+    }).catch(() => { item.cancel(); });
+  });
+}
 
 let win;
 let PROXY = null;
@@ -61,6 +177,7 @@ function createWindow() {
     if (/^https?:/i.test(url)) shell.openExternal(url);
     return { action: 'deny' };
   });
+  setupDownloadHandler();
   win.loadFile('index.html');
   const saveBounds = () => {
     try {

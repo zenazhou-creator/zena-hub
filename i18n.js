@@ -6,7 +6,7 @@ const I18N = {
     ui: {
       brandSub: '个人工具工作台', search: '搜索工具 / 标签', all: '全部', fav: '收藏',
       importData: '导入数据', recent: '最近使用', frequent: '常用置顶', catRecent: '最近打开的工具', catFrequent: '按打开次数排序', toastImported: '数据已导入', toastImportFail: '文件格式不正确', toastNoRecent: '还没有打开记录', loadFail: '加载失败', retry: '重试', loading: '加载中…', emptyMemo: '还没有速记', newMemo: '新建速记', memoTitle: '标题', memoBody: '内容', memoSave: '保存', memoDelete: '删除', memoTip: '速记保存在本地，不会上传',
-      home: '工作台', export: '导出数据', version: 'v1.6.3',
+      home: '工作台', export: '导出数据', version: 'v1.6.4',
       groupWork: '工作区', groupTopic: '按主题', groupSource: '按来源',
       split: '分屏', theme: '皮肤', splitPane: '分屏对比', emptyPane: '空面板', emptyPaneHint: '点击顶部标签，在此面板打开工具', toastFirstOpen: '请先打开一个工具', fav: '收藏',
       srcLocal: '内置离线', srcOnline: '在线服务', srcCode: '代码片段', srcNote: '我的笔记',
@@ -109,7 +109,7 @@ const I18N = {
     ui: {
       brandSub: 'Personal toolkit', search: 'Search tools / tags', all: 'All', fav: 'Starred',
       importData: 'Import data', recent: 'Recent', frequent: 'Most used', catRecent: 'Recently opened tools', catFrequent: 'Sorted by usage', toastImported: 'Data imported', toastImportFail: 'Invalid file format', toastNoRecent: 'No history yet', loadFail: 'Failed to load', retry: 'Retry', loading: 'Loading…', emptyMemo: 'No memos yet', newMemo: 'New memo', memoTitle: 'Title', memoBody: 'Content', memoSave: 'Save', memoDelete: 'Delete', memoTip: 'Memos are saved locally, never uploaded',
-      home: 'Workspace', export: 'Export data', version: 'v1.6.3',
+      home: 'Workspace', export: 'Export data', version: 'v1.6.4',
       groupWork: 'Workspace', groupTopic: 'By topic', groupSource: 'By source',
       split: 'Split view', theme: 'Theme', splitPane: 'Split compare', emptyPane: 'Empty pane', emptyPaneHint: 'Click a tab above to open a tool here', toastFirstOpen: 'Open a tool first', fav: 'Star',
       srcLocal: 'Built-in offline', srcOnline: 'Online', srcCode: 'Code', srcNote: 'My notes',
@@ -212,7 +212,7 @@ const I18N = {
     ui: {
       brandSub: 'Persönliches Werkzeugset', search: 'Werkzeuge / Tags suchen', all: 'Alle', fav: 'Favoriten',
       importData: 'Daten importieren', recent: 'Zuletzt', frequent: 'Häufig', catRecent: 'Kürzlich geöffnete Werkzeuge', catFrequent: 'Nach Nutzung sortiert', toastImported: 'Daten importiert', toastImportFail: 'Ungültiges Dateiformat', toastNoRecent: 'Noch kein Verlauf', loadFail: 'Laden fehlgeschlagen', retry: 'Erneut versuchen', loading: 'Lädt…', emptyMemo: 'Noch keine Notizen', newMemo: 'Neue Notiz', memoTitle: 'Titel', memoBody: 'Inhalt', memoSave: 'Speichern', memoDelete: 'Löschen', memoTip: 'Notizen bleiben lokal und werden nie hochgeladen',
-      home: 'Arbeitsbereich', export: 'Daten exportieren', version: 'v1.6.3',
+      home: 'Arbeitsbereich', export: 'Daten exportieren', version: 'v1.6.4',
       groupWork: 'Arbeitsbereich', groupTopic: 'Nach Thema', groupSource: 'Nach Quelle',
       split: 'Geteilt', theme: 'Design', splitPane: 'Vergleich', emptyPane: 'Leerer Bereich', emptyPaneHint: 'Oben ein Tab wählen, um ein Werkzeug zu öffnen', toastFirstOpen: 'Zuerst ein Werkzeug öffnen', fav: 'Favorit',
       srcLocal: 'Integriert offline', srcOnline: 'Online', srcCode: 'Code', srcNote: 'Meine Notizen',
@@ -310,7 +310,7 @@ const I18N = {
   }
 };
 
-// v1.6.3 新增文案（分屏/备份/命令速查三语等），统一在此补齐，避免散落在三处大词典里。
+// v1.6.4 新增文案（分屏/备份/命令速查三语等），统一在此补齐，避免散落在三处大词典里。
 const EXTRA_UI = {
   zh: {
     unsplit: '取消分屏', closePane: '关闭面板',
@@ -327,7 +327,11 @@ const EXTRA_UI = {
     cmdGitStatus: '查看状态', cmdGitUndo: '撤销未提交改动', cmdGitLog: '查看最近提交',
     cmdGitForce: '强制推送', cmdGitRebase: '同步远程并变基', cmdGitClean: '清理已合并分支',
     cmdNodeInstall: '换国内源安装', cmdNodeCache: '清缓存', cmdNodeGlobal: '查看全局包',
-    cmdNodeNpx: '用 npx 运行', cmdNodeElectron: '清 Electron 缓存'
+    cmdNodeNpx: '用 npx 运行', cmdNodeElectron: '清 Electron 缓存',
+    downloads: '下载', dlEmpty: '还没有下载记录', dlClear: '清空记录', dlFolder: '导出文件夹',
+    dlOpenFolder: '打开文件夹', dlPickFolder: '更换文件夹', dlDone: '已完成', dlFailed: '失败', dlCanceled: '已取消', dlDownloading: '下载中',
+    dlSaved: '已导出到', dlTapOpen: '打开', dlNow: '刚刚', dlNotifyTitle: '导出完成',
+    dlHourAgo: '小时前', dlDayAgo: '天前'
   },
   en: {
     unsplit: 'Exit split view', closePane: 'Close pane',
@@ -344,7 +348,11 @@ const EXTRA_UI = {
     cmdGitStatus: 'Show status', cmdGitUndo: 'Discard local changes', cmdGitLog: 'Recent commits',
     cmdGitForce: 'Force push', cmdGitRebase: 'Sync and rebase', cmdGitClean: 'Delete merged branches',
     cmdNodeInstall: 'Install from China mirror', cmdNodeCache: 'Clear cache', cmdNodeGlobal: 'List global packages',
-    cmdNodeNpx: 'Run with npx', cmdNodeElectron: 'Clear Electron cache'
+    cmdNodeNpx: 'Run with npx', cmdNodeElectron: 'Clear Electron cache',
+    downloads: 'Downloads', dlEmpty: 'No downloads yet', dlClear: 'Clear history', dlFolder: 'Export folder',
+    dlOpenFolder: 'Open folder', dlPickFolder: 'Change folder', dlDone: 'Done', dlFailed: 'Failed', dlCanceled: 'Canceled', dlDownloading: 'Downloading',
+    dlSaved: 'Exported to', dlTapOpen: 'Open', dlNow: 'just now', dlNotifyTitle: 'Export complete',
+    dlHourAgo: 'h ago', dlDayAgo: 'd ago'
   },
   de: {
     unsplit: 'Geteilte Ansicht beenden', closePane: 'Bereich schließen',
@@ -361,7 +369,11 @@ const EXTRA_UI = {
     cmdGitStatus: 'Status anzeigen', cmdGitUndo: 'Lokale Änderungen verwerfen', cmdGitLog: 'Letzte Commits',
     cmdGitForce: 'Force-Push', cmdGitRebase: 'Synchronisieren und rebasen', cmdGitClean: 'Zusammengeführte Branches löschen',
     cmdNodeInstall: 'Mit China-Mirror installieren', cmdNodeCache: 'Cache leeren', cmdNodeGlobal: 'Globale Pakete anzeigen',
-    cmdNodeNpx: 'Mit npx ausführen', cmdNodeElectron: 'Electron-Cache leeren'
+    cmdNodeNpx: 'Mit npx ausführen', cmdNodeElectron: 'Electron-Cache leeren',
+    downloads: 'Downloads', dlEmpty: 'Noch keine Downloads', dlClear: 'Verlauf löschen', dlFolder: 'Exportordner',
+    dlOpenFolder: 'Ordner öffnen', dlPickFolder: 'Ordner ändern', dlDone: 'Fertig', dlFailed: 'Fehlgeschlagen', dlCanceled: 'Abgebrochen', dlDownloading: 'Wird heruntergeladen',
+    dlSaved: 'Exportiert nach', dlTapOpen: 'Öffnen', dlNow: 'gerade eben', dlNotifyTitle: 'Export abgeschlossen',
+    dlHourAgo: 'Std. zuvor', dlDayAgo: 'Tagen zuvor'
   }
 };
 ['zh', 'en', 'de'].forEach(lang => Object.assign(I18N[lang].ui, EXTRA_UI[lang]));

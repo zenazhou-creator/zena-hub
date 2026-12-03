@@ -23,5 +23,12 @@ contextBridge.exposeInMainWorld('api', {
   winClose: () => ipcRenderer.invoke('win-close'),
   winIsMax: () => ipcRenderer.invoke('win-is-max'),
   getProxy: () => ipcRenderer.invoke('get-proxy'),
-  listUserTools: () => ipcRenderer.invoke('list-user-tools')
+  listUserTools: () => ipcRenderer.invoke('list-user-tools'),
+  getDownloads: () => ipcRenderer.invoke('get-downloads'),
+  clearDownloads: () => ipcRenderer.invoke('clear-downloads'),
+  getExportDir: () => ipcRenderer.invoke('get-export-dir'),
+  setExportDir: (dir) => ipcRenderer.invoke('set-export-dir', dir),
+  pickDir: () => ipcRenderer.invoke('pick-dir'),
+  openPath: (p) => ipcRenderer.invoke('open-path', p),
+  onDownload: (cb) => { ipcRenderer.on('download-event', (_e, data) => cb(data)); }
 });

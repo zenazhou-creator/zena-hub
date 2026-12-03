@@ -54,6 +54,84 @@ function toast(msg) {
   const el = $('#toast'); el.textContent = msg; el.classList.add('show');
   clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 1800);
 }
+
+/* ===== 导出下载：列表 / 进度 / 完成提示 ===== */
+let DOWNLOADS = [];
+let dlUnread = 0;
+function dlTime(ts) {
+  const diff = Date.now() - ts;
+  if (diff < 60000) return tr('dlNow') || '刚刚';
+  if (diff < 3600000) return Math.floor(diff / 60000) + ' min';
+  if (diff < 86400000) return Math.floor(diff / 3600000) + ' ' + (tr('dlHourAgo') || 'h ago');
+  return Math.floor(diff / 86400000) + ' ' + (tr('dlDayAgo') || 'd ago');
+}
+function dlState(s) {
+  return ({ done: tr('dlDone'), downloading: tr('dlDownloading'), canceled: tr('dlCanceled'), failed: tr('dlFailed'), choosing: tr('dlDownloading') })[s] || s;
+}
+function renderDownloads() {
+  const panel = $('#downloadPanel');
+  if (!panel) return;
+  if (!DOWNLOADS.length) {
+    panel.innerHTML = `<div class="dl-head"><b>${esc(tr('downloads'))}</b><button class="pmini" id="dlClear" style="display:none"></button></div>
+      <div class="dl-empty">${esc(tr('dlEmpty'))}</div>
+      <div class="dl-foot"><button class="pmini" id="dlFolder">${esc(tr('dlFolder'))}</button></div>`;
+  } else {
+    const rows = DOWNLOADS.slice().reverse().map(d => `
+      <div class="dl-item" data-id="${d.id}">
+        <div class="dl-ico ${d.state}">↓</div>
+        <div class="dl-meta"><b title="${esc(d.name)}">${esc(d.name)}</b>
+          <span>${esc(dlState(d.state))} · ${d.size ? (d.size / 1024).toFixed(1) + ' KB' : ''} · ${esc(dlTime(d.at))}</span>
+          ${d.state === 'downloading' ? '<div class="dl-bar"><i></i></div>' : ''}
+        </div>
+        <button class="dl-open" data-open="${esc(d.path || '')}" title="${esc(tr('dlOpenFolder'))}" ${d.path ? '' : 'disabled'}>↗</button>
+      </div>`).join('');
+    panel.innerHTML = `<div class="dl-head"><b>${esc(tr('downloads'))}</b><button class="pmini" id="dlClear">${esc(tr('dlClear'))}</button></div>
+      <div class="dl-list">${rows}</div>
+      <div class="dl-foot"><button class="pmini" id="dlFolder">${esc(tr('dlFolder'))}</button><button class="pmini" id="dlPickFolder">${esc(tr('dlPickFolder'))}</button></div>`;
+  }
+  const clear = $('#dlClear'); if (clear) clear.onclick = async () => { DOWNLOADS = []; await window.api.clearDownloads(); renderDownloads(); };
+  const folder = $('#dlFolder'); if (folder) folder.onclick = async () => { const dir = await window.api.getExportDir(); if (dir) window.api.openPath(dir); };
+  const pick = $('#dlPickFolder'); if (pick) pick.onclick = async () => {
+    const dir = await window.api.pickDir(); if (!dir) return;
+    await window.api.setExportDir(dir); toast(tr('dlFolder') + ': ' + dir);
+  };
+  panel.querySelectorAll('[data-open]').forEach(b => b.onclick = () => { if (b.dataset.open) window.api.openPath(b.dataset.open); });
+}
+function showExportToast(item) {
+  const box = $('#exportToast'); if (!box) return;
+  $('#exTitle').textContent = item.name;
+  $('#exPath').textContent = (tr('dlSaved') || '已导出到') + ': ' + (item.path || '');
+  box.classList.add('show');
+  clearTimeout(box._t); box._t = setTimeout(() => box.classList.remove('show'), 6000);
+}
+function bindDownloads() {
+  $('#downloadBtn').onclick = e => {
+    e.stopPropagation();
+    const p = $('#downloadPanel'), open = !p.classList.contains('open');
+    closeMenus(); p.classList.toggle('open', open);
+    if (open) { dlUnread = 0; $('#dlBadge').textContent = ''; }
+    renderDownloads();
+  };
+  $('#exClose').onclick = () => $('#exportToast').classList.remove('show');
+  $('#exOpen').onclick = () => { const box = $('#exportToast'); if (box._path) window.api.openPath(box._path); };
+  window.api.onDownload(ev => {
+    if (!ev) return;
+    if (ev.type === 'start' || ev.type === 'update') {
+      const i = DOWNLOADS.findIndex(x => x.id === ev.item.id);
+      if (i >= 0) DOWNLOADS[i] = ev.item; else DOWNLOADS.push(ev.item);
+      if (ev.type === 'update' && ev.item.state === 'done') {
+        $('#exportToast')._path = ev.item.path;
+        showExportToast(ev.item);
+        dlUnread++; $('#dlBadge').textContent = dlUnread > 9 ? '9+' : String(dlUnread);
+      }
+      renderDownloads();
+    } else if (ev.type === 'progress') {
+      const d = DOWNLOADS.find(x => x.id === ev.id);
+      if (d) { const bar = document.querySelector(`.dl-item[data-id="${ev.id}"] .dl-bar i`); if (bar && ev.size) bar.style.width = Math.min(100, ev.received / ev.size * 100) + '%'; }
+    }
+  });
+  window.api.getDownloads().then(list => { DOWNLOADS = Array.isArray(list) ? list : []; renderDownloads(); });
+}
 // 应用内输入弹窗，替代原生 prompt()，跟随主题与语言
 function showPrompt(title, fields) {
   return new Promise(resolve => {
@@ -168,6 +246,10 @@ function applyStaticText() {
   $('#addBtn').title = tr('addTool') || '添加工具';
   $('#langBtn').title = tr('langTitle');
   $('#themeBtn').title = tr('theme') || '皮肤';
+  $('#downloadBtn').title = tr('downloads') || '下载';
+  $('#exOpen').textContent = tr('dlTapOpen') || '打开';
+  $('#exTitle').textContent = tr('dlNotifyTitle') || '导出完成';
+  renderDownloads();
   $('#promptOk').textContent = tr('btnSave');
   $('#promptCancel').textContent = tr('btnCancel');
 }
@@ -175,6 +257,7 @@ function bindStatic() {
   $('#search').oninput = e => { keyword = e.target.value.trim().toLowerCase(); render(); };
   $('#addBtn').onclick = e => { e.stopPropagation(); const m = $('#addMenu'), open = !m.classList.contains('open'); closeMenus(); m.classList.toggle('open', open); };
   $('#splitBtn').onclick = splitPane;
+  bindDownloads();
   $('#langBtn').onclick = e => { e.stopPropagation(); const m = $('#langMenu'), open = !m.classList.contains('open'); closeMenus(); m.classList.toggle('open', open); };
   $('#themeBtn').onclick = e => { e.stopPropagation(); const m = $('#themeMenu'), open = !m.classList.contains('open'); closeMenus(); m.classList.toggle('open', open); };
   document.addEventListener('click', e => { if (!e.target.closest('.tb-menu-wrap') && !e.target.closest('#ctxMenu')) closeMenus(); });

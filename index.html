@@ -15,6 +15,10 @@
     <div class="tb-search"><span class="tb-search-ico">⌕</span><input id="search" type="text"></div>
     <button id="splitBtn" class="tb-ico" title="分屏">▥</button>
     <div class="tb-menu-wrap">
+      <button id="downloadBtn" class="tb-ico" title="下载">↓<span id="dlBadge" class="dl-badge"></span></button>
+      <div id="downloadPanel" class="dl-panel"></div>
+    </div>
+    <div class="tb-menu-wrap">
       <button id="addBtn" class="tb-ico add" title="添加工具">+</button>
       <div id="addMenu" class="tb-menu"></div>
     </div>
@@ -83,6 +87,7 @@
 </div>
 <div id="ctxMenu" class="ctx-menu"></div>
 <div id="toast" class="toast"></div>
+<div id="exportToast" class="export-toast"><span class="ex-ico">↓</span><div class="ex-body"><b id="exTitle"></b><span id="exPath"></span></div><button id="exOpen" class="pmini"></button><button id="exClose" class="ex-x">×</button></div>
 <script src="i18n.js"></script>
 <script src="icons.js"></script>
 <script src="renderer.js"></script>

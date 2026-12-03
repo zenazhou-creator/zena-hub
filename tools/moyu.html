@@ -17,7 +17,10 @@ h2{font-size:15px;margin:0 0 10px;color:var(--mu);font-weight:600}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .mu{color:var(--mu);font-size:13px}
 input,button{font:inherit;color:inherit}
-input[type=time],input[type=text],input[type=number]{background:transparent;border:1px solid var(--bd);border-radius:8px;padding:6px 10px}
+input[type=time],input[type=text],input[type=number],select{background:transparent;border:1px solid var(--bd);border-radius:8px;padding:6px 10px}
+.time-pick{display:inline-flex;align-items:center;gap:2px}
+.time-pick select{background:var(--card);color:var(--tx);padding:6px 4px;cursor:pointer;min-width:52px}
+.tp-colon{color:var(--mu)}
 input[type=text]{flex:1;min-width:120px}
 button{background:var(--ac);color:#fff;border:0;border-radius:8px;padding:7px 14px;cursor:pointer}
 button.ghost{background:transparent;color:var(--tx);border:1px solid var(--bd)}
@@ -67,7 +70,7 @@ li span.x{cursor:pointer;color:var(--mu)}
 
 <section class="card">
   <h2>Today's clock-in · Countdown to off-work</h2>
-  <div class="row"><input type="time" id="inT"><button id="nowBtn" class="ghost">Clock in now</button><span class="mu">Flexible hours · 12:30–14:00 lunch not counted · 8h per day</span></div>
+  <div class="row"><span class="time-pick"><select id="inH" aria-label="Hour"></select><span class="tp-colon">:</span><select id="inM" aria-label="Minute"></select></span><button id="nowBtn" class="ghost">Clock in now</button><span class="mu">Flexible hours · 12:30–14:00 lunch not counted · 8h per day</span></div>
   <div class="big" id="cd">--:--:--</div>
   <div class="sub" id="offInfo">Clock in first and I'll work out when you can leave</div>
   <div class="bar"><i id="fill"></i><b id="fishE">🐟</b></div>
@@ -127,6 +130,13 @@ function save(){try{localStorage.setItem(LS,JSON.stringify(db))}catch(e){}}
 function key(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
 function toMin(h){const a=h.split(':').map(Number);return a[0]*60+a[1]}
 function hm(m){m=Math.round(m);return pad(Math.floor(m/60)%24)+':'+pad(m%60)}
+// 时间选择：原生 select，避免 Electron iframe 里 input[type=time] 面板不弹
+const HS=$('#inH'),MS=$('#inM');
+for(let i=0;i<24;i++)HS.add(new Option(pad(i),pad(i)));
+for(let i=0;i<60;i++)MS.add(new Option(pad(i),pad(i)));
+function setClockIn(v){if(!v||!/^\d{1,2}:\d{2}$/.test(v))return;const a=v.split(':');HS.value=pad(+a[0]);MS.value=pad(+a[1])}
+function getClockIn(){return HS.value+':'+MS.value}
+function clockInEditing(){return document.activeElement===HS||document.activeElement===MS}
 function dur(sec){sec=Math.max(0,Math.round(sec));return Math.floor(sec/3600)+'h'+pad(Math.floor(sec%3600/60))+'m'}
 function hms(sec){sec=Math.max(0,Math.floor(sec));return pad(Math.floor(sec/3600))+':'+pad(Math.floor(sec%3600/60))+':'+pad(sec%60)}
 // Off-work time: accumulate 8h of work from clock-in, skipping lunch
@@ -139,7 +149,7 @@ function sessSum(r,t){return(r.ss||[]).filter(x=>x.t===t).reduce((a,x)=>a+(x.e-x
 function tick(){
   const now=new Date(),k=key(now),r=db.days[k]||{};
   const ns=now.getHours()*3600+now.getMinutes()*60+now.getSeconds();
-  if(document.activeElement!==$('#inT'))$('#inT').value=r.in||'';
+  if(!clockInEditing())setClockIn(r.in||'');
   let rem=null,pct=0,msg='Clock in first ☕',net=0;
   if(r.in){
     const im=toMin(r.in),off=offMin(im);
@@ -212,8 +222,8 @@ function renderLog(){
   $('#log').innerHTML=ks.map(k=>{const r=db.days[k];return '<li><span>'+k.slice(5)+'</span><span>💼 '+dur(sessSum(r,'w'))+' · 🐟 '+dur(sessSum(r,'f'))+'</span></li>'}).join('')||'<li class="mu">Nothing logged this month yet</li>'}
 function render(){renderTimer();renderLog();renderQuota();tick()}
 
-$('#inT').addEventListener('change',e=>{if(e.target.value){day(key(new Date())).in=e.target.value;save();render()}});
-$('#nowBtn').onclick=()=>{const n=new Date();day(key(n)).in=pad(n.getHours())+':'+pad(n.getMinutes());save();render()};
+[HS,MS].forEach(s=>s.addEventListener('change',()=>{day(key(new Date())).in=getClockIn();save();render()}));
+$('#nowBtn').onclick=()=>{const n=new Date();day(key(n)).in=pad(n.getHours())+':'+pad(n.getMinutes());save();setClockIn(day(key(n)).in);render()};
 $('#outBtn').onclick=()=>{const r=day(key(new Date())),n=new Date();if(r.out)delete r.out;else r.out=pad(n.getHours())+':'+pad(n.getMinutes());save();render()};
 $('#seg').onclick=e=>{const t=e.target.dataset.t;if(!t)return;type=t;[...$('#seg').children].forEach(b=>b.className=b.dataset.t===t?'act'+(t==='f'?' f':''):'')};
 $('#tBtn').onclick=()=>{
