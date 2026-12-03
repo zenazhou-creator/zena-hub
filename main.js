@@ -7,9 +7,15 @@ const http = require('http');
 let win;
 
 function createWindow() {
+  let bounds = { x: undefined, y: undefined, width: 1340, height: 880, maximized: false };
+  try {
+    const u = JSON.parse(fs.readFileSync(userDataPath(), 'utf-8'));
+    if (u.bounds && typeof u.bounds.width === 'number') bounds = { ...bounds, ...u.bounds };
+  } catch {}
   win = new BrowserWindow({
-    width: 1340,
-    height: 880,
+    x: bounds.x, y: bounds.y,
+    width: bounds.width,
+    height: bounds.height,
     minWidth: 980,
     minHeight: 640,
     title: 'Zena Hub',
@@ -22,7 +28,20 @@ function createWindow() {
       webviewTag: true
     }
   });
+  if (bounds.maximized) win.maximize();
   win.loadFile('index.html');
+  const saveBounds = () => {
+    try {
+      const p = userDataPath();
+      let u = {};
+      try { u = JSON.parse(fs.readFileSync(p, 'utf-8')); } catch {}
+      u.bounds = { ...win.getBounds(), maximized: win.isMaximized() };
+      fs.writeFileSync(p, JSON.stringify(u, null, 2), 'utf-8');
+    } catch {}
+  };
+  win.on('close', saveBounds);
+  win.on('maximize', saveBounds);
+  win.on('unmaximize', saveBounds);
 }
 
 app.whenReady().then(() => {
@@ -96,6 +115,17 @@ ipcMain.handle('fetch-meta', async (_e, url) => {
     try { meta.icon = new URL(meta.icon, r.finalUrl).href; } catch { meta.icon = ''; }
   }
   return meta;
+});
+
+ipcMain.handle('pick-open-path', async () => {
+  const r = await dialog.showOpenDialog(win, {
+    title: '导入数据', properties: ['openFile'],
+    filters: [{ name: 'JSON', extensions: ['json'] }]
+  });
+  return r.canceled ? null : r.filePaths[0];
+});
+ipcMain.handle('read-file', (_e, filePath) => {
+  try { return fs.readFileSync(filePath, 'utf-8'); } catch { return null; }
 });
 
 ipcMain.handle('pick-save-path', async (_e, opts = {}) => {

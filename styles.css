@@ -168,6 +168,27 @@ input, textarea { user-select: text; }
 .field-note label { display: block; font-size: 10.5px; color: var(--muted); margin-bottom: 4px; }
 .field-note textarea { width: 100%; min-height: 65px; padding: 7px; border: 1px solid var(--line); border-radius: 6px; font-size: 11.5px; font-family: inherit; background: var(--panel); color: var(--ink); }
 iframe, webview { width: 100%; height: 100%; border: none; background: var(--panel); }
+.use-n { font-size: 9.5px; color: var(--accent-deep); background: var(--soft); padding: 1px 5px; border-radius: 4px; flex: none; }
+
+/* 在线服务加载 / 失败提示 */
+.webview-wrap { width: 100%; height: 100%; position: relative; }
+.webview-wrap webview { position: absolute; inset: 0; }
+.webv-loading { position: absolute; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: var(--panel); color: var(--muted); font-size: 11.5px; }
+.webv-spin { width: 20px; height: 20px; border: 2px solid var(--soft); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.webv-fail { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.webv-fail .pmini { min-width: 90px; }
+
+/* 速记 */
+.memo-item { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; background: var(--panel); }
+.memo-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.memo-head b { font-size: 12px; }
+.memo-head span { font-size: 10px; color: var(--faint); }
+.memo-body { white-space: pre-wrap; font-size: 11.5px; color: var(--muted); margin: 6px 0; line-height: 1.6; }
+.memo-actions { display: flex; gap: 6px; }
+.memo-editor { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+.memo-editor input { padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; font-size: 11.5px; background: var(--panel); color: var(--ink); }
+.memo-editor textarea { min-height: 90px !important; }
 
 .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(14px); background: var(--ink); color: var(--bg); padding: 7px 14px; border-radius: 6px; opacity: 0; pointer-events: none; transition: .2s; font-size: 11.5px; z-index: 80; }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }

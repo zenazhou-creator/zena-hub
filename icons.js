@@ -29,21 +29,22 @@ const ICON_PATHS = {
 
 const NAV_ICONS = {
   '全部': 'grid', '收藏': 'star', '内置离线': 'grid', '在线服务': 'globe',
-  '代码片段': 'code', '我的笔记': 'note',
+  '代码片段': 'code', '我的笔记': 'note', '最近使用': 'refresh', '常用置顶': 'star',
   '链接与 UTM': 'link', 'SEO 与分析': 'chart', '文章与图片': 'image',
-  '邮件模板': 'mail', '红人工具': 'play', '素材与娱乐': 'spark', '代码片段类': 'code'
+  '邮件模板': 'mail', '红人工具': 'play', '代码片段类': 'code',
+  'AI 素材': 'spark', '摸鱼与生活': 'fish', '我的空间': 'note'
 };
 
 const TOOL_ICONS = {
-  utm: 'link', track: 'link', batchopen: 'folder', gistcdn: 'code',
+  utm: 'link', gautm: 'link', track: 'link', batchopen: 'folder', gistcdn: 'code',
   sitemap: 'globe', gsearch: 'search', ga4regex: 'chart', videorank: 'chart',
-  'video views': 'play', ximpression: 'chart', datastudio: 'chart', chanid: 'search',
+  videoviews: 'play', ximpression: 'chart', datastudio: 'chart', chanid: 'search',
   zenatool: 'doc', imggroup: 'image', picturecode: 'code', rename: 'folder',
   bilder: 'eye', copytable: 'grid', extractimg: 'image', webp2jpg: 'image',
-  pickcolor: 'palette', 'creator mail': 'mail', blogmail: 'mail', skill: 'tool',
+  pickcolor: 'palette', creatormail: 'mail', blogmail: 'mail', skill: 'tool',
   finder: 'search', ytdownload: 'down', importrange: 'doc', cmdcheck: 'check',
   lofi: 'music', destroy: 'spark', town: 'spark', moyu: 'fish', pose: 'image',
-  costume: 'image', notes: 'note', recipe: 'doc', translate: 'globe'
+  costume: 'image', notes: 'note', recipe: 'doc', translate: 'globe', memos: 'note'
 };
 
 function svgIcon(name, cls = '') {

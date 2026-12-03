@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>短链 / 跟踪链接工具集</title>
+<style>
+body{padding:20px;max-width:820px;margin:0 auto;font-family:inherit}
+h1{font-size:16px;font-weight:600;margin-bottom:4px}
+.sub{opacity:.7;font-size:12px;margin-bottom:16px}
+input{width:100%;padding:9px 11px;margin-bottom:12px;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.item{border:1px solid var(--zena-line,#E4E0EC);border-radius:9px;padding:13px;display:flex;flex-direction:column;gap:8px}
+.item b{font-size:13px}
+.item span{font-size:11px;opacity:.65;line-height:1.5}
+.row{display:flex;gap:6px}
+button{flex:1;font-size:11px}
+</style></head><body>
+<h1>短链 / 跟踪链接工具集</h1>
+<div class="sub">输入原始网址，一键带参跳转对应服务；也可直接复制备用。</div>
+<input id="u" placeholder="粘贴要缩短 / 跟踪的网址，例如 https://example.com/page?utm_source=..." />
+<div class="grid" id="grid"></div>
+<script>
+var services=[
+ ['Cutt.ly','https://cutt.ly/','短链 + QR + 分析'],
+ ['Goo.su','https://goo.su/','俄区短链服务'],
+ ['reurl','https://reurl.cc/main/en','短链 + 点击统计'],
+ ['X.gd','https://x.gd/','日文短链服务'],
+ ['tr.ee','https://tr.ee/','社交短链 + 分析'],
+ ['GA URL Builder','https://ga-dev-tools.google/campaign-url-builder/','官方 UTM 生成器'],
+ ['AMZ123 批量打开','https://www.amz123.com/tools-piliang','一次打开多个网址']
+];
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+document.getElementById('grid').innerHTML=services.map(function(s){
+ return '<div class="item" data-zena-skip><b>'+esc(s[0])+'</b><span>'+esc(s[2])+'</span>'+
+ '<div class="row"><button data-open="'+esc(s[1])+'">打开</button><button data-copy="'+esc(s[1])+'">复制链接</button></div></div>'
+}).join('');
+document.querySelectorAll('[data-open]').forEach(function(b){b.onclick=function(){
+ var u=document.getElementById('u').value.trim();var base=b.dataset.open;
+ window.open(base+(u?'':'') ,'_blank','noopener');
+}});
+document.querySelectorAll('[data-copy]').forEach(function(b){b.onclick=function(){
+ var t=b.dataset.copy;
+ var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();
+ b.textContent='已复制';var self=b;setTimeout(function(){self.textContent='复制链接'},1200);
+}});
+</script></body></html>

@@ -1,8 +1,12 @@
 const I18N = {
   zh: {
+    cats: {
+      '链接与 UTM': '链接与 UTM', 'SEO 与分析': 'SEO 与分析', '文章与图片': '文章与图片', '邮件模板': '邮件模板', '红人工具': '红人工具', '代码片段': '代码片段', 'AI 素材': 'AI 素材', '摸鱼与生活': '摸鱼与生活', '我的空间': '我的空间'
+    },
     ui: {
       brandSub: '个人工具工作台', search: '搜索工具 / 标签', all: '全部', fav: '收藏',
-      home: '工作台', export: '导出数据', version: 'v1.3 · 三语版',
+      importData: '导入数据', recent: '最近使用', frequent: '常用置顶', catRecent: '最近打开的工具', catFrequent: '按打开次数排序', toastImported: '数据已导入', toastImportFail: '文件格式不正确', toastNoRecent: '还没有打开记录', loadFail: '加载失败', retry: '重试', loading: '加载中…', emptyMemo: '还没有速记', newMemo: '新建速记', memoTitle: '标题', memoBody: '内容', memoSave: '保存', memoDelete: '删除', memoTip: '速记保存在本地，不会上传',
+      home: '工作台', export: '导出数据', version: 'v1.4 · 三语版',
       groupWork: '工作区', groupTopic: '按主题', groupSource: '按来源',
       split: '分屏', theme: '皮肤', splitPane: '分屏对比', emptyPane: '空面板', emptyPaneHint: '点击顶部标签，在此面板打开工具', toastFirstOpen: '请先打开一个工具', fav: '收藏',
       srcLocal: '内置离线', srcOnline: '在线服务', srcCode: '代码片段', srcNote: '我的笔记',
@@ -32,6 +36,8 @@ const I18N = {
       }
     },
     tools: {
+      gautm: ['Google UTM 生成器', 'Google 官方 campaign URL builder'],
+      memos: ['我的速记', '多条速记，本地保存'],
       utm: ['UTM 生成', '生成带 UTM 参数的追踪链接'],
       track: ['跟踪链接 / 短链工具集', '短链与跟踪链接工具入口汇总'],
       batchopen: ['网址批量打开工具', '一次打开多个网址做批量检查'],
@@ -40,11 +46,11 @@ const I18N = {
       gsearch: ['Google 高级搜索关键字', '构造 Google 高级搜索语句'],
       ga4regex: ['GA4 正则匹配式统计', 'GA4 正则表达式匹配与统计'],
       videorank: ['频道热门播放排行评估', '评估频道视频播放排行'],
-      'video views': ['视频链接查询播放量统计', '按链接查询视频播放量'],
+      videoviews: ['视频链接查询播放量统计', '按链接查询视频播放量'],
       ximpression: ['自动抓取 X Impression 统计', '抓取 X 推文展示量并导出'],
       datastudio: ['Looker Studio 数据看板', '可视化数据报表看板'],
       chanid: ['Find YouTube Channel ID', '查找 YouTube 频道 ID'],
-      zenatool: ['文章模块 de es / 模块替换', '文章模块语言变体与替换'],
+      zenatool: ['文章模块 / 模块替换', '文章模块语言变体与替换'],
       imggroup: ['文章图片分组 / 图片替换', '文章图片批量分组与替换'],
       picturecode: ['图片代码结构 / 优化新增图片', '生成图片 HTML 代码结构'],
       rename: ['文件命名 / 文章图片命名', '批量重命名文章图片'],
@@ -53,7 +59,7 @@ const I18N = {
       extractimg: ['提取图片', '从页面批量提取图片'],
       webp2jpg: ['官号封面 / WebP 转 JPG', 'WebP 图片转 JPG 格式'],
       pickcolor: ['吸管取色器', '屏幕取色与色值复制'],
-      'creator mail': ['红人邮件（合作邀请）', '红人合作邀请邮件模板'],
+      creatormail: ['红人邮件（合作邀请）', '红人合作邀请邮件模板'],
       blogmail: ['博客邮件', '博客合作邮件模板'],
       skill: ['合作需求 Skill', '合作邮件与 Brief 生成技能'],
       finder: ['YouTube Creator Finder', '按主题查找 YouTube 红人'],
@@ -72,9 +78,13 @@ const I18N = {
     }
   },
   en: {
+    cats: {
+      '链接与 UTM': 'Links & UTM', 'SEO 与分析': 'SEO & Analytics', '文章与图片': 'Articles & Images', '邮件模板': 'Email templates', '红人工具': 'Creator tools', '代码片段': 'Code snippets', 'AI 素材': 'AI assets', '摸鱼与生活': 'Fun & life', '我的空间': 'My space'
+    },
     ui: {
       brandSub: 'Personal toolkit', search: 'Search tools / tags', all: 'All', fav: 'Starred',
-      home: 'Workspace', export: 'Export data', version: 'v1.3 · Trilingual',
+      importData: 'Import data', recent: 'Recent', frequent: 'Most used', catRecent: 'Recently opened tools', catFrequent: 'Sorted by usage', toastImported: 'Data imported', toastImportFail: 'Invalid file format', toastNoRecent: 'No history yet', loadFail: 'Failed to load', retry: 'Retry', loading: 'Loading…', emptyMemo: 'No memos yet', newMemo: 'New memo', memoTitle: 'Title', memoBody: 'Content', memoSave: 'Save', memoDelete: 'Delete', memoTip: 'Memos are saved locally, never uploaded',
+      home: 'Workspace', export: 'Export data', version: 'v1.4 · Trilingual',
       groupWork: 'Workspace', groupTopic: 'By topic', groupSource: 'By source',
       split: 'Split view', theme: 'Theme', splitPane: 'Split compare', emptyPane: 'Empty pane', emptyPaneHint: 'Click a tab above to open a tool here', toastFirstOpen: 'Open a tool first', fav: 'Star',
       srcLocal: 'Built-in offline', srcOnline: 'Online', srcCode: 'Code', srcNote: 'My notes',
@@ -104,6 +114,8 @@ const I18N = {
       }
     },
     tools: {
+      gautm: ['Google UTM builder', 'Official Google campaign URL builder'],
+      memos: ['My memos', 'Multiple notes saved locally'],
       utm: ['UTM generator', 'Build tracking links with UTM parameters'],
       track: ['Tracking / short link tools', 'Collection of short link and tracking tools'],
       batchopen: ['Batch URL opener', 'Open multiple URLs at once for bulk checks'],
@@ -112,11 +124,11 @@ const I18N = {
       gsearch: ['Google advanced search', 'Build Google advanced search queries'],
       ga4regex: ['GA4 regex statistics', 'Regex matching and stats for GA4'],
       videorank: ['Channel video rank evaluator', 'Evaluate channel video view rankings'],
-      'video views': ['Video view counter', 'Check view counts by video URL'],
+      videoviews: ['Video view counter', 'Check view counts by video URL'],
       ximpression: ['X impression scraper', 'Scrape X post impressions and export'],
       datastudio: ['Looker Studio dashboard', 'Data visualization dashboard'],
       chanid: ['Find YouTube Channel ID', 'Look up a YouTube channel ID'],
-      zenatool: ['Article module de es / replace', 'Article language variants and replacements'],
+      zenatool: ['Article module / replace', 'Article language variants and replacements'],
       imggroup: ['Article image grouping', 'Batch group and replace article images'],
       picturecode: ['Image HTML structure', 'Generate image HTML code structure'],
       rename: ['File / image renaming', 'Batch rename article images'],
@@ -125,7 +137,7 @@ const I18N = {
       extractimg: ['Image extractor', 'Batch extract images from pages'],
       webp2jpg: ['Cover / WebP to JPG', 'Convert WebP images to JPG'],
       pickcolor: ['Color picker', 'Screen color picker and hex copy'],
-      'creator mail': ['Creator outreach email', 'Creator collaboration invitation template'],
+      creatormail: ['Creator outreach email', 'Creator collaboration invitation template'],
       blogmail: ['Blog outreach email', 'Blog collaboration email template'],
       skill: ['Collaboration skill', 'Outreach email and brief generator'],
       finder: ['YouTube Creator Finder', 'Find YouTube creators by topic'],
@@ -144,9 +156,13 @@ const I18N = {
     }
   },
   de: {
+    cats: {
+      '链接与 UTM': 'Links & UTM', 'SEO 与分析': 'SEO & Analyse', '文章与图片': 'Artikel & Bilder', '邮件模板': 'E-Mail-Vorlagen', '红人工具': 'Creator-Tools', '代码片段': 'Codeschnipsel', 'AI 素材': 'KI-Assets', '摸鱼与生活': 'Spaß & Alltag', '我的空间': 'Mein Bereich'
+    },
     ui: {
       brandSub: 'Persönliches Werkzeugset', search: 'Werkzeuge / Tags suchen', all: 'Alle', fav: 'Favoriten',
-      home: 'Arbeitsbereich', export: 'Daten exportieren', version: 'v1.3 · Dreisprachig',
+      importData: 'Daten importieren', recent: 'Zuletzt', frequent: 'Häufig', catRecent: 'Kürzlich geöffnete Werkzeuge', catFrequent: 'Nach Nutzung sortiert', toastImported: 'Daten importiert', toastImportFail: 'Ungültiges Dateiformat', toastNoRecent: 'Noch kein Verlauf', loadFail: 'Laden fehlgeschlagen', retry: 'Erneut versuchen', loading: 'Lädt…', emptyMemo: 'Noch keine Notizen', newMemo: 'Neue Notiz', memoTitle: 'Titel', memoBody: 'Inhalt', memoSave: 'Speichern', memoDelete: 'Löschen', memoTip: 'Notizen bleiben lokal und werden nie hochgeladen',
+      home: 'Arbeitsbereich', export: 'Daten exportieren', version: 'v1.4 · Dreisprachig',
       groupWork: 'Arbeitsbereich', groupTopic: 'Nach Thema', groupSource: 'Nach Quelle',
       split: 'Geteilt', theme: 'Design', splitPane: 'Vergleich', emptyPane: 'Leerer Bereich', emptyPaneHint: 'Oben ein Tab wählen, um ein Werkzeug zu öffnen', toastFirstOpen: 'Zuerst ein Werkzeug öffnen', fav: 'Favorit',
       srcLocal: 'Integriert offline', srcOnline: 'Online', srcCode: 'Code', srcNote: 'Meine Notizen',
@@ -176,6 +192,8 @@ const I18N = {
       }
     },
     tools: {
+      gautm: ['Google UTM-Generator', 'Offizieller Google Campaign-URL-Builder'],
+      memos: ['Meine Notizen', 'Mehrere Notizen, lokal gespeichert'],
       utm: ['UTM-Generator', 'Tracking-Links mit UTM-Parametern erzeugen'],
       track: ['Tracking- / Kurzlink-Tools', 'Sammlung von Kurzlink- und Tracking-Tools'],
       batchopen: ['URL-Batch-Öffner', 'Mehrere URLs gleichzeitig öffnen'],
@@ -184,11 +202,11 @@ const I18N = {
       gsearch: ['Google-Suche erweitert', 'Google-Suchanfragen konstruieren'],
       ga4regex: ['GA4-Regex-Statistik', 'Regex-Matching und Statistik für GA4'],
       videorank: ['Video-Rangbewertung', 'Aufruf-Rangliste eines Kanals bewerten'],
-      'video views': ['Videoaufrufe abfragen', 'Aufrufe pro Video-URL abfragen'],
+      videoviews: ['Videoaufrufe abfragen', 'Aufrufe pro Video-URL abfragen'],
       ximpression: ['X-Impression-Scraper', 'X-Impressionen erfassen und exportieren'],
       datastudio: ['Looker Studio Dashboard', 'Datenvisualisierungs-Dashboard'],
       chanid: ['YouTube-Kanal-ID finden', 'YouTube-Kanal-ID nachschlagen'],
-      zenatool: ['Artikelmodul de es / ersetzen', 'Sprachvarianten und Ersetzungen für Artikel'],
+      zenatool: ['Artikelmodul / ersetzen', 'Sprachvarianten für Artikel'],
       imggroup: ['Artikelbilder gruppieren', 'Artikelbilder批量 gruppieren und ersetzen'],
       picturecode: ['Bild-HTML-Struktur', 'HTML-Codestruktur für Bilder erzeugen'],
       rename: ['Datei- / Bildumbenennung', 'Artikelbilder批量 umbenennen'],
@@ -197,7 +215,7 @@ const I18N = {
       extractimg: ['Bilder extrahieren', 'Bilder批量 von Seiten extrahieren'],
       webp2jpg: ['Cover / WebP zu JPG', 'WebP-Bilder in JPG umwandeln'],
       pickcolor: ['Farbpicker', 'Bildschirmfarbe wählen und kopieren'],
-      'creator mail': ['Creator-E-Mail', 'Vorlage für Kooperationsanfragen'],
+      creatormail: ['Creator-E-Mail', 'Vorlage für Kooperationsanfragen'],
       blogmail: ['Blog-E-Mail', 'Vorlage für Blog-Kooperationen'],
       skill: ['Kooperations-Skill', 'E-Mail- und Brief-Generator'],
       finder: ['YouTube Creator Finder', 'YouTube-Creators nach Thema finden'],
@@ -287,6 +305,10 @@ function t(key, lang = getLang()) {
   let v = I18N[lang].ui;
   for (const k of keys) v = v && v[k];
   return v === undefined ? (I18N.zh.ui[key] || key) : v;
+}
+function tc(cat, lang = getLang()) {
+  const m = I18N[lang].cats || {};
+  return m[cat] || (I18N.zh.cats || {})[cat] || cat;
 }
 function tt(id, field = 0, lang = getLang()) {
   const v = I18N[lang].tools[id];

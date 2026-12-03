@@ -1,4 +1,4 @@
-let DATA, USER = { favorites: [], notes: {} };
+let DATA, USER = { favorites: [], notes: {}, usage: {}, memos: [], tabs: null, panes: null };
 let currentCat = '全部', keyword = '';
 let LANG = getLang(), THEME = 'lilac';
 let INJECT_JS = '', injectDict = {};
@@ -15,6 +15,13 @@ const THEME_LABEL = {
   en: { lilac: 'Lilac (default)', dopamine: 'Dopamine', mono: 'Mono', cny: 'CNY red' },
   de: { lilac: 'Flieder (Standard)', dopamine: 'Dopamin', mono: 'Schwarz/Weiß', cny: 'Neujahr rot' }
 };
+// 与 styles.css / inject-theme.js 对应的主题变量，用于穿透到工具页 iframe
+const THEME_VARS = {
+  lilac:    { bg:'#FAF9FC', panel:'#FFFFFF', line:'#E4E0EC', ink:'#3B3745', muted:'#7A7488', primary:'#8574A8', deep:'#6D5C90', soft:'#EDE9F5' },
+  dopamine: { bg:'#FFFBF0', panel:'#FFFFFF', line:'#F0E1B8', ink:'#3E3324', muted:'#8B7959', primary:'#F0729E', deep:'#D95483', soft:'#FFE3EE' },
+  mono:     { bg:'#FFFFFF', panel:'#FFFFFF', line:'#DEDEDE', ink:'#1A1A1A', muted:'#6B6B6B', primary:'#3D3D3D', deep:'#111111', soft:'#EDEDED' },
+  cny:      { bg:'#FFF9F3', panel:'#FFFEFA', line:'#EBD0BF', ink:'#4A251C', muted:'#9A6150', primary:'#C7362C', deep:'#A82A22', soft:'#F9DED3' }
+};
 
 function tr(key) { return t(key, LANG); }
 function nameOf(item) { return tt(item.id, 0, LANG) || item.name; }
@@ -25,14 +32,15 @@ function descOf(item) {
 function srcOf(item) {
   if (item.mode === 'local') return 'local';
   if (item.mode === 'online') return 'online';
-  if (item.type === 'code') return 'code';
+  if (item.type === 'code' || item.type === 'memo') return 'code';
   return 'note';
 }
 function catName(c) {
   const srcKeys = { '__src_local': 'srcLocal', '__src_online': 'srcOnline', '__src_code': 'srcCode', '__src_note': 'srcNote' };
   if (srcKeys[c]) return tr(srcKeys[c]);
-  const trKey = { '全部': 'all', '收藏': 'fav' }[c];
-  return trKey ? tr(trKey) : c;
+  const trKey = { '全部': 'all', '收藏': 'fav', '__recent': 'recent', '__frequent': 'frequent' }[c];
+  if (trKey) return tr(trKey);
+  return tc(c, LANG);
 }
 function toast(msg) {
   const el = $('#toast'); el.textContent = msg; el.classList.add('show');
@@ -43,16 +51,40 @@ async function init() {
   DATA = await window.api.getData();
   INJECT_JS = await window.api.getInject();
   injectDict = await window.api.getDict();
-  try { USER = await window.api.loadUserData(); } catch { USER = { favorites: [], notes: {} }; }
-  if (!USER.favorites) USER.favorites = [];
-  if (!USER.notes) USER.notes = {};
+  try { USER = await window.api.loadUserData(); } catch { USER = {}; }
+  USER = USER || {};
+  if (!Array.isArray(USER.favorites)) USER.favorites = [];
+  if (!USER.notes || typeof USER.notes !== 'object') USER.notes = {};
+  if (!USER.usage || typeof USER.usage !== 'object') USER.usage = {};
+  if (!Array.isArray(USER.memos)) USER.memos = [];
   if (USER.lang && LANGS.includes(USER.lang)) LANG = USER.lang;
   if (USER.theme && THEMES.includes(USER.theme)) THEME = USER.theme;
+  // 恢复上次打开的标签与分屏
+  if (Array.isArray(USER.tabs) && USER.tabs.length) {
+    tabs = USER.tabs.filter(x => x === 'home' || DATA.items.some(i => i.id === x))
+      .map(id => ({ id, item: DATA.items.find(i => i.id === id) || null }));
+    if (!tabs.some(x => x.id === 'home')) tabs.unshift({ id: 'home', item: null });
+  }
+  if (Array.isArray(USER.panes) && USER.panes.length && USER.panes.length <= 3) {
+    panes = USER.panes.filter(p => p && p.id && (!p.itemId || DATA.items.some(i => i.id === p.itemId)));
+    if (!panes.length) panes = [{ id: 'p1', itemId: null }];
+  }
+  if (!panes.some(p => p.id === activePane)) activePane = panes[0].id;
   applyTheme(); setLang(LANG);
   bindStatic(); applyStaticText();
   renderLangMenu(); renderThemeMenu(); renderTabs(); renderNav(); render();
+  if (tabs.length > 1) {
+    $('#homeView').classList.remove('active'); $('#toolView').classList.add('active');
+    renderWorkspace();
+  }
 }
-function saveUser() { window.api.saveUserData(USER); }
+function saveUser() {
+  try {
+    USER.tabs = tabs.map(x => x.id);
+    USER.panes = panes.map(p => ({ id: p.id, itemId: p.itemId || null, ratio: p.ratio || null }));
+  } catch {}
+  window.api.saveUserData(USER);
+}
 function applyTheme() { document.documentElement.setAttribute('data-theme', THEME); }
 function closeMenus() { $('#langMenu').classList.remove('open'); $('#themeMenu').classList.remove('open'); }
 
@@ -61,9 +93,11 @@ function renderLangMenu() {
   $('#langMenu').innerHTML = LANGS.map(l =>
     `<button data-lang="${l}" class="${l === LANG ? 'active' : ''}">${LANG_LABEL[l]} · ${({ zh: '中文', en: 'English', de: 'Deutsch' })[l]}</button>`).join('');
   document.querySelectorAll('#langMenu button').forEach(b => b.onclick = () => {
+    const old = LANG;
     LANG = b.dataset.lang; USER.lang = LANG; setLang(LANG); saveUser();
     closeMenus(); renderLangMenu(); renderThemeMenu(); applyStaticText(); renderNav(); renderTabs(); render();
-    panes.forEach(p => { if (p.itemId) renderPaneContent(p); });
+    // 不重建面板，避免丢失工具页里已填的内容；只更新注入层的语言
+    updateFramesLang(old, LANG);
     toast(LANG === 'zh' ? '已切换为中文' : LANG === 'en' ? 'Switched to English' : 'Auf Deutsch umgestellt');
   });
 }
@@ -73,6 +107,7 @@ function renderThemeMenu() {
   document.querySelectorAll('#themeMenu button').forEach(b => b.onclick = () => {
     THEME = b.dataset.theme; USER.theme = THEME; saveUser();
     applyTheme(); closeMenus(); renderThemeMenu();
+    updateFramesTheme();
     toast(LANG === 'zh' ? '皮肤已切换' : LANG === 'en' ? 'Theme switched' : 'Design geändert');
   });
 }
@@ -81,12 +116,14 @@ function applyStaticText() {
   $('#ver').textContent = tr('version');
   document.querySelector('.tab[data-tab="home"] .tab-name').textContent = tr('home');
   $('#splitBtn').title = tr('split') || '分屏';
+  $('#importBtn').title = tr('importData');
   $('#exportBtn').title = tr('export');
   $('#langBtn').title = tr('langTitle');
   $('#themeBtn').title = tr('theme') || '皮肤';
 }
 function bindStatic() {
   $('#search').oninput = e => { keyword = e.target.value.trim().toLowerCase(); render(); };
+  $('#importBtn').onclick = importData;
   $('#exportBtn').onclick = exportData;
   $('#splitBtn').onclick = splitPane;
   $('#langBtn').onclick = e => { e.stopPropagation(); const m = $('#langMenu'), open = !m.classList.contains('open'); closeMenus(); m.classList.toggle('open', open); };
@@ -95,34 +132,76 @@ function bindStatic() {
   $('#winMin').onclick = () => window.api.winMin();
   $('#winMax').onclick = () => window.api.winMax();
   $('#winClose').onclick = () => window.api.winClose();
+  // 双击标题栏空白处最大化/还原（避开按钮、标签、搜索框）
+  $('#titlebar').ondblclick = e => {
+    if (e.target.closest('button, input, .tab, .tb-menu, .tb-search')) return;
+    window.api.winMax();
+  };
+  // 全局快捷键
+  document.addEventListener('keydown', e => {
+    const mod = e.ctrlKey || e.metaKey;
+    if (mod && e.key.toLowerCase() === 'k') { e.preventDefault(); showHome(); $('#search').focus(); $('#search').select(); }
+    else if (mod && e.key.toLowerCase() === 'w') { e.preventDefault(); if (activeTab !== 'home') closeTab(activeTab); }
+    else if (mod && e.key === 'Tab') { e.preventDefault(); cycleTab(e.shiftKey ? -1 : 1); }
+    else if (e.key === 'Escape') { if (!e.target.matches('input, textarea')) showHome(); }
+  });
+}
+function cycleTab(dir) {
+  const real = tabs.filter(x => x.id !== 'home');
+  if (!real.length) return;
+  const idx = real.findIndex(x => x.id === activeTab);
+  const next = real[(idx + dir + real.length) % real.length];
+  activateTab(next.id);
 }
 function showHome() {
   activeTab = 'home'; renderTabs();
   $('#homeView').classList.add('active');
   $('#toolView').classList.remove('active');
+  saveUser();
 }
 
+function recordUsage(id) {
+  const u = USER.usage[id] || { count: 0, last: 0 };
+  u.count++; u.last = Date.now();
+  USER.usage[id] = u;
+}
+function recentIds() {
+  return Object.entries(USER.usage).sort((a, b) => (b[1].last || 0) - (a[1].last || 0)).slice(0, 8).map(x => x[0]);
+}
 function visibleItems() {
-  return DATA.items.filter(i => {
+  // 搜索时全局匹配，不再受当前分类限制
+  const searching = !!keyword;
+  const recent = searching ? [] : recentIds();
+  const list = DATA.items.filter(i => {
     let catOk = true;
-    if (currentCat === '收藏') catOk = USER.favorites.includes(i.id);
-    else if (currentCat === '全部') catOk = true;
-    else if (currentCat.startsWith('__src_')) catOk = srcOf(i) === currentCat.slice(6);
-    else catOk = i.cat === currentCat;
-    const hay = [i.name, nameOf(i), descOf(i), i.cat, i.url, i.note, (i.tags || []).join(' '), i.content].join(' ').toLowerCase();
-    return catOk && (!keyword || hay.includes(keyword));
+    if (!searching) {
+      if (currentCat === '收藏') catOk = USER.favorites.includes(i.id);
+      else if (currentCat === '全部') catOk = true;
+      else if (currentCat === '__recent') catOk = recent.includes(i.id);
+      else if (currentCat === '__frequent') catOk = USER.usage[i.id]?.count > 2;
+      else if (currentCat.startsWith('__src_')) catOk = srcOf(i) === currentCat.slice(6);
+      else catOk = i.cat === currentCat;
+    }
+    const hay = [i.name, nameOf(i), descOf(i), tc(i.cat, LANG), tc(i.cat, 'zh'), i.url, i.note, (i.tags || []).join(' '), i.content].join(' ').toLowerCase();
+    if (catOk && searching) catOk = hay.includes(keyword);
+    return catOk;
   });
+  if (currentCat === '__recent' && !searching) list.sort((a, b) => (USER.usage[b.id]?.last || 0) - (USER.usage[a.id]?.last || 0));
+  if (currentCat === '__frequent' && !searching) list.sort((a, b) => (USER.usage[b.id]?.count || 0) - (USER.usage[a.id]?.count || 0));
+  return list;
 }
 function renderNav() {
-  const g1 = ['全部', '收藏'];
-  const g2 = DATA.categories.slice();
-  const g3 = ['__src_local', '__src_online', '__src_code', '__src_note'];
-  const groups = [g1, g2, g3], titles = [tr('groupWork'), tr('groupTopic'), tr('groupSource')];
+  const g0 = ['全部', '收藏', '__recent', '__frequent'];
+  const g1 = DATA.categories.slice();
+  const g2 = ['__src_local', '__src_online', '__src_code'];
+  const groups = [g0, g1, g2], titles = [tr('groupWork'), tr('groupTopic'), tr('groupSource')];
   $('#nav').innerHTML = groups.map((g, gi) => {
     const items = g.map(c => {
       let n, ico;
       if (c === '全部') { n = DATA.items.length; ico = svgIcon('grid'); }
       else if (c === '收藏') { n = USER.favorites.length; ico = svgIcon('star'); }
+      else if (c === '__recent') { n = Math.min(8, Object.keys(USER.usage).length); ico = svgIcon('refresh'); }
+      else if (c === '__frequent') { n = Object.values(USER.usage).filter(u => u.count > 2).length; ico = svgIcon('star'); }
       else if (c.startsWith('__src_')) { n = DATA.items.filter(i => srcOf(i) === c.slice(6)).length; ico = `<span class="src-dot-sm" style="background:var(--src-${c.slice(6)})"></span>`; }
       else { n = DATA.items.filter(i => i.cat === c).length; ico = svgIcon(NAV_ICONS[c] || 'grid'); }
       return `<div class="nav-item${c === currentCat ? ' active' : ''}" data-cat="${esc(c)}"><span class="nav-ico">${ico}</span><span class="nav-label">${esc(catName(c))}</span><span class="n">${n}</span></div>`;
@@ -130,7 +209,7 @@ function renderNav() {
     return `<div class="nav-group"><div class="nav-group-title">${esc(titles[gi])}</div>${items}</div>`;
   }).join('');
   document.querySelectorAll('.nav-item').forEach(el => el.onclick = () => {
-    currentCat = el.dataset.cat;
+    currentCat = el.dataset.cat; keyword = ''; $('#search').value = '';
     document.querySelectorAll('.nav-item').forEach(x => x.classList.toggle('active', x === el));
     showHome(); render();
   });
@@ -138,15 +217,22 @@ function renderNav() {
 function render() {
   const items = visibleItems();
   $('#count').textContent = `${items.length} ${tr('countSuffix')}`;
-  $('#catTitle').textContent = catName(currentCat);
-  $('#catDesc').textContent = currentCat === '收藏' ? tr('catFav') : tr('descBuiltin');
+  $('#catTitle').textContent = keyword ? tr('search') : catName(currentCat);
+  let desc;
+  if (keyword) desc = `${items.length} ${tr('countSuffix')}`;
+  else if (currentCat === '收藏') desc = tr('catFav');
+  else if (currentCat === '__recent') desc = tr('catRecent');
+  else if (currentCat === '__frequent') desc = tr('catFrequent');
+  else desc = tr('descBuiltin');
+  $('#catDesc').textContent = desc;
   $('#grid').innerHTML = items.map(i => {
     const src = srcOf(i);
+    const times = USER.usage[i.id]?.count || 0;
     return `<div class="card src-${src}" data-id="${esc(i.id)}" tabindex="0" title="${esc(descOf(i))}">
-      <div class="card-ico">${svgIcon(TOOL_ICONS[i.id] || (i.type === 'note' ? 'note' : 'grid'))}</div>
-      <div class="card-body"><div class="card-top"><div class="card-name">${esc(nameOf(i))}</div><div class="star${USER.favorites.includes(i.id) ? ' on' : ''}" data-act="star" data-id="${esc(i.id)}" title="${esc(tr('fav'))}">★</div></div><div class="card-meta">${esc(descOf(i))}</div></div>
+      <div class="card-ico">${svgIcon(TOOL_ICONS[i.id] || (i.type === 'memo' ? 'note' : 'grid'))}</div>
+      <div class="card-body"><div class="card-top"><div class="card-name">${esc(nameOf(i))}</div>${times > 2 ? `<span class="use-n">×${times}</span>` : ''}<div class="star${USER.favorites.includes(i.id) ? ' on' : ''}" data-act="star" data-id="${esc(i.id)}" title="${esc(tr('fav'))}">★</div></div><div class="card-meta">${esc(descOf(i))}</div></div>
       <span class="card-arrow">›</span></div>`;
-  }).join('') || `<p style="color:var(--muted)">${esc(tr('noMatch'))}</p>`;
+  }).join('') || `<p style="color:var(--muted)">${esc(tr(currentCat === '__recent' ? 'toastNoRecent' : 'noMatch'))}</p>`;
   document.querySelectorAll('[data-act="star"]').forEach(el => el.onclick = e => {
     e.stopPropagation();
     const id = el.dataset.id, idx = USER.favorites.indexOf(id);
@@ -186,19 +272,20 @@ function renderTabs() {
       const [m] = tabs.splice(fi, 1);
       const idx = tabs.findIndex(x => x.id === to);
       tabs.splice(after ? idx + 1 : idx, 0, m);
-      renderTabs();
+      renderTabs(); saveUser();
     };
   });
 }
 function openTool(item) {
   if (!item) return;
+  recordUsage(item.id);
   let t = tabs.find(x => x.id === item.id);
   if (!t) { t = { id: item.id, item, panes: [] }; tabs.push(t); }
   const p = panes.find(x => x.id === activePane) || panes[0];
   p.itemId = item.id;
   activeTab = item.id;
   $('#homeView').classList.remove('active'); $('#toolView').classList.add('active');
-  renderTabs(); renderWorkspace();
+  renderTabs(); renderWorkspace(); saveUser(); renderNav();
 }
 function activateTab(id) {
   if (id === 'home') { showHome(); return; }
@@ -210,13 +297,13 @@ function activateTab(id) {
   if (!p) p = panes[0];
   p.itemId = id;
   $('#homeView').classList.remove('active'); $('#toolView').classList.add('active');
-  renderTabs(); renderWorkspace();
+  renderTabs(); renderWorkspace(); saveUser();
 }
 function closeTab(id) {
   tabs = tabs.filter(x => x.id !== id);
   panes.forEach(p => { if (p.itemId === id) p.itemId = null; });
   if (activeTab === id) activeTab = 'home';
-  renderTabs(); renderWorkspace();
+  renderTabs(); renderWorkspace(); saveUser();
   if (panes.every(p => !p.itemId)) showHome();
 }
 
@@ -229,7 +316,7 @@ function addPane() {
 function splitPane() {
   if (!$('#toolView').classList.contains('active')) { toast(tr('toastFirstOpen') || '先打开一个工具'); return; }
   if (panes.length >= 3) { toast(LANG === 'zh' ? '最多 3 个面板' : LANG === 'en' ? 'Max 3 panes' : 'Max 3 Bereiche'); return; }
-  addPane(); renderWorkspace();
+  addPane(); renderWorkspace(); saveUser();
   toast(LANG === 'zh' ? '已新增面板，点标签选择工具' : LANG === 'en' ? 'Pane added, pick a tool tab' : 'Bereich hinzugefügt');
 }
 function renderWorkspace() {
@@ -248,7 +335,7 @@ function renderWorkspace() {
       if (panes.length === 1) { p.itemId = null; renderWorkspace(); showHome(); return; }
       panes = panes.filter(x => x.id !== p.id);
       if (activePane === p.id) activePane = panes[0].id;
-      renderWorkspace();
+      renderWorkspace(); saveUser();
     };
     const stage = document.createElement('div'); stage.className = 'pane-stage'; stage.dataset.stage = p.id;
     pane.appendChild(bar); pane.appendChild(stage); ws.appendChild(pane);
@@ -271,19 +358,46 @@ function startSplit(e) {
     ws.children[idx * 2 + 2].style.flex = panes[idx + 1].ratio;
     if (panes.length === 3 && idx === 1) ws.children[4].style.flex = panes[1].ratio;
   };
-  const up = () => { sp.classList.remove('drag'); document.body.style.cursor = ''; document.removeEventListener('mousemove', move); document.removeEventListener('mouseup', up); };
+  const up = () => {
+    sp.classList.remove('drag'); document.body.style.cursor = '';
+    document.removeEventListener('mousemove', move); document.removeEventListener('mouseup', up);
+    saveUser();
+  };
   document.addEventListener('mousemove', move); document.addEventListener('mouseup', up);
 }
+
+/* ===== 工具页注入：主题 + 语言（不重建 iframe，保留表单内容） ===== */
+function themePreamble() { return `window.__ZENA_THEME_VARS__=${JSON.stringify(THEME_VARS[THEME] || THEME_VARS.lilac)};`; }
+function langPreamble() { return `window.__ZENA_LANG__=${JSON.stringify(LANG)};window.__ZENA_DICT__=${JSON.stringify(injectDict)};`; }
 function injectIntoFrame(f) {
   try {
     const d = f.contentDocument;
     if (!d || !d.body) return false;
     if (d.querySelector('style[data-zena-theme]')) return true;
     const s = d.createElement('script');
-    s.textContent = `window.__ZENA_LANG__=${JSON.stringify(LANG)};window.__ZENA_DICT__=${JSON.stringify(injectDict)};` + INJECT_JS;
+    s.textContent = themePreamble() + langPreamble() + INJECT_JS;
     (d.head || d.documentElement).appendChild(s);
     return true;
   } catch (e) { return false; }
+}
+function updateFramesLang(oldLang) {
+  document.querySelectorAll('#workspace .pane-stage iframe').forEach(f => {
+    try {
+      const w = f.contentWindow;
+      if (!w || !w.document || !w.document.querySelector('style[data-zena-theme]')) return;
+      if (typeof w.__zenaSetLang === 'function') w.__zenaSetLang(oldLang, LANG, injectDict);
+    } catch {}
+  });
+}
+function updateFramesTheme() {
+  document.querySelectorAll('#workspace .pane-stage iframe').forEach(f => {
+    try {
+      const w = f.contentWindow;
+      if (!w || typeof w.__zenaSetStyle !== 'function') return;
+      w.__ZENA_THEME_VARS__ = THEME_VARS[THEME] || THEME_VARS.lilac;
+      w.__zenaSetStyle();
+    } catch {}
+  });
 }
 function renderPaneContent(p, stageArg) {
   const stage = stageArg || $(`#workspace .pane-stage[data-stage="${p.id}"]`);
@@ -300,12 +414,64 @@ function renderPaneContent(p, stageArg) {
       f.onload = tryInject; setTimeout(tryInject, 100);
       stage.appendChild(f);
     } else {
+      // 在线服务：加载提示 + 失败重试 + 浏览器打开
+      const holder = document.createElement('div'); holder.className = 'webview-wrap';
+      holder.innerHTML = `<div class="webv-loading"><span class="webv-spin"></span><span>${esc(tr('loading'))}</span></div>`;
       const w = document.createElement('webview');
       w.setAttribute('src', item.url); w.style.width = '100%'; w.style.height = '100%';
-      stage.appendChild(w);
+      const loading = holder.querySelector('.webv-loading');
+      w.addEventListener('did-finish-load', () => { loading.style.display = 'none'; });
+      w.addEventListener('did-fail-load', () => {
+        loading.innerHTML = `<div class="webv-fail"><span>${esc(tr('loadFail'))}</span><button class="pmini" data-act="retry">${esc(tr('retry'))}</button><button class="pmini" data-act="external">${esc(tr('external'))}</button></div>`;
+        loading.querySelector('[data-act="retry"]').onclick = () => { loading.innerHTML = `<span>${esc(tr('loading'))}</span>`; w.reload(); };
+        loading.querySelector('[data-act="external"]').onclick = () => window.api.openExternal(item.url);
+        loading.style.display = 'flex';
+      });
+      holder.appendChild(w); stage.appendChild(holder);
     }
-  } else if (['cmdcheck', 'ximpression', 'importrange'].includes(item.id)) renderPanel(stage, item);
+  } else if (item.type === 'memo') renderMemos(stage, item);
+  else if (['cmdcheck', 'ximpression', 'importrange'].includes(item.id)) renderPanel(stage, item);
   else renderNote(stage, item);
+}
+
+/* ===== 速记面板 ===== */
+function renderMemos(stage, item) {
+  stage.classList.add('panel');
+  const render = () => {
+    const list = USER.memos.slice().sort((a, b) => (b.at || 0) - (a.at || 0));
+    stage.innerHTML = `<div class="panel-box"><h3>${esc(nameOf(item))}</h3><p class="hint">${esc(tr('memoTip'))}</p>
+      <div class="panel-actions"><button class="pmini" id="newMemo">+ ${esc(tr('newMemo'))}</button></div>
+      ${list.length ? list.map(m => `<div class="memo-item" data-id="${esc(m.id)}">
+        <div class="memo-head"><b>${esc(m.title || tr('memoTitle'))}</b><span>${new Date(m.at || Date.now()).toLocaleString()}</span></div>
+        <div class="memo-body">${esc(m.content || tr('emptyMemo'))}</div>
+        <div class="memo-actions"><button class="pmini" data-act="edit">${esc(tr('memoSave'))}</button><button class="pmini" data-act="del">${esc(tr('memoDelete'))}</button></div>
+        <div class="memo-editor" style="display:none"><input class="memo-title-edit" value="${esc(m.title || '')}" placeholder="${esc(tr('memoTitle'))}"><textarea class="memo-edit">${esc(m.content || '')}</textarea></div>
+      </div>`).join('') : `<p class="hint">${esc(tr('emptyMemo'))}</p>`}
+      </div>`;
+    stage.querySelector('#newMemo').onclick = () => {
+      const m = { id: 'm' + Date.now(), title: tr('newMemo'), content: '', at: Date.now() };
+      USER.memos.push(m); saveUser(); render();
+      const el = stage.querySelector(`[data-id="${m.id}"]`);
+      if (el) el.querySelector('[data-act="edit"]').click();
+    };
+    stage.querySelectorAll('.memo-item').forEach(el => {
+      const m = USER.memos.find(x => x.id === el.dataset.id);
+      const editBtn = el.querySelector('[data-act="edit"]');
+      const editor = el.querySelector('.memo-editor'), area = el.querySelector('.memo-edit'), titleInput = el.querySelector('.memo-title-edit');
+      editBtn.onclick = () => {
+        if (editor.style.display === 'none') {
+          editor.style.display = 'block'; area.focus();
+        } else {
+          m.title = titleInput.value.trim() || tr('memoTitle'); m.content = area.value; m.at = Date.now();
+          saveUser(); render();
+        }
+      };
+      el.querySelector('[data-act="del"]').onclick = () => {
+        USER.memos = USER.memos.filter(x => x.id !== m.id); saveUser(); render();
+      };
+    });
+  };
+  render();
 }
 
 function renderPanel(stage, item) {
@@ -375,7 +541,28 @@ async function copy(text) {
 async function exportData() {
   const path = await window.api.pickSavePath({ title: tr('export'), name: 'zena-hub-export.json' });
   if (!path) return;
-  await window.api.saveFile(path, JSON.stringify({ exportedAt: new Date().toISOString(), data: DATA, user: USER }, null, 2));
+  await window.api.saveFile(path, JSON.stringify({ app: 'Zena Hub', exportedAt: new Date().toISOString(), data: DATA, user: USER }, null, 2));
   toast(tr('toastExport'));
+}
+async function importData() {
+  const path = await window.api.pickOpenPath();
+  if (!path) return;
+  const raw = await window.api.readFile(path);
+  if (!raw) return toast(tr('toastImportFail'));
+  try {
+    const obj = JSON.parse(raw);
+    if (!obj || !obj.user || typeof obj.user !== 'object') throw new Error('bad');
+    const u = obj.user;
+    USER.favorites = Array.isArray(u.favorites) ? u.favorites : [];
+    USER.notes = (u.notes && typeof u.notes === 'object') ? u.notes : {};
+    USER.usage = (u.usage && typeof u.usage === 'object') ? u.usage : {};
+    USER.memos = Array.isArray(u.memos) ? u.memos : [];
+    if (u.lang && LANGS.includes(u.lang)) { LANG = u.lang; USER.lang = u.lang; setLang(u.lang); }
+    if (u.theme && THEMES.includes(u.theme)) { THEME = u.theme; USER.theme = u.theme; applyTheme(); }
+    saveUser();
+    applyStaticText(); renderLangMenu(); renderThemeMenu(); renderNav(); renderTabs(); render();
+    panes.forEach(p => { if (p.itemId) renderPaneContent(p); });
+    toast(tr('toastImported'));
+  } catch { toast(tr('toastImportFail')); }
 }
 init();
