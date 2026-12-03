@@ -1978,6 +1978,41 @@ function exportLibraryCSV(){
 $("langGroup").addEventListener("change",renderKw);
 $("targetCount").addEventListener("input",updateDepthUI);
 
+/* Zena Hub v1.6.3: persist all filter settings so a page reload keeps them */
+const FILTER_KEY="ycf_filters_v2";
+function saveFilters(){
+  try{
+    localStorage.setItem(FILTER_KEY,JSON.stringify({
+      langs:getChecked("langGroup"),
+      minSubs:$("minSubs").value,maxSubs:$("maxSubs").value,
+      activeDays:$("activeDays").value,noShorts:$("noShorts").checked,
+      langStrict:$("langStrict").value,targetCount:$("targetCount").value,
+      sortBy:$("sortBy")?$("sortBy").value:""
+    }));
+  }catch(e){}
+}
+function loadFilters(){
+  try{
+    const p=JSON.parse(localStorage.getItem(FILTER_KEY));
+    if(!p)return;
+    if(Array.isArray(p.langs))document.querySelectorAll("#langGroup input").forEach(i=>{i.checked=p.langs.includes(i.value)});
+    ["minSubs","maxSubs","activeDays","langStrict","targetCount","sortBy"].forEach(id=>{
+      if(p[id]!==undefined&&p[id]!==null&&$(id))$(id).value=p[id];
+    });
+    if(p.noShorts!==undefined&&$("noShorts"))$("noShorts").checked=!!p.noShorts;
+  }catch(e){}
+  try{renderKw()}catch(e){}
+  try{updateDepthUI()}catch(e){}
+  try{updateEst()}catch(e){}
+}
+["langGroup","minSubs","maxSubs","activeDays","noShorts","langStrict","targetCount","sortBy"].forEach(id=>{
+  const el=$(id);
+  if(!el)return;
+  el.addEventListener("input",saveFilters);
+  el.addEventListener("change",saveFilters);
+});
+loadFilters();
+
 const kwRoot=$("kwGroups");
 
 kwRoot.addEventListener("keydown",e=>{

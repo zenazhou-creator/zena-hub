@@ -21,5 +21,7 @@ contextBridge.exposeInMainWorld('api', {
   winMin: () => ipcRenderer.invoke('win-min'),
   winMax: () => ipcRenderer.invoke('win-max'),
   winClose: () => ipcRenderer.invoke('win-close'),
-  winIsMax: () => ipcRenderer.invoke('win-is-max')
+  winIsMax: () => ipcRenderer.invoke('win-is-max'),
+  getProxy: () => ipcRenderer.invoke('get-proxy'),
+  listUserTools: () => ipcRenderer.invoke('list-user-tools')
 });

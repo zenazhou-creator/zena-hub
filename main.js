@@ -1,10 +1,38 @@
-const { app, BrowserWindow, ipcMain, shell, dialog } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, dialog, session, net } = require('electron');
 const path = require('path');
 const fs = require('fs');
-const https = require('https');
 const http = require('http');
 
 let win;
+let PROXY = null;
+
+// 探测本机可用代理端口，并让主进程 net 请求与页面 webview 使用同一通道。
+function probeProxy(port) {
+  return new Promise(resolve => {
+    let done = false;
+    const finish = ok => { if (!done) { done = true; resolve(ok); } };
+    try {
+      const req = http.request({ host: '127.0.0.1', port, method: 'CONNECT', path: 'github.com:443', timeout: 2500 });
+      req.on('connect', (res, socket) => { try { socket.end(); } catch {} finish(res.statusCode === 200); });
+      req.on('timeout', () => { req.destroy(); finish(false); });
+      req.on('error', () => finish(false));
+      req.end();
+    } catch { finish(false); }
+  });
+}
+async function setupProxy() {
+  for (const port of [7897, 7890, 10809, 1080, 64545]) {
+    if (!(await probeProxy(port))) continue;
+    PROXY = { host: '127.0.0.1', port };
+    try {
+      await session.defaultSession.setProxy({
+        proxyRules: `http=http://127.0.0.1:${port};https=http://127.0.0.1:${port}`
+      });
+    } catch {}
+    break;
+  }
+}
+ipcMain.handle('get-proxy', () => PROXY);
 
 function createWindow() {
   let bounds = { x: undefined, y: undefined, width: 1340, height: 880, maximized: false };
@@ -29,6 +57,10 @@ function createWindow() {
     }
   });
   if (bounds.maximized) win.maximize();
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    if (/^https?:/i.test(url)) shell.openExternal(url);
+    return { action: 'deny' };
+  });
   win.loadFile('index.html');
   const saveBounds = () => {
     try {
@@ -44,7 +76,8 @@ function createWindow() {
   win.on('unmaximize', saveBounds);
 }
 
-app.whenReady().then(() => {
+app.whenReady().then(async () => {
+  await setupProxy();
   createWindow();
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
 });
@@ -91,26 +124,35 @@ ipcMain.handle('save-userdata', (_e, data) => {
   return true;
 });
 
+// 统一用 Electron net：自动沿用 session 代理，webview 与抓取走同一通道
 function fetchHtml(url, redirects = 0) {
-  return new Promise((resolve) => {
+  return new Promise(resolve => {
     if (redirects > 4) return resolve(null);
-    let lib = url.startsWith('https:') ? https : http;
-    const req = lib.get(url, {
-      timeout: 9000,
-      headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) ZenaHub/1.0' }
-    }, res => {
-      if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
+    let req;
+    try {
+      req = net.request({
+        url, method: 'GET', session: session.defaultSession,
+        headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) ZenaHub/1.0' }
+      });
+    } catch { return resolve(null); }
+    req.on('response', res => {
+      const code = res.statusCode;
+      if (code >= 300 && code < 400 && res.headers.location) {
         res.resume();
         return fetchHtml(new URL(res.headers.location, url).href, redirects + 1).then(resolve);
       }
-      if (res.statusCode !== 200) { res.resume(); return resolve(null); }
-      const chunks = []; let size = 0;
-      res.on('data', c => { size += c.length; if (size > 900000) { res.destroy(); return; } chunks.push(c); });
-      res.on('end', () => resolve({ html: Buffer.concat(chunks).toString('utf-8'), finalUrl: url }));
+      if (code !== 200) { res.resume(); return resolve(null); }
+      const chunks = []; let size = 0, over = false;
+      res.on('data', c => {
+        size += c.length;
+        if (size > 900000) { over = true; try { res.destroy(); } catch {} return; }
+        chunks.push(c);
+      });
+      res.on('end', () => resolve(over ? null : { html: Buffer.concat(chunks).toString('utf-8'), finalUrl: url }));
       res.on('error', () => resolve(null));
     });
-    req.on('timeout', () => { req.destroy(); resolve(null); });
     req.on('error', () => resolve(null));
+    try { req.end(); } catch { resolve(null); }
   });
 }
 function decodeEntities(s) {
@@ -204,16 +246,28 @@ ipcMain.handle('pick-html-path', async () => {
   return r.canceled ? null : r.filePaths[0];
 });
 
-// 退出前自动备份用户数据（速记/收藏/自定义工具清单），只保留最近 7 份
+// 退出前自动备份：完整用户数据 + 自定义工具 HTML，保留最近 7 份（含时间戳，同一天不覆盖）
+function readUserTools() {
+  const out = {};
+  try {
+    if (!fs.existsSync(userToolsDir())) return out;
+    for (const f of fs.readdirSync(userToolsDir())) {
+      if (/\.html?$/i.test(f)) out[f] = fs.readFileSync(path.join(userToolsDir(), f), 'utf-8');
+    }
+  } catch {}
+  return out;
+}
+ipcMain.handle('list-user-tools', () => readUserTools());
+
 function backupUserData() {
   try {
     const u = readUser();
-    if (!Object.keys(u).length) return;
+    if (!Object.keys(u).length && !Object.keys(readUserTools()).length) return;
     const dir = backupDir();
     if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-    const d = new Date(), stamp = d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
-    fs.writeFileSync(path.join(dir, 'backup-' + stamp + '.json'), JSON.stringify(u, null, 2), 'utf-8');
-    const files = fs.readdirSync(dir).filter(f => /^backup-\d{8}\.json$/.test(f)).sort();
+    const payload = { app: 'Zena Hub', savedAt: new Date().toISOString(), userdata: u, userTools: readUserTools() };
+    fs.writeFileSync(path.join(dir, 'backup-' + Date.now() + '.json'), JSON.stringify(payload, null, 2), 'utf-8');
+    const files = fs.readdirSync(dir).filter(f => /^backup-\d+\.json$/.test(f)).sort();
     while (files.length > 7) { try { fs.unlinkSync(path.join(dir, files.shift())); } catch {} }
   } catch {}
 }
@@ -223,21 +277,24 @@ app.on('before-quit', backupUserData);
 function checkUrl(url, redirects = 0) {
   return new Promise(resolve => {
     if (redirects > 5) return resolve({ code: 0, final: url });
-    let lib = url.startsWith('https:') ? https : http;
-    const req = lib.request(url, {
-      method: 'GET', timeout: 12000,
-      headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) ZenaHub/1.0' }
-    }, res => {
-      if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
+    let req;
+    try {
+      req = net.request({
+        url, method: 'GET', session: session.defaultSession,
+        headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) ZenaHub/1.0' }
+      });
+    } catch { return resolve({ code: 0, final: url }); }
+    req.on('response', res => {
+      const code = res.statusCode;
+      if (code >= 300 && code < 400 && res.headers.location) {
         res.resume();
         return checkUrl(new URL(res.headers.location, url).href, redirects + 1).then(resolve);
       }
       res.resume();
-      resolve({ code: res.statusCode, final: url });
+      resolve({ code, final: url });
     });
-    req.on('timeout', () => { req.destroy(); resolve({ code: 0, final: url }); });
     req.on('error', () => resolve({ code: 0, final: url }));
-    req.end();
+    try { req.end(); } catch { resolve({ code: 0, final: url }); }
   });
 }
 ipcMain.handle('check-urls', async (_e, urls) => {

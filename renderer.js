@@ -1,15 +1,15 @@
-let DATA, USER = { favorites: [], notes: {}, usage: {}, history: {}, memos: [], todos: [], scenes: [], quicklinks: [], customItems: [], overrides: {}, metaOverrides: {}, tabs: null, panes: null };
+let DATA, USER = { favorites: [], notes: {}, usage: {}, history: {}, memos: [], todos: [], scenes: [], quicklinks: [], customItems: [], overrides: {}, metaOverrides: {}, tabs: null, panes: null, activePane: 'p1', activeTab: 'home', split: false };
 let currentCat = '全部', keyword = '';
 let LANG = getLang(), THEME = 'lilac';
 const LOCALE = { zh: 'zh-CN', en: 'en-US', de: 'de-DE' };
 function locale() { return LOCALE[LANG] || 'zh-CN'; }
-let INJECT_JS = '', injectDict = {};
+let INJECT_JS = '', injectDict = {}, TOOL_ID = 'zena';
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 let tabs = [{ id: 'home', item: null }];
 let panes = [{ id: 'p1', itemId: null }];
-let activePane = 'p1', activeTab = 'home';
+let activePane = 'p1', activeTab = 'home', split = false;
 
 const THEMES = ['lilac', 'dopamine', 'mono', 'cny'];
 const THEME_LABEL = {
@@ -54,6 +54,25 @@ function toast(msg) {
   const el = $('#toast'); el.textContent = msg; el.classList.add('show');
   clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 1800);
 }
+// 应用内输入弹窗，替代原生 prompt()，跟随主题与语言
+function showPrompt(title, fields) {
+  return new Promise(resolve => {
+    const ov = $('#promptOverlay');
+    $('#promptTitle').textContent = title;
+    $('#promptFields').innerHTML = fields.map(f =>
+      `<div class="frow"><label>${esc(f.label)}</label><input id="pf_${esc(f.key)}" type="text" value="${esc(f.value || '')}"></div>`).join('');
+    ov.classList.add('open');
+    const close = vals => { ov.classList.remove('open'); ov.onclick = null; resolve(vals); };
+    $('#promptOk').onclick = () => {
+      const vals = {};
+      fields.forEach(f => { vals[f.key] = $(`#pf_${f.key}`).value.trim(); });
+      close(vals);
+    };
+    $('#promptCancel').onclick = () => close(null);
+    ov.onclick = e => { if (e.target === ov) close(null); };
+    const first = ov.querySelector('input'); if (first) first.focus();
+  });
+}
 
 async function init() {
   DATA = await window.api.getData();
@@ -84,24 +103,36 @@ async function init() {
     panes = USER.panes.filter(p => p && p.id && (!p.itemId || DATA.items.some(i => i.id === p.itemId)));
     if (!panes.length) panes = [{ id: 'p1', itemId: null }];
   }
-  if (!panes.some(p => p.id === activePane)) activePane = panes[0].id;
+  split = !!USER.split && panes.length > 1;
+  activePane = USER.activePane && panes.some(p => p.id === USER.activePane) ? USER.activePane : panes[0].id;
+  activeTab = USER.activeTab && tabs.some(x => x.id === USER.activeTab) ? USER.activeTab : (tabs.length > 1 ? tabs[1].id : 'home');
   applyTheme(); setLang(LANG);
   const tbLogo = $('#tbLogo');
   if (tbLogo) tbLogo.innerHTML = svgIcon('fish');
   bindStatic(); applyStaticText();
   renderLangMenu(); renderThemeMenu(); renderTabs(); renderNav(); render();
-  if (tabs.length > 1) {
+  if (activeTab !== 'home') {
     $('#homeView').classList.remove('active'); $('#toolView').classList.add('active');
     renderWorkspace();
   }
 }
-function saveUser() {
+// 防抖写盘：连续输入不重复写整个 userdata.json
+let saveTimer = null;
+function flushUser() {
+  clearTimeout(saveTimer); saveTimer = null;
   try {
     USER.tabs = tabs.map(x => x.id);
     USER.panes = panes.map(p => ({ id: p.id, itemId: p.itemId || null, ratio: p.ratio || null }));
+    USER.activePane = activePane; USER.activeTab = activeTab; USER.split = split;
   } catch {}
   window.api.saveUserData(USER);
 }
+function saveUser(immediate = false) {
+  clearTimeout(saveTimer);
+  if (immediate) { flushUser(); return; }
+  saveTimer = setTimeout(flushUser, 180);
+}
+window.addEventListener('beforeunload', () => { if (saveTimer) flushUser(); });
 function applyTheme() { document.documentElement.setAttribute('data-theme', THEME); }
 function closeMenus() { $('#langMenu').classList.remove('open'); $('#themeMenu').classList.remove('open'); $('#addMenu').classList.remove('open'); $('#ctxMenu').classList.remove('open'); }
 
@@ -132,10 +163,13 @@ function applyStaticText() {
   $('#search').placeholder = tr('search');
   $('#ver').textContent = tr('version');
   document.querySelector('.tab[data-tab="home"] .tab-name').textContent = tr('home');
-  $('#splitBtn').title = tr('split') || '分屏';
+  $('#splitBtn').title = split ? (tr('unsplit') || '取消分屏') : (tr('split') || '分屏');
+  $('#splitBtn').classList.toggle('on', !!split);
   $('#addBtn').title = tr('addTool') || '添加工具';
   $('#langBtn').title = tr('langTitle');
   $('#themeBtn').title = tr('theme') || '皮肤';
+  $('#promptOk').textContent = tr('btnSave');
+  $('#promptCancel').textContent = tr('btnCancel');
 }
 function bindStatic() {
   $('#search').oninput = e => { keyword = e.target.value.trim().toLowerCase(); render(); };
@@ -148,6 +182,7 @@ function bindStatic() {
   $('#winMin').onclick = () => window.api.winMin();
   $('#winMax').onclick = () => window.api.winMax();
   $('#winClose').onclick = () => window.api.winClose();
+  $('#promptCancelX').onclick = () => $('#promptCancel').click();
   // 双击标题栏空白处最大化/还原（避开按钮、标签、搜索框）
   $('#titlebar').ondblclick = e => {
     if (e.target.closest('button, input, .tab, .tb-menu, .tb-search')) return;
@@ -202,7 +237,7 @@ function visibleItems() {
       else if (currentCat.startsWith('__src_')) catOk = srcOf(i) === currentCat.slice(6);
       else catOk = i.cat === currentCat;
     }
-    const hay = [i.name, nameOf(i), descOf(i), tc(i.cat, LANG), tc(i.cat, 'zh'), i.url, i.note, (i.tags || []).join(' '), i.content].join(' ').toLowerCase();
+    const hay = [i.name, nameOf(i), descOf(i), tc(i.cat, LANG), tc(i.cat, 'zh'), i.url, i.note, (i.tags || []).join(' ')].join(' ').toLowerCase();
     if (catOk && searching) catOk = hay.includes(keyword);
     return catOk;
   });
@@ -296,62 +331,94 @@ function renderTabs() {
     };
   });
 }
-/* ===== 面板复用：切换工具不销毁未变化的 iframe / webview ===== */
+/* ===== 面板/视图：默认单面板、分屏显式、隐藏视图保留不销毁 ===== */
 const paneCache = new Map();
+const viewCache = new Map(); // key = paneId + ':' + itemId；隐藏的 iframe/webview 保留在 DOM 中继续运行
 let splitterNodes = [];
 
 function paneOf(id) { return panes.find(p => p.id === id); }
+function viewKey(pid, id) { return pid + ':' + id; }
 function showToolInPane(id) {
-  const existing = panes.find(p => p.itemId === id);
-  if (existing) { activePane = existing.id; return 'reuse'; }
+  // 用户主动开/切工具时，只改当前面板，绝不自动新增面板
   const p = paneOf(activePane) || panes[0];
   if (!p) return 'none';
-  if (!p.itemId) { p.itemId = id; return 'empty'; }
-  if (panes.length < 3) { const np = addPane(); np.itemId = id; return 'new'; }
-  p.itemId = id; return 'replace';
-}
-function replacedPaneToast(how) {
-  if (how !== 'replace') return;
-  toast(LANG === 'zh' ? '最多 3 个面板，已替换当前面板' : LANG === 'en' ? 'Max 3 panes, current pane replaced' : 'Max. 3 Bereiche, aktueller Bereich ersetzt');
+  if (p.itemId === id) return 'same';
+  p.itemId = id;
+  return 'switch';
 }
 function openTool(item) {
   if (!item) return;
   recordUsage(item.id);
-  if (!tabs.some(x => x.id === item.id)) tabs.push({ id: item.id, item, panes: [] });
-  const how = showToolInPane(item.id);
+  if (!tabs.some(x => x.id === item.id)) tabs.push({ id: item.id, item });
   activeTab = item.id;
+  showToolInPane(item.id);
   $('#homeView').classList.remove('active'); $('#toolView').classList.add('active');
   renderTabs(); renderWorkspace(); saveUser(); renderNav();
-  replacedPaneToast(how);
 }
 function activateTab(id) {
   if (id === 'home') { showHome(); return; }
   if (!tabs.some(x => x.id === id)) return;
   activeTab = id;
-  const how = showToolInPane(id);
+  recordUsage(id);
+  showToolInPane(id);
   $('#homeView').classList.remove('active'); $('#toolView').classList.add('active');
   renderTabs(); renderWorkspace(); saveUser();
-  replacedPaneToast(how);
+}
+function destroyView(key) {
+  const v = viewCache.get(key);
+  if (v) { try { v.node.remove(); } catch {} viewCache.delete(key); }
+}
+function destroyPaneViews(pid) {
+  for (const [key, v] of [...viewCache]) {
+    if (v.paneId === pid) { try { v.node.remove(); } catch {} viewCache.delete(key); }
+  }
 }
 function closeTab(id) {
   tabs = tabs.filter(x => x.id !== id);
-  panes.forEach(p => { if (p.itemId === id) p.itemId = null; });
-  if (activeTab === id) activeTab = 'home';
+  const p = paneOf(activePane) || panes[0];
+  if (p && p.itemId === id) {
+    // 只关当前面板里这个工具的视图，其他面板的同工具页面不受影响
+    destroyView(viewKey(p.id, id));
+    const rest = [...viewCache.values()].filter(v => v.paneId === p.id);
+    p.itemId = rest.length ? rest[rest.length - 1].itemId : null;
+  }
+  if (activeTab === id) activeTab = tabs.length > 1 ? tabs[tabs.length - 1].id : 'home';
   renderTabs(); renderWorkspace(); saveUser();
-  if (panes.every(p => !p.itemId)) showHome();
+  if (!panes.some(x => x.itemId)) showHome();
 }
 
-/* ===== 分屏工作区 ===== */
+/* ===== 分屏：仅由按钮触发；取消只隐藏其他面板，不销毁任何页面 ===== */
 function addPane() {
   const id = 'p' + (Math.max(0, ...panes.map(p => parseInt(p.id.slice(1)) || 0)) + 1);
   panes.push({ id, itemId: null }); activePane = id;
   return panes[panes.length - 1];
 }
 function splitPane() {
-  if (!$('#toolView').classList.contains('active')) { toast(tr('toastFirstOpen') || '先打开一个工具'); return; }
-  if (panes.length >= 3) { toast(LANG === 'zh' ? '最多 3 个面板' : LANG === 'en' ? 'Max 3 panes' : 'Max 3 Bereiche'); return; }
-  addPane(); renderWorkspace(); saveUser();
-  toast(LANG === 'zh' ? '已新增面板，点标签选择工具' : LANG === 'en' ? 'Pane added, pick a tool tab' : 'Bereich hinzugefügt');
+  if (!$('#toolView').classList.contains('active')) { toast(tr('toastFirstOpen')); return; }
+  if (split) {
+    split = false;
+    // 取消分屏时回到正在使用的工具，而不是停在空面板
+    const withTool = panes.filter(p => p.itemId);
+    const cur = paneOf(activePane);
+    if (withTool.length && (!cur || !cur.itemId)) activePane = withTool[withTool.length - 1].id;
+    toast(tr('toastSplitOff'));
+  } else {
+    if (panes.length >= 3) { toast(LANG === 'zh' ? '最多 3 个面板' : LANG === 'en' ? 'Max 3 panes' : 'Max 3 Bereiche'); return; }
+    addPane(); split = true;
+    toast(tr('toastSplitOn'));
+  }
+  applyStaticText(); renderWorkspace(); saveUser();
+}
+function closePane(pid) {
+  if (panes.length === 1) {
+    panes[0].itemId = null;
+    showHome(); renderWorkspace(); saveUser(); return;
+  }
+  panes = panes.filter(x => x.id !== pid);
+  destroyPaneViews(pid);
+  if (activePane === pid) activePane = panes[0].id;
+  if (panes.length === 1) split = false;
+  applyStaticText(); renderWorkspace(); saveUser(); toast(tr('toastPaneClosed'));
 }
 function makeSplitter(idx) {
   const sp = document.createElement('div');
@@ -363,42 +430,60 @@ function buildPaneNode(p) {
   const pid = p.id;
   const pane = document.createElement('div');
   pane.className = 'pane'; pane.dataset.pane = pid;
-  if (p.ratio) pane.style.flex = p.ratio;
-  pane.onclick = () => { activePane = pid; };
-  const item = p.itemId ? DATA.items.find(x => x.id === p.itemId) : null;
+  pane.onclick = () => { if (activePane !== pid) { activePane = pid; renderWorkspace(); saveUser(); } };
   const bar = document.createElement('div'); bar.className = 'pane-bar';
-  bar.innerHTML = `<div class="pane-title"><span class="src-dot-sm" style="background:${item ? 'var(--src-' + srcOf(item) + ')' : 'var(--line)'}"></span><h2>${item ? esc(nameOf(item)) : esc(tr('emptyPane') || '空面板')}</h2></div><div class="pane-actions"><button class="pmini" data-act="home">${esc(tr('back'))}</button><button class="pmini" data-act="close">×</button></div>`;
+  bar.innerHTML = `<div class="pane-title"><span class="src-dot-sm"></span><h2></h2></div><div class="pane-actions"><button class="pmini" data-act="home">${esc(tr('back'))}</button><button class="pmini" data-act="close" title="${esc(tr('closePane'))}">×</button></div>`;
   bar.querySelector('[data-act="home"]').onclick = e => { e.stopPropagation(); showHome(); };
-  bar.querySelector('[data-act="close"]').onclick = e => {
-    e.stopPropagation();
-    const cur = paneOf(pid) || p;
-    if (panes.length === 1) { cur.itemId = null; renderWorkspace(); showHome(); return; }
-    panes = panes.filter(x => x.id !== pid);
-    if (activePane === pid) activePane = panes[0].id;
-    renderWorkspace(); saveUser();
-  };
+  bar.querySelector('[data-act="close"]').onclick = e => { e.stopPropagation(); closePane(pid); };
   const stage = document.createElement('div'); stage.className = 'pane-stage'; stage.dataset.stage = pid;
+  const empty = document.createElement('div'); empty.className = 'pane-empty';
+  empty.innerHTML = `${svgIcon('grid')}<span>${esc(tr('emptyPaneHint'))}</span>`;
+  stage.appendChild(empty);
   pane.appendChild(bar); pane.appendChild(stage);
-  // 先挂到 DOM，面板内部用全局 $('#id') 取元素时才不会为空
   $('#workspace').appendChild(pane);
-  if (item) renderPaneContent(p, stage);
-  else stage.innerHTML = `<div class="pane-empty">${svgIcon('grid')}<span>${esc(tr('emptyPaneHint') || '点击上方标签，在此面板打开工具')}</span></div>`;
-  return { pane, stage, itemId: p.itemId };
+  return { pane, stage, bar, empty, itemId: p.itemId };
+}
+function updatePaneBar(e, p) {
+  const item = p.itemId ? DATA.items.find(x => x.id === p.itemId) : null;
+  e.bar.querySelector('.src-dot-sm').style.background = item ? 'var(--src-' + srcOf(item) + ')' : 'var(--line)';
+  e.bar.querySelector('h2').textContent = item ? nameOf(item) : (tr('emptyPane') || '空面板');
+}
+function syncPaneViews(e, p, force) {
+  const stage = e.stage;
+  e.empty.style.display = p.itemId ? 'none' : 'flex';
+  if (!p.itemId) return;
+  const item = DATA.items.find(x => x.id === p.itemId);
+  if (!item) return;
+  const key = viewKey(p.id, p.itemId);
+  let v = viewCache.get(key);
+  if (!v || force.has(p.itemId)) {
+    if (v) { try { v.node.remove(); } catch {} }
+    v = { node: document.createElement('div'), paneId: p.id, itemId: p.itemId };
+    v.node.className = 'tool-view'; v.node.dataset.view = p.itemId;
+    viewCache.set(key, v);
+  }
+  if (v.node.parentNode !== stage) stage.appendChild(v.node);
+  const builtin = ['memo', 'panel', 'note', 'code'].includes(item.type)
+    || ['cmdcheck', 'ximpression', 'importrange'].includes(item.id);
+  v.node.classList.toggle('panel', builtin);
+  if (!v.node.childNodes.length) renderPaneContent(p, v.node);
+  // 隐藏而非删除：后台工具继续加载、状态不丢
+  stage.querySelectorAll('.tool-view').forEach(n => { n.style.display = n === v.node ? '' : 'none'; });
 }
 function renderWorkspace(opts = {}) {
   const ws = $('#workspace');
   const force = new Set(opts.force || []);
+  ws.classList.toggle('split', !!split);
   const wanted = [];
   panes.forEach((p, i) => {
+    // 面板节点只创建一次；切工具不重建面板，隐藏视图留在 DOM 里
     let e = paneCache.get(p.id);
-    if (!e || e.itemId !== p.itemId || force.has(p.itemId)) {
-      if (e) e.pane.remove();
-      e = buildPaneNode(p);
-      paneCache.set(p.id, e);
-    } else {
-      e.pane.style.flex = p.ratio || '';
-      e.itemId = p.itemId;
-    }
+    if (!e) { e = buildPaneNode(p); paneCache.set(p.id, e); }
+    e.itemId = p.itemId;
+    e.pane.style.flex = p.ratio || '';
+    e.pane.classList.toggle('current', p.id === activePane);
+    updatePaneBar(e, p);
+    syncPaneViews(e, p, force);
     wanted.push(e.pane);
     if (i < panes.length - 1) {
       if (!splitterNodes[i]) splitterNodes[i] = makeSplitter(i);
@@ -408,7 +493,9 @@ function renderWorkspace(opts = {}) {
     }
   });
   for (const [id, e] of paneCache) {
-    if (!panes.some(p => p.id === id)) { e.pane.remove(); paneCache.delete(id); }
+    if (!panes.some(p => p.id === id)) {
+      e.pane.remove(); destroyPaneViews(id); paneCache.delete(id);
+    }
   }
   splitterNodes.slice(Math.max(0, panes.length - 1)).forEach(sp => { if (sp) sp.remove(); });
   splitterNodes = splitterNodes.slice(0, Math.max(0, panes.length - 1));
@@ -424,12 +511,18 @@ function startSplit(e) {
   const sp = e.currentTarget, idx = parseInt(sp.dataset.split);
   sp.classList.add('drag'); document.body.style.cursor = 'col-resize';
   const ws = $('#workspace'), box = ws.getBoundingClientRect();
+  const base = panes.map(p => parseFloat(p.ratio) || 100 / panes.length);
+  const before = base.slice(0, idx).reduce((a, b) => a + b, 0);
+  const pair = base[idx] + base[idx + 1];
   const move = ev => {
-    const pct = Math.max(15, Math.min(85, (ev.clientX - box.left) / box.width * 100));
-    panes[idx].ratio = pct + '%'; panes[idx + 1].ratio = (100 - pct) + '%';
-    ws.children[idx * 2].style.flex = panes[idx].ratio;
-    ws.children[idx * 2 + 2].style.flex = panes[idx + 1].ratio;
-    if (panes.length === 3 && idx === 1) ws.children[4].style.flex = panes[1].ratio;
+    const pct = Math.max(0, Math.min(100, (ev.clientX - box.left) / box.width * 100));
+    const a = Math.max(12, Math.min(pair - 12, pct - before));
+    panes[idx].ratio = a + '%';
+    panes[idx + 1].ratio = (pair - a) + '%';
+    panes.forEach((p, i) => {
+      const en = paneCache.get(p.id);
+      if (en) en.pane.style.flex = p.ratio || (base[i] + '%');
+    });
   };
   const up = () => {
     sp.classList.remove('drag'); document.body.style.cursor = '';
@@ -440,9 +533,10 @@ function startSplit(e) {
 }
 
 /* ===== 工具页注入：主题 + 语言（不重建 iframe，保留表单内容） ===== */
-function themePreamble() { return `window.__ZENA_THEME_VARS__=${JSON.stringify(THEME_VARS[THEME] || THEME_VARS.lilac)};`; }
+function themePreamble() { return `window.__ZENA_THEME_VARS__=${JSON.stringify(THEME_VARS[THEME] || THEME_VARS.lilac)};window.__ZENA_TOOL_ID__=${JSON.stringify(TOOL_ID)};`; }
 function langPreamble() { return `window.__ZENA_LANG__=${JSON.stringify(LANG)};window.__ZENA_DICT__=${JSON.stringify(injectDict)};`; }
-function injectIntoFrame(f) {
+function injectIntoFrame(f, toolId) {
+  if (toolId) TOOL_ID = toolId;
   try {
     const d = f.contentDocument;
     if (!d || !d.body) return false;
@@ -454,7 +548,7 @@ function injectIntoFrame(f) {
   } catch (e) { return false; }
 }
 function updateFramesLang(oldLang) {
-  document.querySelectorAll('#workspace .pane-stage iframe').forEach(f => {
+  document.querySelectorAll('#workspace .tool-view iframe').forEach(f => {
     try {
       const w = f.contentWindow;
       if (!w || !w.document || !w.document.querySelector('style[data-zena-theme]')) return;
@@ -463,7 +557,7 @@ function updateFramesLang(oldLang) {
   });
 }
 function updateFramesTheme() {
-  document.querySelectorAll('#workspace .pane-stage iframe').forEach(f => {
+  document.querySelectorAll('#workspace .tool-view iframe').forEach(f => {
     try {
       const w = f.contentWindow;
       if (!w || typeof w.__zenaSetStyle !== 'function') return;
@@ -472,6 +566,41 @@ function updateFramesTheme() {
     } catch {}
   });
 }
+// 注入脚本必须早于工具页自身脚本，存储隔离与翻译初始化才生效
+function withInject(html, local) {
+  // srcdoc 的基址是主窗口，补 base 让工具页里 ../vendor/... 等相对路径仍按 tools/ 解析
+  const root = new URL('.', window.location.href).href;
+  let baseHref = root + 'tools/';
+  if (local) { try { baseHref = new URL(local, root).href.replace(/[^\\/]+$/, ''); } catch {} }
+  const pre = `<base href="${baseHref}"><script>${themePreamble() + langPreamble() + String(INJECT_JS).replace(/<\/script>/gi, '<\\/script>')}</script>`;
+  if (/<head[^>]*>/i.test(html)) return html.replace(/<head[^>]*>/i, m => m + pre);
+  if (/<html[^>]*>/i.test(html)) return html.replace(/<html[^>]*>/i, m => m + '<head>' + pre + '</head>');
+  return pre + html;
+}
+
+// 在线页统一封装：允许弹窗（登录/OAuth），失败可重试或用浏览器打开
+function createWebview(holder, url) {
+  holder.innerHTML = `<div class="webv-loading"><span class="webv-spin"></span><span>${esc(tr('loading'))}</span></div>`;
+  const w = document.createElement('webview');
+  w.setAttribute('src', url);
+  w.setAttribute('allowpopups', '');
+  w.style.width = '100%'; w.style.height = '100%';
+  const loading = holder.querySelector('.webv-loading');
+  w.addEventListener('did-finish-load', () => { loading.style.display = 'none'; });
+  w.addEventListener('did-fail-load', ev => {
+    if (ev && ev.errorCode === -3) return; // 主动中断，不算失败
+    loading.innerHTML = `<div class="webv-fail"><span>${esc(tr('loadFail'))}</span><button class="pmini" data-act="retry">${esc(tr('retry'))}</button><button class="pmini" data-act="external">${esc(tr('external'))}</button></div>`;
+    loading.querySelector('[data-act="retry"]').onclick = () => {
+      loading.innerHTML = `<span>${esc(tr('loading'))}</span>`;
+      try { w.reload(); } catch {}
+    };
+    loading.querySelector('[data-act="external"]').onclick = () => window.api.openExternal(url);
+    loading.style.display = 'flex';
+  });
+  holder.appendChild(w);
+  return w;
+}
+
 function renderPaneContent(p, stageArg) {
   const stage = stageArg || $(`#workspace .pane-stage[data-stage="${p.id}"]`);
   if (!stage) return;
@@ -482,30 +611,18 @@ function renderPaneContent(p, stageArg) {
     if (item.mode === 'local') {
       const f = document.createElement('iframe');
       f.setAttribute('allow', 'clipboard-read; clipboard-write');
-      let tries = 0;
-      const tryInject = () => { if (!injectIntoFrame(f) && tries++ < 20) setTimeout(tryInject, 200); };
-      f.onload = tryInject; setTimeout(tryInject, 100);
+      TOOL_ID = item.id;
+      const load = html => {
+        f.srcdoc = withInject(html || `<div style="padding:24px;color:#888">${esc(tr('loadFail'))}</div>`, item.local);
+      };
+      if (item.userOwned) window.api.readUserTool(item.id).then(load);
+      else window.api.readLocalTool(item.local).then(load);
       stage.appendChild(f);
-      if (item.userOwned) {
-        window.api.readUserTool(item.id).then(html => {
-          f.srcdoc = html || `<div style="padding:24px;color:#888">${esc(tr('loadFail'))}</div>`;
-        });
-      } else f.src = item.local;
     } else {
-      // 在线服务：加载提示 + 失败重试 + 浏览器打开
+      // 在线服务：统一加载提示 + 失败重试 + 浏览器打开 + 允许弹窗
       const holder = document.createElement('div'); holder.className = 'webview-wrap';
-      holder.innerHTML = `<div class="webv-loading"><span class="webv-spin"></span><span>${esc(tr('loading'))}</span></div>`;
-      const w = document.createElement('webview');
-      w.setAttribute('src', item.url); w.style.width = '100%'; w.style.height = '100%';
-      const loading = holder.querySelector('.webv-loading');
-      w.addEventListener('did-finish-load', () => { loading.style.display = 'none'; });
-      w.addEventListener('did-fail-load', () => {
-        loading.innerHTML = `<div class="webv-fail"><span>${esc(tr('loadFail'))}</span><button class="pmini" data-act="retry">${esc(tr('retry'))}</button><button class="pmini" data-act="external">${esc(tr('external'))}</button></div>`;
-        loading.querySelector('[data-act="retry"]').onclick = () => { loading.innerHTML = `<span>${esc(tr('loading'))}</span>`; w.reload(); };
-        loading.querySelector('[data-act="external"]').onclick = () => window.api.openExternal(item.url);
-        loading.style.display = 'flex';
-      });
-      holder.appendChild(w); stage.appendChild(holder);
+      createWebview(holder, item.url);
+      stage.appendChild(holder);
     }
   } else if (item.type === 'memo') renderMemos(stage, item);
   else if (item.type === 'panel') renderBuiltinPanel(stage, item);
@@ -692,39 +809,41 @@ function renderTextKit(stage) {
   show();
 }
 
-const CMD_GROUPS = [
-  { group: 'yt-dlp', items: [
-    ['下载单个视频', 'yt-dlp "URL"'],
-    ['下载并转为 MP3', 'yt-dlp -x --audio-format mp3 "URL"'],
-    ['下载最高画质', 'yt-dlp -f "bestvideo+bestaudio/best" --merge-output-format mp4 "URL"'],
-    ['下载字幕', 'yt-dlp --write-subs --sub-langs "de,en" --skip-download "URL"'],
-    ['下载播放列表', 'yt-dlp --yes-playlist "URL"'],
-    ['只列格式不下载', 'yt-dlp -F "URL"']
-  ]},
-  { group: 'ffmpeg', items: [
-    ['压缩视频 (H.264)', 'ffmpeg -i in.mp4 -c:v libx264 -crf 28 -c:a copy out.mp4'],
-    ['转为 WebP', 'ffmpeg -i in.png -c:v libwebp -quality 80 out.webp'],
-    ['图片改尺寸', 'ffmpeg -i in.png -vf scale=1280:-1 out.png'],
-    ['去音频', 'ffmpeg -i in.mp4 -an -c copy out.mp4'],
-    ['提取音频', 'ffmpeg -i in.mp4 -vn -c:a copy out.m4a'],
-    ['GIF 转 MP4', 'ffmpeg -i in.gif -movflags faststart -pix_fmt yuv420p out.mp4']
-  ]},
-  { group: 'git', items: [
-    ['查看状态', 'git status --short'],
-    ['撤销未提交改动', 'git checkout -- .'],
-    ['查看最近提交', 'git log --oneline -5'],
-    ['强制推送', 'git push -f origin main'],
-    ['同步远程并变基', 'git pull --rebase'],
-    ['清理已合并分支', 'git branch --merged | grep -v "*" | xargs git branch -d']
-  ]},
-  { group: 'npm / node', items: [
-    ['换国内源安装', 'npm install --registry=https://registry.npmmirror.com'],
-    ['清缓存', 'npm cache clean --force'],
-    ['查看全局包', 'npm ls -g --depth=0'],
-    ['用 npx 运行', 'npx package-name'],
-    ['清 Electron 缓存', 'npm run build -- --clean']
-  ]}
-];
+function cmdGroups() {
+  return [
+    { group: tr('cmdGroupYt'), items: [
+      [tr('cmdYtOne'), 'yt-dlp "URL"'],
+      [tr('cmdYtMp3'), 'yt-dlp -x --audio-format mp3 "URL"'],
+      [tr('cmdYtBest'), 'yt-dlp -f "bestvideo+bestaudio/best" --merge-output-format mp4 "URL"'],
+      [tr('cmdYtSubs'), 'yt-dlp --write-subs --sub-langs "de,en" --skip-download "URL"'],
+      [tr('cmdYtList'), 'yt-dlp --yes-playlist "URL"'],
+      [tr('cmdYtInspect'), 'yt-dlp -F "URL"']
+    ]},
+    { group: tr('cmdGroupFf'), items: [
+      [tr('cmdFfCompress'), 'ffmpeg -i in.mp4 -c:v libx264 -crf 28 -c:a copy out.mp4'],
+      [tr('cmdFfWebp'), 'ffmpeg -i in.png -c:v libwebp -quality 80 out.webp'],
+      [tr('cmdFfScale'), 'ffmpeg -i in.png -vf scale=1280:-1 out.png'],
+      [tr('cmdFfNoAudio'), 'ffmpeg -i in.mp4 -an -c copy out.mp4'],
+      [tr('cmdFfAudio'), 'ffmpeg -i in.mp4 -vn -c:a copy out.m4a'],
+      [tr('cmdFfGif'), 'ffmpeg -i in.gif -movflags faststart -pix_fmt yuv420p out.mp4']
+    ]},
+    { group: tr('cmdGroupGit'), items: [
+      [tr('cmdGitStatus'), 'git status --short'],
+      [tr('cmdGitUndo'), 'git checkout -- .'],
+      [tr('cmdGitLog'), 'git log --oneline -5'],
+      [tr('cmdGitForce'), 'git push -f origin main'],
+      [tr('cmdGitRebase'), 'git pull --rebase'],
+      [tr('cmdGitClean'), 'git branch --merged | grep -v "*" | xargs git branch -d']
+    ]},
+    { group: tr('cmdGroupNode'), items: [
+      [tr('cmdNodeInstall'), 'npm install --registry=https://registry.npmmirror.com'],
+      [tr('cmdNodeCache'), 'npm cache clean --force'],
+      [tr('cmdNodeGlobal'), 'npm ls -g --depth=0'],
+      [tr('cmdNodeNpx'), 'npx package-name'],
+      [tr('cmdNodeElectron'), 'npm run build -- --clean']
+    ]}
+  ];
+}
 function renderCmdCheat(stage) {
   const p = tr('cc');
   const savedKw = USER.notes.cc_kw || '';
@@ -733,7 +852,7 @@ function renderCmdCheat(stage) {
   const draw = kw => {
     kw = kw.trim().toLowerCase();
     let html = '', n = 0;
-    CMD_GROUPS.forEach(g => {
+    cmdGroups().forEach(g => {
       const rows = g.items.filter(([label, cmd]) => !kw || (label + cmd + g.group).toLowerCase().includes(kw));
       if (!rows.length) return;
       n += rows.length;
@@ -830,7 +949,7 @@ function renderBookmarkImport(stage) {
       const id = 'u' + Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36);
       USER.customItems.push({ id, name: x.name, cat: '链接与 UTM', type: 'web', url: x.url, tags: ['书签导入'], mode: 'online', custom: true });
     }
-    saveUser(); await reloadData(); toast(p.bmDone.replace('N', picked.length));
+    saveUser(true); await reloadData(); toast(p.bmDone.replace('N', picked.length));
     $('#bmList').innerHTML = ''; $('#bmRun').style.display = 'none';
   };
 }
@@ -846,10 +965,23 @@ function renderScenes(stage) {
       const s = USER.scenes[+el.dataset.load];
       tabs = s.tabs.filter(id => id === 'home' || DATA.items.some(i => i.id === id)).map(id => ({ id, item: DATA.items.find(i => i.id === id) || null }));
       if (!tabs.some(t => t.id === 'home')) tabs.unshift({ id: 'home', item: null });
-      panes = (s.panes || []).filter(pn => pn && pn.id);
+      // 场景切换不销毁面板；不在新场景里的工具只隐藏，仍在后台运行
+      const desired = (s.panes || []).filter(pn => pn && pn.id);
+      const byId = new Map(desired.map(pn => [pn.id, pn]));
+      panes.forEach(p => {
+        const d = byId.get(p.id);
+        if (d) { p.itemId = d.itemId || null; p.ratio = d.ratio || null; }
+        else p.itemId = null;
+      });
+      desired.forEach(pn => {
+        if (!panes.some(p => p.id === pn.id) && panes.length < 3)
+          panes.push({ id: pn.id, itemId: pn.itemId || null, ratio: pn.ratio || null });
+      });
       if (!panes.length) panes = [{ id: 'p1', itemId: null }];
-      activeTab = tabs.length > 1 ? tabs[1].id : 'home'; activePane = panes[0].id;
-      saveUser(); renderTabs(); renderWorkspace(); toast(p.scLoaded);
+      activeTab = tabs.length > 1 ? tabs[1].id : 'home';
+      activePane = desired[0] && panes.some(p => p.id === desired[0].id) ? desired[0].id : panes[0].id;
+      split = panes.filter(p => p.itemId).length > 1;
+      applyStaticText(); saveUser(true); renderTabs(); renderWorkspace(); toast(p.scLoaded);
     });
     $('#scList').querySelectorAll('[data-del]').forEach(el => el.onclick = () => { USER.scenes.splice(+el.dataset.del, 1); saveUser(); draw(); });
   };
@@ -881,7 +1013,7 @@ function renderQuickLinks(stage) {
   const lastOpen = USER.notes.ql_open && USER.quicklinks.find(l => l.url === USER.notes.ql_open);
   if (lastOpen) {
     $('#qlWebHead').textContent = lastOpen.name;
-    $('#qlWebBox').innerHTML = `<webview src="${esc(lastOpen.url)}" style="width:100%;height:100%;border:0"></webview>`;
+    createWebview($('#qlWebBox'), lastOpen.url);
   }
   const draw = () => {
     $('#qlGrid').innerHTML = USER.quicklinks.map((l, i) => `<button class="ql-item" data-i="${i}"><span>${esc(l.name)}</span><small>${esc(l.url.replace(/^https?:\/\//, '').split('/')[0])}</small><span class="ql-del" data-del="${i}">×</span></button>`).join('') || `<p class="hint">${esc(p.qlEmpty)}</p>`;
@@ -890,10 +1022,15 @@ function renderQuickLinks(stage) {
       const l = USER.quicklinks[+el.dataset.i];
       USER.notes.ql_open = l.url; saveUser();
       $('#qlWebHead').textContent = l.name;
-      $('#qlWebBox').innerHTML = `<webview src="${esc(l.url)}" style="width:100%;height:100%;border:0"></webview>`;
+      createWebview($('#qlWebBox'), l.url);
     });
   };
-  $('#qlAdd').onclick = () => { const name = prompt(tr('lblName')); const url = prompt(tr('lblUrl')); if (name && url) { USER.quicklinks.push({ name, url: /^https?:/i.test(url) ? url : 'https://' + url }); saveUser(); draw(); } };
+  $('#qlAdd').onclick = async () => {
+    const vals = await showPrompt(tr('qlAdd'), [{ key: 'name', label: tr('lblName') }, { key: 'url', label: tr('lblUrl') }]);
+    if (!vals || !vals.name || !vals.url) return;
+    USER.quicklinks.push({ name: vals.name, url: /^https?:/i.test(vals.url) ? vals.url : 'https://' + vals.url });
+    saveUser(); draw();
+  };
   draw();
 }
 
@@ -1011,7 +1148,7 @@ async function saveToolFromDialog() {
   const url = $('#fUrl').value.trim();
   if (editingItem) {
     USER.metaOverrides[editingItem.id] = { name, desc, tags, cat };
-    saveUser(); await reloadData({ force: [editingItem.id] });
+    saveUser(true); await reloadData({ force: [editingItem.id] });
     closeAddDialog(); toast(tr('toastUpdated')); return;
   }
   const id = 'u' + Date.now().toString(36);
@@ -1023,11 +1160,11 @@ async function saveToolFromDialog() {
     if (!url) return toast(tr('toastNeedUrl'));
     const r = await window.api.fetchSource(url);
     if (r && r.html) pickedHtml = r.html;
-    else { toast(tr('toastFetchFail')); mode = 'online'; }
+    else { toast(tr('toastFetchFail')); return; } // 抓取失败不静默改成在线工具
   }
   if (mode === 'local') await window.api.saveUserTool(id, pickedHtml, {});
   USER.customItems.push({ id, name, cat, type: 'web', url, tags, desc, mode, custom: true });
-  saveUser(); await reloadData();
+  saveUser(true); await reloadData();
   closeAddDialog(); toast(tr('toastAdded'));
 }
 async function reloadData(opts = {}) {
@@ -1058,7 +1195,7 @@ async function ctxAction(act, item) {
     if (item.custom) {
       const c = USER.customItems.find(x => x.id === item.id); if (c) c.mode = 'local';
     } else USER.overrides[item.id] = true;
-    saveUser(); await reloadData({ force: [item.id] }); toast(tr('toastUpdated'));
+    saveUser(true); await reloadData({ force: [item.id] }); toast(tr('toastUpdated'));
   } else if (act === 'delete' || act === 'reset') {
     await window.api.deleteUserTool(item.id, !!item.custom);
     if (act === 'delete') USER.customItems = USER.customItems.filter(x => x.id !== item.id);
@@ -1066,14 +1203,18 @@ async function ctxAction(act, item) {
     tabs = tabs.filter(x => x.id !== item.id);
     panes.forEach(p => { if (p.itemId === item.id) p.itemId = null; });
     if (activeTab === item.id) activeTab = 'home';
-    saveUser(); await reloadData();
+    saveUser(true); await reloadData();
     toast(act === 'delete' ? tr('toastDeleted') : tr('toastReset'));
   }
 }
 async function backupMemos() {
-  const p = await window.api.pickSavePath({ title: tr('backupMemos'), name: 'zena-memos.json' });
+  const p = await window.api.pickSavePath({ title: tr('backupMemos'), name: 'zena-backup.json' });
   if (!p) return;
-  await window.api.saveFile(p, JSON.stringify({ app: 'Zena Hub', memos: USER.memos, favorites: USER.favorites, notes: USER.notes, exportedAt: new Date().toISOString() }, null, 2));
+  const userTools = await window.api.listUserTools();
+  await window.api.saveFile(p, JSON.stringify({
+    app: 'Zena Hub', version: 1, savedAt: new Date().toISOString(),
+    userdata: USER, userTools
+  }, null, 2));
   toast(tr('toastBackedUp'));
 }
 async function restoreMemos() {
@@ -1082,11 +1223,33 @@ async function restoreMemos() {
   const raw = await window.api.readFile(p);
   try {
     const o = JSON.parse(raw);
-    if (!o || !Array.isArray(o.memos)) throw new Error('bad');
-    USER.memos = o.memos;
-    if (Array.isArray(o.favorites)) USER.favorites = o.favorites;
-    if (o.notes && typeof o.notes === 'object') USER.notes = o.notes;
-    saveUser(); renderNav(); render(); toast(tr('toastRestored'));
+    const src = o && o.userdata ? o.userdata : o; // 兼容旧版备份格式
+    if (!src || typeof src !== 'object') throw new Error('bad');
+    ['favorites', 'memos', 'todos', 'scenes', 'quicklinks', 'customItems'].forEach(k => {
+      if (Array.isArray(src[k])) USER[k] = src[k].slice();
+    });
+    ['notes', 'usage', 'history', 'overrides', 'metaOverrides'].forEach(k => {
+      if (src[k] && typeof src[k] === 'object') USER[k] = JSON.parse(JSON.stringify(src[k]));
+    });
+    const validId = id => id === 'home' || DATA.items.some(i => i.id === id) || (USER.customItems || []).some(i => i.id === id);
+    if (Array.isArray(src.tabs)) tabs = src.tabs.filter(validId).map(id => ({ id, item: DATA.items.find(i => i.id === id) || null }));
+    if (!tabs.some(x => x.id === 'home')) tabs.unshift({ id: 'home', item: null });
+    if (Array.isArray(src.panes)) panes = src.panes.filter(pn => pn && typeof pn.id === 'string' && pn.id.length < 20);
+    if (!panes.length) panes = [{ id: 'p1', itemId: null }];
+    split = !!src.split && panes.length > 1;
+    activePane = src.activePane && panes.some(x => x.id === src.activePane) ? src.activePane : panes[0].id;
+    activeTab = src.activeTab && tabs.some(x => x.id === src.activeTab) ? src.activeTab : 'home';
+    if (src.lang && LANGS.includes(src.lang)) { USER.lang = src.lang; LANG = src.lang; setLang(LANG); }
+    if (src.theme && THEMES.includes(src.theme)) { USER.theme = src.theme; THEME = src.theme; applyTheme(); }
+    if (o.userTools && typeof o.userTools === 'object') {
+      for (const [file, html] of Object.entries(o.userTools)) {
+        await window.api.saveUserTool(file.replace(/\.html?$/i, ''), html, {});
+      }
+    }
+    saveUser(true);
+    await reloadData({ force: DATA.items.map(i => i.id) });
+    applyStaticText(); renderLangMenu(); renderThemeMenu(); renderTabs(); renderNav(); render();
+    toast(tr('toastRestored'));
   } catch { toast(tr('toastImportFail')); }
 }
 init();

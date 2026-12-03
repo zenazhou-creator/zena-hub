@@ -148,6 +148,13 @@ input, textarea { user-select: text; }
 .splitter:hover, .splitter.drag { background: var(--accent); }
 .splitter::after { content: ''; position: absolute; left: 1px; right: 1px; top: 50%; height: 26px; transform: translateY(-50%); border-radius: 3px; background: var(--line); }
 .splitter:hover::after, .splitter.drag::after { background: var(--panel); }
+/* 默认单面板：非当前面板只隐藏不销毁；分屏时全部显示 */
+.workspace:not(.split) .pane:not(.current) { display: none; }
+.workspace:not(.split) .splitter { display: none; }
+.pane.current .pane-bar { background: var(--soft2); }
+.pane.current .pane-title h2 { color: var(--accent-deep); }
+.tool-view { width: 100%; height: 100%; }
+.tool-view.panel { padding: 15px 18px; background: var(--bg); }
 
 /* ===== 面板内交互 UI ===== */
 .panel-box { max-width: 840px; margin: 0 auto; background: var(--panel); border: 1px solid var(--line); border-radius: 9px; padding: 18px; box-shadow: var(--shadow); }
@@ -202,6 +209,7 @@ iframe, webview { width: 100%; height: 100%; border: none; background: var(--pan
 .modal-overlay { display: none; position: fixed; inset: 0; z-index: 90; background: rgba(40,36,48,.28); align-items: center; justify-content: center; }
 .modal-overlay.open { display: flex; }
 .modal { width: 560px; max-width: calc(100vw - 80px); background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 16px 48px rgba(40,36,48,.18); overflow: hidden; }
+.modal-small { width: 420px; }
 .modal-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px 10px; }
 .modal-head h3 { font-size: 14px; font-weight: 500; margin: 0; }
 .modal-x { border: none; background: transparent; font-size: 19px; color: var(--muted); cursor: pointer; line-height: 1; }
