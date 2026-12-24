@@ -96,7 +96,7 @@ details summary{cursor:pointer;font-size:12px;color:var(--purple)}
 
 <div class="modebar">
   <button id="modeArticle" class="on">文章 → X 推文（2 列）</button>
-  <button id="modeX">X 推文 → 德语（5 列）</button>
+  <button id="modeX">X 推文 → 德语（3 列）</button>
 </div>
 
 <div class="opts">
@@ -131,7 +131,7 @@ const X_DEMO = [
 ];
 const X_PROMPT = [
   "You are a senior German social media copywriter for HitPaw Edimakor.",
-  "Each row contains one X post: 链接 (original URL), 作者 (author), 日期 (date), 原文 (English source text). Write ONLY the localized German post into the last column 德语文案（留空） of the same row. Leave all other columns completely untouched.",
+  "Each row contains one X post: 链接 (original URL) and 英语 (English source text). Write ONLY the localized German post into the column 德语（留空） of the same row. Leave the 链接 and 英语 columns completely untouched.",
   "",
   "Length requirement (strict):",
   "- Free-account single Post / Reply / Quote post: maximum 280 weighted characters.",
@@ -145,7 +145,7 @@ const X_PROMPT = [
   "- Preserve tone, energy, emojis, line breaks and hashtags. Keep every '#' hashtag; localize wording only if a clearly better German equivalent exists.",
   "- Keep UNCHANGED: brand, product and model names (HitPaw Edimakor, Sora 2, ChatGPT, etc.) and any URL. Use the original URL from the 链接 column verbatim if a link is needed (it still counts as 23); never invent or alter URLs.",
   "- Never start any cell with '=' (not even '==' or '==='), otherwise Excel / Google Sheets will parse it as a formula and show #ERROR!.",
-  "- Output ONLY the filled last column. No commentary, no extra rows or columns, no reformatting of this file."
+  "- Output ONLY the filled 德语 column. No commentary, no extra rows or columns, no reformatting of this file."
 ].join("\n");
 const PROMPT = [
   "You are a senior social media copywriter for HitPaw Edimakor.",
@@ -169,7 +169,7 @@ const PROMPT = [
 
 const DEFAULT_WORKER = "https://zena-link-meta.zenazhouedimakor.workers.dev/";
 const OPT = { instruction: true, worker: DEFAULT_WORKER, mode: "article" };
-const X_HEAD = ["链接", "作者", "日期", "原文", "德语文案（留空）"];
+const X_HEAD = ["链接", "英语", "德语（留空）"];
 let ITEMS = [];
 const $ = id => document.getElementById(id);
 const isX = () => OPT.mode === "x";
@@ -196,9 +196,9 @@ function syncMode(){
     ? "https://x.com/HitpawEdimakor/status/..."
     : "https://edimakor.hitpaw.de/video-editing-tips/...";
   $("optsHint").textContent = isX()
-    ? "5 列：链接 / 作者 / 日期 / 原文 / 德语文案（留空）"
+    ? "3 列：链接 / 英语 / 德语（留空）"
     : "A 列 = 1 篇文章内容 · B 列留空待写推文";
-  $("previewSummary").textContent = isX() ? "预览 5 列表格" : "预览 2 列表格";
+  $("previewSummary").textContent = isX() ? "预览 3 列表格" : "预览 2 列表格";
 }
 function slugOf(u){
   try { return decodeURIComponent(new URL(u).pathname.split("/").filter(Boolean).pop() || "").replace(/\.html?$/i, ""); }
@@ -218,7 +218,7 @@ function tableRows(){
   if (OPT.instruction) rows.push({ prompt:true, cells: isX() ? [X_PROMPT] : [PROMPT, ""] });
   if (isX()) {
     rows.push({ head:true, cells:X_HEAD });
-    ITEMS.forEach(r => rows.push({ cells:[r.url, authorOf(r), r.date || "", r.text || "", ""] }));
+    ITEMS.forEach(r => rows.push({ cells:[r.url, r.text || "", ""] }));
   } else {
     ITEMS.forEach(r => rows.push({ cells:[rowText(r), ""] }));
   }
@@ -276,9 +276,9 @@ function xesc(s){
 function buildXlsx(){
   const rows = tableRows();
   const hasPrompt = OPT.instruction;
-  const ncols = isX() ? 5 : 2;
+  const ncols = isX() ? 3 : 2;
   const letters = "ABCDE";
-  const widths = isX() ? [46, 26, 14, 90, 60] : [100, 100];
+  const widths = isX() ? [38, 52, 52] : [100, 100];
   const colDef = widths.map((w,i) => `<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join("");
   const sheetRows = rows.map((r,idx) => {
     const n = idx + 1;
@@ -401,7 +401,7 @@ function renderBody(){
     const cbtn = el("button", acts, "复制");
     cbtn.className = "mini";
     cbtn.onclick = async () => {
-      const txt = r.error ? r.url : (isX() ? [r.url, authorOf(r), r.date || "", r.text || ""].join("\t") : rowText(r));
+      const txt = r.error ? r.url : (isX() ? [r.url, r.text || "", ""].join("\t") : rowText(r));
       $("status").textContent = await copy(txt) ? "已复制 #" + (i+1) : "复制失败";
     };
     if (r.error) {
@@ -471,7 +471,7 @@ function refreshExport(){
   $("resultHead").hidden = ok === 0;
   $("status").textContent = `${ok} ${isX() ? "条推文" : "篇"} · ${new Set(ITEMS.filter(r=>!r.error).map(r=>r.url)).size} 个链接`;
   $("exportMeta").textContent = isX()
-    ? `${ok} 行 × 5 列 · 德语文案列留空${OPT.instruction ? " · 含指令行" : ""}`
+    ? `${ok} 行 × 3 列 · 德语列留空${OPT.instruction ? " · 含指令行" : ""}`
     : `A 列 ${ok} 个单元格 · B 列留空${OPT.instruction ? " · 含指令行" : ""}`;
   const tbl = $("exportTable");
   tbl.replaceChildren();
@@ -484,7 +484,7 @@ function refreshExport(){
     if (r.prompt) row.className = "prompt-row";
     r.cells.forEach((v, ci) => {
       const td = el("td", row, v);
-      if (r.prompt) td.colSpan = r.cells.length;
+      if (r.prompt) td.colSpan = isX() ? 3 : 2;
       else if (ci === r.cells.length - 1) td.className = "empty-col";
     });
   });
