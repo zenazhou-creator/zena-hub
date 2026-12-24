@@ -6,239 +6,48 @@
     <title>YouTube 播放排行查询</title>
 
 <style>
-    * {
-        box-sizing: border-box;
-    }
-
-    body {
-        padding: 28px;
-        font-family: "Microsoft YaHei", "Segoe UI", sans-serif;
-        max-width: 1400px;
-        margin: 0 auto;
-        background: #f7f6fb;
-        color: #34324a;
-    }
-
-    h3 {
-        margin: 0 0 22px;
-        font-size: 20px;
-        font-weight: 600;
-        color: #4d426f;
-        letter-spacing: 0.2px;
-    }
-
-    .control-row {
-        margin: 12px 0;
-        padding: 18px 20px;
-        display: flex;
-        gap: 12px;
-        align-items: center;
-        flex-wrap: wrap;
-        background: #ffffff;
-        border: 1px solid #e7e3f0;
-        border-radius: 12px;
-        box-shadow: 0 3px 12px rgba(88, 73, 125, 0.06);
-    }
-
-    .control-row label {
-        font-size: 14px;
-        color: #625d72;
-    }
-
-    /* 自定义日期区：只有选了「自定义日期」才显示 */
-    #customDates {
-        display: none;
-        align-items: center;
-        gap: 8px;
-    }
-
-    #customDates.show {
-        display: flex;
-    }
-
-    input,
-    select {
-        height: 38px;
-        padding: 7px 12px;
-        font-size: 14px;
-        color: #403b50;
-        background: #fbfaff;
-        border: 1px solid #dcd7e8;
-        border-radius: 7px;
-        outline: none;
-        transition: all 0.2s ease;
-    }
-
-    input[type="text"] {
-        width: 260px;
-    }
-
-    input[type="date"] {
-        width: 150px;
-    }
-
-    select {
-        min-width: 130px;
-    }
-
-    input:focus,
-    select:focus {
-        border-color: #8b7bb8;
-        box-shadow: 0 0 0 3px rgba(139, 123, 184, 0.12);
-        background: #ffffff;
-    }
-
-    button {
-        height: 38px;
-        padding: 0 18px;
-        cursor: pointer;
-        font-size: 14px;
-        border: none;
-        color: #ffffff;
-        border-radius: 7px;
-        background: #6f63a8;
-        transition: all 0.2s ease;
-    }
-
-    button:hover {
-        opacity: 0.92;
-        transform: translateY(-1px);
-        box-shadow: 0 4px 10px rgba(111, 99, 168, 0.18);
-    }
-
-    button:disabled {
-        opacity: 0.55;
-        cursor: not-allowed;
-        transform: none;
-        box-shadow: none;
-    }
-
-    button.export {
-        background: #4f9f9a;
-    }
-
-    button.export:hover {
-        box-shadow: 0 4px 10px rgba(79, 159, 154, 0.18);
-    }
-
-    #loading {
-        margin: 16px 2px 10px;
-        min-height: 20px;
-        color: #716b80;
-        font-size: 13px;
-    }
-
-    #loading.error {
-        color: #b4546f;
-    }
-
-    /* 统计摘要行 */
-    #summary {
-        display: flex;
-        gap: 12px;
-        flex-wrap: wrap;
-        margin: 0 0 4px;
-    }
-
-    #summary:empty {
-        display: none;
-    }
-
-    .stat {
-        flex: 1 1 140px;
-        padding: 12px 16px;
-        background: #ffffff;
-        border: 1px solid #e7e3f0;
-        border-radius: 10px;
-        box-shadow: 0 3px 12px rgba(88, 73, 125, 0.04);
-    }
-
-    .stat span {
-        display: block;
-        font-size: 12px;
-        color: #8a859a;
-        margin-bottom: 4px;
-    }
-
-    .stat b {
-        font-size: 17px;
-        font-weight: 600;
-        color: #574d75;
-    }
-
-    table {
-        border-collapse: separate;
-        border-spacing: 0;
-        margin-top: 12px;
-        width: 100%;
-        font-size: 13px;
-        background: #ffffff;
-        border: 1px solid #e5e1ed;
-        border-radius: 12px;
-        overflow: hidden;
-        box-shadow: 0 3px 14px rgba(88, 73, 125, 0.05);
-    }
-
-    th,
-    td {
-        border: none;
-        border-bottom: 1px solid #eeeaf3;
-        padding: 10px 9px;
-        text-align: left;
-    }
-
-    th {
-        background: #f0edf8;
-        color: #574d75;
-        font-weight: 600;
-        white-space: nowrap;
-    }
-
-    tr:last-child td {
-        border-bottom: none;
-    }
-
-    tbody tr {
-        transition: background 0.15s ease;
-    }
-
-    tbody tr:hover {
-        background: #f8f7fc;
-    }
-
-    td {
-        color: #4b4757;
-    }
-
-    td a {
-        color: #4f8583;
-        text-decoration: none;
-        word-break: break-all;
-    }
-
-    td a:hover {
-        color: #7567a8;
-        text-decoration: underline;
-    }
-
-    .short-tag,
-    .long-tag {
-        display: inline-block;
-        padding: 3px 8px;
-        border-radius: 20px;
-        font-size: 12px;
-        font-weight: 500;
-    }
-
-    .short-tag {
-        color: #a05b76;
-        background: #f6eaf0;
-    }
-
-    .long-tag {
-        color: #527e7b;
-        background: #e8f3f1;
-    }
+:root{--text:#34324a;--muted:#716b80;--main:#6f63a8;--line:#e7e3f0}
+*{box-sizing:border-box}
+body{max-width:1400px;margin:0 auto;padding:28px;font:14px/1.5 "Microsoft YaHei","Segoe UI",sans-serif;color:var(--text);background:#f7f6fb}
+h3{margin:0 0 22px;font-size:20px;font-weight:600;color:#4d426f;letter-spacing:.2px}
+.control-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:12px 0;padding:18px 20px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 3px 12px rgba(88,73,125,.06)}
+.control-row label{font-size:14px;color:#625d72}
+#customDates{display:none;gap:8px;align-items:center}
+#customDates.show{display:flex}
+input,select,button{font:inherit;height:38px;border-radius:7px;padding:0 12px}
+input,select{color:#403b50;background:#fbfaff;border:1px solid #dcd7e8;transition:all .2s}
+input:focus,select:focus{outline:none;border-color:#8b7bb8;box-shadow:0 0 0 3px rgba(139,123,184,.12);background:#fff}
+#channelInput{width:260px;max-width:100%}
+select{min-width:130px}
+button{cursor:pointer;border:none;background:#6f63a8;color:#fff;padding:0 18px;transition:all .2s}
+button:hover{opacity:.92;box-shadow:0 4px 10px rgba(111,99,168,.18)}
+button:disabled{opacity:.55;cursor:not-allowed;box-shadow:none}
+button.export{background:#4f9f9a}
+button.export:hover{box-shadow:0 4px 10px rgba(79,159,154,.18)}
+.hot{margin-left:6px;padding:2px 8px;border-radius:99px;font-size:12px;white-space:nowrap;background:#fdf0d5;color:#8a5a00}
+.group{display:flex;flex-wrap:wrap;gap:10px;width:100%}
+.group>strong{width:64px;align-self:center}
+#loading{min-height:20px;margin:16px 2px 10px;color:var(--muted);font-size:13px}
+#loading.error{color:#b4546f}
+#summary{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 4px}
+#summary:empty{display:none}
+.stat{flex:1 1 140px;padding:12px 16px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 3px 12px rgba(88,73,125,.04)}
+.stat span{display:block;font-size:12px;color:#8a859a;margin-bottom:4px}
+.stat b{font-size:17px;font-weight:600;color:#574d75}
+.table-wrap{margin-top:12px;overflow:auto;max-height:75vh;background:#fff;border:1px solid #e5e1ed;border-radius:12px;box-shadow:0 3px 14px rgba(88,73,125,.05)}
+table{width:100%;min-width:900px;border-collapse:separate;border-spacing:0;font-size:13px;background:#fff}
+th,td{padding:10px 9px;text-align:left;border-bottom:1px solid #eeeaf3}
+th{background:#f0edf8;color:#574d75;font-weight:600;white-space:nowrap}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:#f8f7fc}
+td{color:#4b4757}
+a{color:#4f8583;text-decoration:none}
+a:hover{color:#7567a8;text-decoration:underline}
+.video{display:flex;gap:10px;align-items:center;min-width:320px}
+.video img{width:96px;aspect-ratio:16/9;object-fit:cover;border-radius:6px}
+.short-tag,.long-tag{display:inline-block;padding:3px 8px;border-radius:20px;font-size:12px;font-weight:500;white-space:nowrap}
+.short-tag{color:#a05b76;background:#f6eaf0}
+.long-tag{color:#527e7b;background:#e8f3f1}
 </style>
 
 </head>
@@ -265,17 +74,20 @@
         <select id="sortType"></select>
         <label for="keyword">标题包含：</label>
         <input type="text" id="keyword" placeholder="可选，按标题关键词过滤" style="width:200px">
-        <button class="export" id="exportBtn">导出CSV</button>
+        <button id="copyBtn">复制表格</button>
+        <button class="export" id="exportBtn">导出 Excel</button>
+        <button id="batchBtn" disabled>批量查询所选</button>
     </div>
 
     <div id="loading"></div>
     <div id="summary"></div>
 
-    <table id="resultTable">
+    <div class="table-wrap"><table id="resultTable">
         <thead><tr></tr></thead>
         <tbody></tbody>
-    </table>
+    </table></div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 /* =====================================================================
    一、配置区（日常维护只改这里，下面的逻辑代码不用动）
@@ -283,7 +95,8 @@
 const CONFIG = {
     WORKER_URL: "https://curly-hat-3b7c.zhouhongjian.workers.dev/",
     PROXY_SECRET: "zhj123xyz789secret",
-    SHORT_MAX_SEC: 180,              // Shorts 判定阈值（秒）。YouTube 现已支持最长3分钟的 Shorts，如需放宽改成 180
+    VIEW_URL: "https://zenazhou-creator.github.io/video-rank/video-view.html",
+    HOT_MULTIPLE: 3,                // 播放量超过同类型中位数几倍算爆款
     CUSTOM_DEFAULT_DAYS: 30,        // 选「自定义日期」时，开始日期默认往前推几天
     STORAGE_KEY: "yt_ranking_prefs" // 本地记忆上次输入，不想记忆就把 REMEMBER 设为 false
 };
@@ -302,8 +115,8 @@ const RANGE_OPTIONS = [
 // 视频筛选：新增筛选只需加一项（test 返回 true 表示保留）
 const FILTER_OPTIONS = [
     { value: "all",   label: "全部视频",            test: () => true },
-    { value: "long",  label: "仅长视频(>60s)",      test: v => !v.isShort },
-    { value: "short", label: "仅Shorts(≤180s)",      test: v => v.isShort }
+    { value: "long",  label: "仅长视频",      test: v => !v.isShort },
+    { value: "short", label: "仅 Shorts",      test: v => v.isShort }
 ];
 
 // 排序方式：新增排序只需加一项
@@ -319,18 +132,19 @@ const SORT_OPTIONS = [
 const num = n => (n === null || n === undefined ? "-" : n.toLocaleString());
 const COLUMNS = [
     { label: "排名",   html: (v, i) => i + 1,                     csv: (v, i) => i + 1 },
-    { label: "标题",   html: v => escapeHtml(v.title),            csv: v => v.title },
+    { label: "视频",   html: v => `<a class="video" href="${v.url}" target="_blank" rel="noopener">${v.thumb ? `<img src="${v.thumb}" alt="" loading="lazy">` : ""}<span>${escapeHtml(v.title)}</span></a>`,
+                      csv: v => v.title },
     { label: "时长",   html: v => v.durationText,                 csv: v => v.durationText },
     { label: "类型",   html: v => v.isShort
                                     ? '<span class="short-tag">Shorts</span>'
                                     : '<span class="long-tag">长视频</span>',
                       csv: v => (v.isShort ? "Shorts" : "长视频") },
-    { label: "播放量", html: v => num(v.views),                   csv: v => v.views },
+    { label: "爆款",   csv: v => (v.isHot ? "是" : "") },
+    { label: "播放量", html: v => num(v.views) + (v.isHot ? '<span class="hot">爆款</span>' : ""),                   csv: v => v.views },
     { label: "点赞",   html: v => num(v.likes),                   csv: v => v.likes ?? "" },
     { label: "评论",   html: v => num(v.comments),                csv: v => v.comments ?? "" },
     { label: "发布时间", html: v => v.publish,                    csv: v => v.publish },
-    { label: "视频链接", html: v => `<a href="${v.url}" target="_blank" rel="noopener">${escapeHtml(v.url)}</a>`,
-                      csv: v => v.url }
+    { label: "视频链接", csv: v => v.url } // 只导出，页面点标题打开
 ];
 
 // 统计摘要：新增统计卡片只需加一项，list 为当前展示的视频
@@ -339,11 +153,7 @@ const SUMMARY_ITEMS = [
     { label: "总播放量",   value: list => sum(list.map(v => v.views)) },
     { label: "平均播放",   value: list => Math.round(sum(list.map(v => v.views)) / list.length) },
     { label: "中位数播放", value: list => median(list.map(v => v.views)) },
-    { label: "最高播放",   value: list => Math.max(...list.map(v => v.views)) },
-    { label: "Shorts / 长视频", value: list => {
-        const s = list.filter(v => v.isShort).length;
-        return `${s} / ${list.length - s}`;
-    } }
+    { label: "最高播放",   value: list => Math.max(...list.map(v => v.views)) }
 ];
 
 /* =====================================================================
@@ -353,6 +163,7 @@ const SUMMARY_ITEMS = [
 let cache = { loaded: false, channelId: "", channelTitle: "", rangeLabel: "", videos: [] };
 // 当前展示的列表（导出CSV直接用它）
 let currentList = [];
+const selected = new Set(); // 勾选的视频链接
 // 防止连点查询时，旧请求的结果覆盖新请求
 let queryToken = 0;
 
@@ -466,7 +277,7 @@ async function apiProxy(endpoint, paramsObj) {
     } catch (e) {
         throw new Error(rawText || "Worker返回非JSON");
     }
-    if (!res.ok) throw new Error(data?.error?.message || "API请求失败");
+    if (!res.ok) throw Object.assign(new Error(data?.error?.message || "API请求失败"), { status: res.status });
     return data;
 }
 
@@ -504,8 +315,20 @@ async function getAllVideoItems(playlistId, fromDate) {
     return list;
 }
 
+// Shorts 判定：读取频道的 Shorts 播放列表（UUSH + 频道ID去掉"UC"）。
+// 这是 YouTube 未公开说明的列表，将来可能变化；找不到时返回 null
+async function getShortIds(channelId, fromDate) {
+    try {
+        const items = await getAllVideoItems("UUSH" + channelId.slice(2), fromDate);
+        return new Set(items.map(i => i.snippet.resourceId.videoId));
+    } catch (err) {
+        if (err.status === 404 || /cannot be found|playlistNotFound/i.test(err.message)) return null;
+        throw err;
+    }
+}
+
 // 3. 先按时间范围过滤，再批量取播放量/点赞/评论/时长（用 videoId 匹配，避免顺序错位）
-async function getVideoStats(videoItems, range) {
+async function getVideoStats(videoItems, range, shortIds) {
     const inRange = videoItems.filter(it => {
         const t = new Date(it.snippet.publishedAt);
         return t >= range.from && t <= range.to;
@@ -528,10 +351,11 @@ async function getVideoStats(videoItems, range) {
                 likes: toCount(item.statistics.likeCount),
                 comments: toCount(item.statistics.commentCount),
                 ts: new Date(src.snippet.publishedAt).getTime(),
-                publish: src.snippet.publishedAt.split("T")[0],
+                publish: toDateInput(new Date(src.snippet.publishedAt)),
+                thumb: src.snippet.thumbnails?.medium?.url || "",
                 url: `https://www.youtube.com/watch?v=${item.id}`,
                 durationText: formatSeconds(totalSec),
-                isShort: totalSec <= CONFIG.SHORT_MAX_SEC
+                isShort: !!shortIds?.has(item.id)
             });
         });
     }
@@ -558,13 +382,18 @@ async function runQuery() {
     $("summary").innerHTML = "";
     $("resultTable").querySelector("tbody").innerHTML = "";
     currentList = [];
+    selected.clear();
+    updateSelection();
 
     try {
         const channel = await getChannelInfo(channelRef);
         const items = await getAllVideoItems(channel.uploadsId, range.from);
-        const videos = await getVideoStats(items, range);
+        const shortIds = await getShortIds(channel.id, range.from);
+        const videos = await getVideoStats(items, range, shortIds);
         if (token !== queryToken) return; // 已有更新的查询，丢弃这次结果
-        cache = { loaded: true, channelId: channel.id, channelTitle: channel.title, rangeLabel: range.label, videos };
+        cache = { loaded: true, channelId: channel.id, channelTitle: channel.title, rangeLabel: range.label, videos, noShortList: !shortIds };
+        markHot(videos);
+        selected.clear();
         savePrefs();
         render();
     } catch (err) {
@@ -593,47 +422,76 @@ function render() {
     setStatus(list.length
         ? `${who}${cache.rangeLabel}，共 ${list.length} 条视频`
         : `${who}${cache.rangeLabel}内没有符合条件的视频`);
+    if (cache.noShortList) $("loading").innerText += "（未取到 Shorts 列表，全部按长视频显示）";
     renderSummary(list);
     renderTable(list);
 }
 
 function renderSummary(list) {
-    $("summary").innerHTML = list.length
-        ? SUMMARY_ITEMS.map(s => {
-            const v = s.value(list);
-            return `<div class="stat"><span>${s.label}</span><b>${typeof v === "number" ? v.toLocaleString() : v}</b></div>`;
-        }).join("")
-        : "";
+    $("summary").innerHTML = [["长视频", false], ["Shorts", true]].map(([name, isShort]) => {
+        const group = list.filter(v => v.isShort === isShort);
+        if (!group.length) return "";
+        return `<div class="group"><strong>${name}</strong>` + SUMMARY_ITEMS.map(s =>
+            `<div class="stat"><span>${s.label}</span><b>${s.value(group).toLocaleString()}</b></div>`).join("") + "</div>";
+    }).join("");
+}
+
+// 爆款按本次查询的全部视频计算，长视频和 Shorts 各用自己的中位数
+function markHot(videos) {
+    [true, false].forEach(isShort => {
+        const group = videos.filter(v => v.isShort === isShort);
+        if (!group.length) return;
+        const limit = median(group.map(v => v.views)) * CONFIG.HOT_MULTIPLE;
+        group.forEach(v => v.isHot = v.views > limit);
+    });
 }
 
 function renderTable(list) {
-    $("resultTable").querySelector("tbody").innerHTML = list
-        .map((v, i) => `<tr>${COLUMNS.map(c => `<td>${c.html(v, i)}</td>`).join("")}</tr>`)
-        .join("");
+    $("resultTable").querySelector("tbody").innerHTML = list.map((v, i) =>
+        `<tr><td><input type="checkbox" data-url="${linkOf(v)}" aria-label="选择" ${selected.has(linkOf(v)) ? "checked" : ""}></td>` +
+        COLUMNS.filter(c => c.html).map(c => `<td>${c.html(v, i)}</td>`).join("") + "</tr>").join("");
+    updateSelection();
+}
+
+// Shorts 用 /shorts/ 链接，video-view 才能正确识别类型
+const linkOf = v => v.isShort ? v.url.replace("watch?v=", "shorts/") : v.url;
+
+function updateSelection() {
+    $("batchBtn").disabled = !selected.size;
+    $("batchBtn").textContent = selected.size ? `批量查询所选（${selected.size}）` : "批量查询所选";
+    $("selectAll").checked = currentList.length > 0 && currentList.every(v => selected.has(linkOf(v)));
+}
+
+function openBatch() {
+    const links = [...selected].join("\n");
+    navigator.clipboard?.writeText(links).catch(() => {});
+    window.open(CONFIG.VIEW_URL + "#links=" + encodeURIComponent(links), "_blank");
 }
 
 /* =====================================================================
    八、导出 CSV（带 UTF-8 BOM，Excel 不乱码）
    ===================================================================== */
-function exportCsv() {
-    if (!currentList.length) {
-        alert("暂无数据，无法导出");
-        return;
-    }
-    const rows = [COLUMNS.map(c => c.label)];
-    currentList.forEach((v, i) => rows.push(COLUMNS.map(c => c.csv(v, i))));
-    const csv = rows
-        .map(r => r.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(","))
-        .join("\n");
-    const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `youtube_ranking_${cache.channelId}_${cache.rangeLabel.replace(/\s/g, "")}.csv`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
+function tableData() {
+    return [COLUMNS.map(c => c.label), ...currentList.map((v, i) => COLUMNS.map(c => c.csv(v, i)))];
+}
+
+function exportExcel() {
+    if (!currentList.length) return alert("暂无数据，无法导出");
+    if (!window.XLSX) return alert("导出组件加载失败，请刷新页面，或先用“复制表格”。");
+    const sheet = XLSX.utils.aoa_to_sheet(tableData());
+    sheet["!cols"] = COLUMNS.map(c => ({ wch: /标题|链接/.test(c.label) ? 45 : 12 }));
+    const book = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(book, sheet, "视频数据");
+    XLSX.writeFile(book, `youtube_ranking_${cache.channelId}_${toDateInput(new Date())}.xlsx`);
+}
+
+async function copyTable() {
+    if (!currentList.length) return alert("暂无数据，无法复制");
+    const text = tableData().map(r => r.map(c => String(c).replace(/[\t\r\n]+/g, " ")).join("\t")).join("\n");
+    try {
+        await navigator.clipboard.writeText(text);
+        setStatus("已复制，可直接粘贴到表格");
+    } catch (e) { alert("复制失败，请改用导出 Excel"); }
 }
 
 /* =====================================================================
@@ -680,7 +538,7 @@ function toggleCustomDates() {
     fillSelect("rangeType", RANGE_OPTIONS);
     fillSelect("filterType", FILTER_OPTIONS);
     fillSelect("sortType", SORT_OPTIONS);
-    $("resultTable").querySelector("thead tr").innerHTML = COLUMNS.map(c => `<th>${c.label}</th>`).join("");
+    $("resultTable").querySelector("thead tr").innerHTML = '<th><input type="checkbox" id="selectAll" aria-label="全选"></th>' + COLUMNS.filter(c => c.html).map(c => `<th>${c.label}</th>`).join("");
 
     // 自定义日期默认值：结束=今天，开始=往前推 N 天；不能选未来日期
     const today = new Date();
@@ -698,7 +556,18 @@ function toggleCustomDates() {
     $("rangeType").addEventListener("change", toggleCustomDates);
     $("queryBtn").addEventListener("click", runQuery);
     $("channelInput").addEventListener("keydown", e => { if (e.key === "Enter") runQuery(); });
-    $("exportBtn").addEventListener("click", exportCsv);
+    $("exportBtn").addEventListener("click", exportExcel);
+    $("copyBtn").addEventListener("click", copyTable);
+    $("batchBtn").addEventListener("click", openBatch);
+    $("resultTable").addEventListener("change", e => {
+        if (e.target.id === "selectAll") {
+            currentList.forEach(v => e.target.checked ? selected.add(linkOf(v)) : selected.delete(linkOf(v)));
+            renderTable(currentList);
+        } else if (e.target.dataset.url) {
+            e.target.checked ? selected.add(e.target.dataset.url) : selected.delete(e.target.dataset.url);
+            updateSelection();
+        }
+    });
     ["filterType", "sortType"].forEach(id => $(id).addEventListener("change", render));
     $("keyword").addEventListener("input", render);
 })();

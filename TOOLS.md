@@ -1,0 +1,61 @@
+# Zena 在用网页清单与维护说明
+
+更新日期：2026-12-24
+
+## 结构
+
+```
+zena-hub/                 ← 唯一真源仓库
+  index.html              ← 19 个在用网页总入口
+  TOOLS.md                ← 本文件
+  sync.py                 ← 一键把 11 个页面同步到 9 个独立仓库
+  tools/                  ← 19 个在用网页真源（只改这里）
+  archive/                ← Zena Hub 桌面端遗留，不维护、不删除
+    electron/             ← Electron 源码、旧 data.json、fetch_tools.py 等
+    tools/                ← 13 个桌面端独有页面
+    vendor/               ← 旧第三方库
+```
+
+## 维护规则
+
+1. **改工具只改 `tools/<文件名>`**，一份源码对应所有线上入口。
+2. 8 个工具的线上地址直接指向 `https://zenazhou-creator.github.io/zena-hub/tools/<文件名>`，推送即生效。
+3. 另外 11 个页面同时发布在 9 个独立仓库以保留旧链接，改完后运行 `python sync.py` 同步过去。
+4. **不要运行 `archive/electron/fetch_tools.py`**，它按旧的 Gist 地址抓取，会覆盖新版。
+5. 16 个旧 Gist 原件保留作备份，已不在任何在用链接中。
+6. Pages 有 CDN 缓存，刚推送后可加 `?v=1` 强制看新版。
+
+## 1. 直接用 zena-hub/tools/ 的 8 个
+
+| 名称 | 线上地址 | 真源 |
+|---|---|---|
+| utm生成 | `zena-hub/tools/utm.html` | `tools/utm.html` |
+| 文章图片分组替换 | `zena-hub/tools/imggroup.html` | `tools/imggroup.html` |
+| 图片代码结构 / 优化新增图片 | `zena-hub/tools/picturecode.html` | `tools/picturecode.html` |
+| 红人邮件 | `zena-hub/tools/creator_mail.html` | `tools/creator_mail.html` |
+| 博客邮件 | `zena-hub/tools/blogmail.html` | `tools/blogmail.html` |
+| 图片批量预览（活动） | `zena-hub/tools/bilder.html` | `tools/bilder.html` |
+| 任意表格内容复制 | `zena-hub/tools/copytable.html` | `tools/copytable.html` |
+| 吸管取色器 | `zena-hub/tools/pickcolor.html` | `tools/pickcolor.html` |
+
+线上前缀统一为 `https://zenazhou-creator.github.io/`。
+
+## 2. 同步到独立仓库的 11 个页面
+
+| 名称 | 真源 | 同步目标（仓库:路径） | 在用链接 |
+|---|---|---|---|
+| 站点地图更新维护 | `tools/sitemap.html` | `sitemap-tool:index.html` | `sitemap-tool/` |
+| google高级搜索关键字 | `tools/gsearch.html` | `google-search-url:index.html` | `google-search-url/` |
+| 文章模块替换 | `tools/zenatool.html` | `zena-tool:index.html` | `zena-tool/` |
+| GA4正则匹配式统计 | `tools/ga4regex.html` | `regex:index.html` | `regex/` |
+| youtube-creator-finder | `tools/finder.html` | `youtuber-finder:index.html` | `youtuber-finder/` |
+| 频道热门播放排行评估 | `tools/videorank.html` | `video-rank:index.html` | `video-rank/` |
+| 视频链接查询播放量统计 | `tools/video_views.html` | `video-rank:video-view.html` | `video-rank/video-view.html` |
+| 社媒批量获取 | `tools/localize-export.html` | `video-rank:localize-export.html` | `video-rank/localize-export.html` |
+| 哈哈哈哈哈哈 | `tools/town.html` | `town:index.html` | `town/` |
+| 🖐️🐟️ | `tools/moyu.html` | `moyu-tool:index.html` | `moyu-tool/` |
+| notes | `tools/notes.html` | `notes:index.html` | `notes/` |
+
+## 3. 不在这套仓库内的在用项
+
+Netlify / Cloudflare Pages / 第三方站与本地脚本各自独立维护：lofi、干净底图姿势、衣服、做饭🍳、网页摧毁、提取图片、转换、看书、合作需求skills（云盘），以及 PowerRename、X Impression、IMPORTRANGE、CMD 检测 URL 四段文本流程。

@@ -1,94 +1,76 @@
 <!DOCTYPE html>
-<html lang="zh-CN"><head>
+<html lang="zh-CN">
+<head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Zena Hub</title>
-<link rel="stylesheet" href="styles.css">
-</head><body>
-<div class="titlebar" id="titlebar">
-  <div class="tb-left">
-    <div class="tb-logo" id="tbLogo"></div>
-    <span class="tb-app">Zena Hub</span>
-    <div class="tb-tabs" id="tabs"><div class="tab active" data-tab="home"><span class="tab-name">工作台</span></div></div>
-  </div>
-  <div class="tb-right">
-    <div class="tb-search"><span class="tb-search-ico">⌕</span><input id="search" type="text"></div>
-    <button id="splitBtn" class="tb-ico" title="分屏">▥</button>
-    <div class="tb-menu-wrap">
-      <button id="downloadBtn" class="tb-ico" title="下载">↓<span id="dlBadge" class="dl-badge"></span></button>
-      <div id="downloadPanel" class="dl-panel"></div>
-    </div>
-    <div class="tb-menu-wrap">
-      <button id="addBtn" class="tb-ico add" title="添加工具">+</button>
-      <div id="addMenu" class="tb-menu"></div>
-    </div>
-    <div class="tb-menu-wrap">
-      <button id="themeBtn" class="tb-ico" title="皮肤">◐</button>
-      <div id="themeMenu" class="tb-menu"></div>
-    </div>
-    <div class="tb-menu-wrap">
-      <button id="langBtn" class="tb-lang" title="显示语言"><span id="langCur">中</span><span class="caret">▾</span></button>
-      <div id="langMenu" class="tb-menu"></div>
-    </div>
-    <div class="win-btns">
-      <button id="winMin" class="win-btn" title="最小化"><span class="wmin"></span></button>
-      <button id="winMax" class="win-btn" title="最大化"><span class="wmax"></span></button>
-      <button id="winClose" class="win-btn close" title="关闭"><span class="wclose"></span></button>
-    </div>
-  </div>
+<title>Zena 工具箱</title>
+<style>
+:root{--bg:#f7f6fb;--card:#fff;--line:#e7e3f0;--accent:#6f63a8;--text:#2c2840;--muted:#7a7490}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:32px 20px 60px}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+h1{margin:0;font-size:24px;font-weight:600;color:var(--accent)}
+.sub{color:var(--muted);font-size:13px}
+.search{width:100%;max-width:360px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);font-size:14px;outline:none}
+.search:focus{border-color:var(--accent)}
+section{margin:26px 0}
+h2{margin:0 0 10px;font-size:15px;font-weight:600;color:var(--accent);display:flex;align-items:center;gap:8px}
+h2 span{font-size:12px;font-weight:400;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+a.tile{display:block;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:10px;color:var(--text);text-decoration:none;transition:border-color .15s,transform .15s}
+a.tile:hover{border-color:var(--accent);transform:translateY(-1px)}
+a.tile b{display:block;font-weight:500}
+a.tile small{display:block;color:var(--muted);font-size:12px;font-family:ui-monospace,Consolas,monospace;margin-top:2px;word-break:break-all}
+footer{margin-top:36px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div><h1>Zena 工具箱</h1><div class="sub" id="count">19 个在用网页</div></div>
+  <input class="search" id="q" type="search" placeholder="搜索工具名或文件名…" autocomplete="off">
+</header>
+<div id="list"></div>
+<footer>全部真源在 <code>tools/</code>；维护与同步说明见 <code>TOOLS.md</code>。桌面端旧文件已收入 <code>archive/</code>。</footer>
 </div>
-<div class="app">
-  <aside class="sidebar">
-    <nav id="nav"></nav>
-    <div class="sidebar-foot"><div class="ver" id="ver"></div></div>
-  </aside>
-  <main class="main">
-    <div id="homeView" class="view active">
-      <header class="topbar">
-        <div><h1 id="catTitle">全部工具</h1><p id="catDesc"></p></div>
-        <span id="count" class="count"></span>
-      </header>
-      <div id="grid" class="grid"></div>
-    </div>
-    <div id="toolView" class="view">
-      <div id="workspace" class="workspace"></div>
-    </div>
-  </main>
-</div>
-<div id="addOverlay" class="modal-overlay">
-  <div class="modal">
-    <div class="modal-head"><h3 id="addModalTitle"></h3><button id="addClose" class="modal-x">×</button></div>
-    <div class="modal-tabs" id="addTabs">
-      <button data-mode="url" class="active"></button>
-      <button data-mode="file"></button>
-      <button data-mode="manual"></button>
-    </div>
-    <div class="modal-body">
-      <div class="frow" id="rowUrl"><label id="lblUrl"></label><div class="finput"><input id="fUrl" type="text"><button id="fFetch" class="pmini"></button></div></div>
-      <div class="frow" id="rowFile" style="display:none"><label id="lblFile"></label><div class="finput"><button id="fPick" class="pmini"></button><span id="fFileName"></span></div></div>
-      <div class="frow"><label id="lblName"></label><input id="fName" type="text"></div>
-      <div class="frow"><label id="lblCat"></label><select id="fCat"></select></div>
-      <div class="frow"><label id="lblTags"></label><input id="fTags" type="text"></div>
-      <div class="frow"><label id="lblDesc"></label><input id="fDesc" type="text"></div>
-      <div class="frow" id="rowMode"><label id="lblMode"></label><div class="radio-row">
-        <label><input type="radio" name="fMode" value="local" checked><span id="lblLocal"></span></label>
-        <label><input type="radio" name="fMode" value="online"><span id="lblOnline"></span></label>
-      </div></div>
-    </div>
-    <div class="modal-foot"><button id="fCancel" class="pmini"></button><button id="fSave" class="pmini primary"></button></div>
-  </div>
-</div>
-<div id="promptOverlay" class="modal-overlay">
-  <div class="modal modal-small">
-    <div class="modal-head"><h3 id="promptTitle"></h3><button id="promptCancelX" class="modal-x">×</button></div>
-    <div class="modal-body" id="promptFields"></div>
-    <div class="modal-foot"><button id="promptCancel" class="pmini"></button><button id="promptOk" class="pmini primary"></button></div>
-  </div>
-</div>
-<div id="ctxMenu" class="ctx-menu"></div>
-<div id="toast" class="toast"></div>
-<div id="exportToast" class="export-toast"><span class="ex-ico">↓</span><div class="ex-body"><b id="exTitle"></b><span id="exPath"></span></div><button id="exOpen" class="pmini"></button><button id="exClose" class="ex-x">×</button></div>
-<script src="i18n.js"></script>
-<script src="icons.js"></script>
-<script src="renderer.js"></script>
-</body></html>
+<script>
+const GROUPS = [
+  ["链接与 SEO", [["utm生成","utm.html"],["站点地图更新维护","sitemap.html"],["google高级搜索关键字","gsearch.html"],["GA4正则匹配式统计","ga4regex.html"]]],
+  ["文章与图片", [["文章模块替换","zenatool.html"],["文章图片分组替换","imggroup.html"],["图片代码结构 / 优化新增图片","picturecode.html"],["图片批量预览（活动）","bilder.html"],["任意表格内容复制","copytable.html"],["吸管取色器","pickcolor.html"]]],
+  ["YouTube 与红人", [["youtube-creator-finder","finder.html"],["频道热门播放排行评估","videorank.html"],["视频链接查询播放量统计","video_views.html"],["社媒批量获取","localize-export.html"],["红人邮件","creator_mail.html"],["博客邮件","blogmail.html"]]],
+  ["其他", [["哈哈哈哈哈哈","town.html"],["🖐️🐟️","moyu.html"],["notes","notes.html"]]]
+];
+const list = document.getElementById('list'), q = document.getElementById('q'), count = document.getElementById('count');
+function render(kw){
+  kw = kw.trim().toLowerCase();
+  let shown = 0;
+  list.innerHTML = '';
+  for (const [cat, items] of GROUPS){
+    const hit = items.filter(([name, file]) => !kw || name.toLowerCase().includes(kw) || file.includes(kw));
+    if (!hit.length) continue;
+    shown += hit.length;
+    const sec = document.createElement('section');
+    const h = document.createElement('h2');
+    h.textContent = cat;
+    const n = document.createElement('span');
+    n.textContent = hit.length + ' 项';
+    h.appendChild(n);
+    const grid = document.createElement('div');
+    grid.className = 'grid';
+    for (const [name, file] of hit){
+      const a = document.createElement('a');
+      a.className = 'tile'; a.href = 'tools/' + file; a.target = '_blank'; a.rel = 'noopener';
+      const b = document.createElement('b'); b.textContent = name;
+      const s = document.createElement('small'); s.textContent = 'tools/' + file;
+      a.append(b, s); grid.appendChild(a);
+    }
+    sec.append(h, grid); list.appendChild(sec);
+  }
+  count.textContent = kw ? ('匹配 ' + shown + ' / 19 个在用网页') : '19 个在用网页';
+}
+q.addEventListener('input', () => render(q.value));
+render('');
+</script>
+</body>
+</html>

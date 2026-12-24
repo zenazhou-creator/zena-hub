@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zena Hub</title>
+<link rel="stylesheet" href="styles.css">
+</head><body>
+<div class="titlebar" id="titlebar">
+  <div class="tb-left">
+    <div class="tb-logo" id="tbLogo"></div>
+    <span class="tb-app">Zena Hub</span>
+    <div class="tb-tabs" id="tabs"><div class="tab active" data-tab="home"><span class="tab-name">工作台</span></div></div>
+  </div>
+  <div class="tb-right">
+    <div class="tb-search"><span class="tb-search-ico">⌕</span><input id="search" type="text"></div>
+    <button id="splitBtn" class="tb-ico" title="分屏">▥</button>
+    <div class="tb-menu-wrap">
+      <button id="downloadBtn" class="tb-ico" title="下载">↓<span id="dlBadge" class="dl-badge"></span></button>
+      <div id="downloadPanel" class="dl-panel"></div>
+    </div>
+    <div class="tb-menu-wrap">
+      <button id="addBtn" class="tb-ico add" title="添加工具">+</button>
+      <div id="addMenu" class="tb-menu"></div>
+    </div>
+    <div class="tb-menu-wrap">
+      <button id="themeBtn" class="tb-ico" title="皮肤">◐</button>
+      <div id="themeMenu" class="tb-menu"></div>
+    </div>
+    <div class="tb-menu-wrap">
+      <button id="langBtn" class="tb-lang" title="显示语言"><span id="langCur">中</span><span class="caret">▾</span></button>
+      <div id="langMenu" class="tb-menu"></div>
+    </div>
+    <div class="win-btns">
+      <button id="winMin" class="win-btn" title="最小化"><span class="wmin"></span></button>
+      <button id="winMax" class="win-btn" title="最大化"><span class="wmax"></span></button>
+      <button id="winClose" class="win-btn close" title="关闭"><span class="wclose"></span></button>
+    </div>
+  </div>
+</div>
+<div class="app">
+  <aside class="sidebar">
+    <nav id="nav"></nav>
+    <div class="sidebar-foot"><div class="ver" id="ver"></div></div>
+  </aside>
+  <main class="main">
+    <div id="homeView" class="view active">
+      <header class="topbar">
+        <div><h1 id="catTitle">全部工具</h1><p id="catDesc"></p></div>
+        <span id="count" class="count"></span>
+      </header>
+      <div id="grid" class="grid"></div>
+    </div>
+    <div id="toolView" class="view">
+      <div id="workspace" class="workspace"></div>
+    </div>
+  </main>
+</div>
+<div id="addOverlay" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-head"><h3 id="addModalTitle"></h3><button id="addClose" class="modal-x">×</button></div>
+    <div class="modal-tabs" id="addTabs">
+      <button data-mode="url" class="active"></button>
+      <button data-mode="file"></button>
+      <button data-mode="manual"></button>
+    </div>
+    <div class="modal-body">
+      <div class="frow" id="rowUrl"><label id="lblUrl"></label><div class="finput"><input id="fUrl" type="text"><button id="fFetch" class="pmini"></button></div></div>
+      <div class="frow" id="rowFile" style="display:none"><label id="lblFile"></label><div class="finput"><button id="fPick" class="pmini"></button><span id="fFileName"></span></div></div>
+      <div class="frow"><label id="lblName"></label><input id="fName" type="text"></div>
+      <div class="frow"><label id="lblCat"></label><select id="fCat"></select></div>
+      <div class="frow"><label id="lblTags"></label><input id="fTags" type="text"></div>
+      <div class="frow"><label id="lblDesc"></label><input id="fDesc" type="text"></div>
+      <div class="frow" id="rowMode"><label id="lblMode"></label><div class="radio-row">
+        <label><input type="radio" name="fMode" value="local" checked><span id="lblLocal"></span></label>
+        <label><input type="radio" name="fMode" value="online"><span id="lblOnline"></span></label>
+      </div></div>
+    </div>
+    <div class="modal-foot"><button id="fCancel" class="pmini"></button><button id="fSave" class="pmini primary"></button></div>
+  </div>
+</div>
+<div id="promptOverlay" class="modal-overlay">
+  <div class="modal modal-small">
+    <div class="modal-head"><h3 id="promptTitle"></h3><button id="promptCancelX" class="modal-x">×</button></div>
+    <div class="modal-body" id="promptFields"></div>
+    <div class="modal-foot"><button id="promptCancel" class="pmini"></button><button id="promptOk" class="pmini primary"></button></div>
+  </div>
+</div>
+<div id="ctxMenu" class="ctx-menu"></div>
+<div id="toast" class="toast"></div>
+<div id="exportToast" class="export-toast"><span class="ex-ico">↓</span><div class="ex-body"><b id="exTitle"></b><span id="exPath"></span></div><button id="exOpen" class="pmini"></button><button id="exClose" class="ex-x">×</button></div>
+<script src="i18n.js"></script>
+<script src="icons.js"></script>
+<script src="renderer.js"></script>
+</body></html>
