@@ -188,7 +188,8 @@ const PROMPT = [
   "- Output ONLY the filled Column B. No commentary, no extra rows or columns, no reformatting of this file."
 ].join("\n");
 
-const OPT = { instruction: true, worker: "", mode: "article" };
+const DEFAULT_WORKER = "https://zena-link-meta.zenazhouedimakor.workers.dev/";
+const OPT = { instruction: true, worker: DEFAULT_WORKER, mode: "article" };
 const X_HEAD = ["链接", "作者", "日期", "原文", "德语文案（留空）"];
 let ITEMS = [];
 const $ = id => document.getElementById(id);
@@ -199,7 +200,7 @@ function loadOpt(){
   try {
     const o = JSON.parse(localStorage.getItem("articleExportOpt") || "{}");
     if (typeof o.instruction === "boolean") OPT.instruction = o.instruction;
-    if (typeof o.worker === "string") OPT.worker = o.worker;
+    if (typeof o.worker === "string" && o.worker.trim()) OPT.worker = o.worker.trim().replace(/\/+$/, "") + "/";
     if (o.mode === "x" || o.mode === "article") OPT.mode = o.mode;
   } catch {}
   $("instruction").checked = OPT.instruction;
