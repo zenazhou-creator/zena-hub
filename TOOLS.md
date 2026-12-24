@@ -46,7 +46,7 @@ zena-hub/                 ← 唯一真源仓库
 
 `article-export.html` 内置 Cloudflare Worker `https://zena-link-meta.zenazhouedimakor.workers.dev/`（源码 = 仓库根目录 `article-worker.js`），页面不显示地址，失败时统一提示 Worker 故障；如需迁移，改 `tools/article-export.html` 的 `DEFAULT_WORKER` 常量即可。Worker 两个分支：
 - **文章链接**：抓 H1 / TITLE / 描述 / JSON-LD 封面图（源站不给 CORS，纯前端直连不可用）；导出 2 列，A 列一个单元格 = 1 篇文章，B 列留空写 X 推文。
-- **X 帖子链接**（`x.com` / `twitter.com/.../status/<id>`）：走免费公开 `publish.x.com/oembed`（无需 API Key），从 `html` 拆出作者、日期、正文；导出 3 列「链接 / 英语 / 德语（留空）」，链接列用 `[link]` 占位；保留原文换行与段落格式；列宽限制（38/52/52）。
+- **X 帖子链接**（`x.com` / `twitter.com/.../status/<id>`）：走免费公开 `publish.x.com/oembed`（无需 API Key），从 `html` 拆出作者、日期、正文；导出 3 列「链接（原链接）/ 英语（短链换 `[link]`）/ 德语（留空）」，保留原文换行与段落格式；列宽限制（38/52/52）。
 
 ## 2. 旧独立仓库的 11 个页面（已归档，链接仍可用）
 

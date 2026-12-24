@@ -27,11 +27,18 @@ function parseOembedHtml(html) {
   const body = html.match(/<blockquote[^>]*>([\s\S]*?)<\/blockquote>/i)?.[1] || html;
   const ps = [...body.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi)].map(m => m[1]);
   const src = ps.length ? ps.join("\n\n") : body;
+  const links = [];
   let text = unesc(src
     .replace(/<br\s*\/?>/gi, "\n")
     .replace(/<a\b[^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/gi, (_, href, label) => {
       const l = unesc(label).replace(/<[^>]*>/g, "");
-      return /^https?:\/\/t\.co\//i.test(href) && /^pic\.twitter\.com\//i.test(l) ? href : l;
+      // t.co / pic.twitter.com 短链统一换成 [link] 占位；多条时编号
+      if (/^https?:\/\/(?:www\.)?(?:t\.co|pic\.twitter\.com)\//i.test(href) || /^pic\.twitter\.com\//i.test(l)) {
+        const tok = "\u0001L" + (links.length + 1) + "\u0002";
+        links.push(tok);
+        return tok;
+      }
+      return l;
     })
     .replace(/<[^>]*>/g, ""))
     .replace(/\r\n?/g, "\n")
@@ -39,7 +46,8 @@ function parseOembedHtml(html) {
     .map(l => l.replace(/[ \t\u00a0]+/g, " ").replace(/\s+$/, ""))
     .join("\n")
     .replace(/\n{3,}/g, "\n\n")
-    .trim();
+    .trim()
+    .replace(/\u0001L(\d+)\u0002/g, (_, i) => links.length > 1 ? "[link" + i + "]" : "[link]");
   const date = (body.match(/<a\b[^>]*>([^<]*(?:20\d{2})[^<]*)<\/a>/i) || [])[1]?.trim() || "";
   const handle = (decode(body).match(/\(@([A-Za-z0-9_]+)\)/) || [])[1] || "";
   return { text, date, handle };
