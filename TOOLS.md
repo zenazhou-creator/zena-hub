@@ -38,11 +38,13 @@ zena-hub/                 ← 唯一真源仓库
 | 图片批量预览（活动） | `zena-hub/tools/bilder.html` | `tools/bilder.html` |
 | 任意表格内容复制 | `zena-hub/tools/copytable.html` | `tools/copytable.html` |
 | 吸管取色器 | `zena-hub/tools/pickcolor.html` | `tools/pickcolor.html` |
-| 文章社媒待译稿（X 推文） | `zena-hub/tools/article-export.html` | `tools/article-export.html` |
+| 文章 / X 推文待译稿 | `zena-hub/tools/article-export.html` | `tools/article-export.html` |
 
 线上前缀统一为 `https://zenazhou-creator.github.io/`。
 
-`article-export.html` 依赖 Cloudflare Worker：把仓库根目录 `article-worker.js` 部署到 Cloudflare Workers，再把 `https://xxx.workers.dev/` 填入工具页的「Worker 地址」（自动存 localStorage）。Worker 抓取 H1 / TITLE / 描述 / JSON-LD 封面图，源站不给 CORS，纯前端直连不可用。
+`article-export.html` 依赖 Cloudflare Worker：把仓库根目录 `article-worker.js` 部署到 Cloudflare Workers，再把 `https://xxx.workers.dev/` 填入工具页的「Worker 地址」（自动存 localStorage）。Worker 两个分支：
+- **文章链接**：抓 H1 / TITLE / 描述 / JSON-LD 封面图（源站不给 CORS，纯前端直连不可用）；导出 2 列，A 列一个单元格 = 1 篇文章，B 列留空写 X 推文。
+- **X 帖子链接**（`x.com` / `twitter.com/.../status/<id>`）：走免费公开 `publish.x.com/oembed`（无需 API Key），从 `html` 拆出作者、日期、正文；导出 5 列「链接 / 作者 / 日期 / 原文 / 德语文案（留空）」。
 
 ## 2. 同步到独立仓库的 11 个页面
 
