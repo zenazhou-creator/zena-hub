@@ -1,5 +1,5 @@
-// 文章元数据提取 Worker：H1 / 描述 / 封面图（适配 HitPaw Edimakor 文章站）
-// Cloudflare Workers 部署：粘贴本文件内容，路由任意路径即可
+// 文章元数据 + X 推文提取 Worker（文章：H1 / 描述 / 封面；X：正文 / 作者 / 日期）
+// 免费公开接口，无需 API Key；Cloudflare Workers 部署：粘贴本文件内容即可
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, OPTIONS",
@@ -8,7 +8,11 @@ const CORS = {
 const reply = (data, status = 200) => Response.json(data, { status, headers: CORS });
 const decode = s => (s || "")
   .replace(/<[^>]*>/g, " ")
+  .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+  .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(Number(d)))
   .replace(/&nbsp;/gi, " ")
+  .replace(/&hellip;/gi, "…").replace(/&mdash;/gi, "—").replace(/&ndash;/gi, "–")
+  .replace(/&rsquo;/gi, "’").replace(/&lsquo;/gi, "‘")
   .replace(/&amp;/gi, "&")
   .replace(/&quot;/gi, '"')
   .replace(/&#39;|&apos;/gi, "'")
@@ -16,6 +20,28 @@ const decode = s => (s || "")
   .replace(/&gt;/gi, ">")
   .replace(/\s+/g, " ")
   .trim();
+
+const X_STATUS = /^https?:\/\/(?:www\.)?(?:x|twitter)\.com\/[^/?#]+\/status(?:es)?\/(\d+)/i;
+
+function parseOembedHtml(html) {
+  const body = html.match(/<blockquote[^>]*>([\s\S]*?)<\/blockquote>/i)?.[1] || html;
+  let text = body.match(/<p\b[^>]*>([\s\S]*?)<\/p>/i)?.[1] || "";
+  text = decode(text
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<a\b[^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/gi, (_, href, label) => {
+      const l = decode(label);
+      return /^https?:\/\/t\.co\//i.test(href) && /^pic\.twitter\.com\//i.test(l) ? href : l;
+    })
+    .replace(/<[^>]*>/g, "")).replace(/\s+/g, " ").trim();
+  const date = (body.match(/<a\b[^>]*>([^<]*(?:20\d{2})[^<]*)<\/a>/i) || [])[1]?.trim() || "";
+  const handle = (decode(body).match(/\(@([A-Za-z0-9_]+)\)/) || [])[1] || "";
+  return { text, date, handle };
+}
+function isoDate(s) {
+  const m = String(s || "").match(/^([A-Za-z]+)\s+(\d{1,2}),?\s+(\d{4})$/);
+  const d = new Date(m ? `${m[1]} ${m[2]}, ${m[3]} 12:00:00 GMT` : s);
+  return isNaN(d) ? s : d.toISOString().slice(0, 10);
+}
 
 // 拆分同一个 <script> 内连续拼接的多个 JSON 对象
 function jsonObjects(text) {
@@ -112,6 +138,37 @@ export default {
     try { target = new URL(new URL(request.url).searchParams.get("url")); }
     catch { return reply({ error: "链接格式错误" }, 400); }
     if (!/^https?:$/.test(target.protocol)) return reply({ error: "只支持 http/https" }, 400);
+
+    // X / Twitter 帖子：走官方公开 oEmbed，免费无需 API Key
+    if (X_STATUS.test(target.href)) {
+      let lastErr = "";
+      for (const host of ["publish.x.com", "publish.twitter.com"]) {
+        try {
+          const api = `https://${host}/oembed?url=${encodeURIComponent(target.href)}&omit_script=1&dnt=true`;
+          const res = await fetch(api, {
+            headers: { "User-Agent": "Mozilla/5.0 (compatible; LinkPreview/1.0)" },
+            signal: AbortSignal.timeout(12000)
+          });
+          if (!res.ok) throw new Error("oEmbed " + res.status);
+          const d = await res.json();
+          const p = parseOembedHtml(d.html || "");
+          return reply({
+            kind: "x",
+            url: d.url || target.href,
+            author: d.author_name || "",
+            handle: p.handle || (d.author_url ? d.author_url.split("/").pop() : ""),
+            date: isoDate(p.date),
+            dateRaw: p.date,
+            text: p.text,
+            h1: p.text,
+            title: "",
+            description: p.text,
+            image: ""
+          });
+        } catch (e) { lastErr = e?.message || "Error"; }
+      }
+      return reply({ error: "X 帖子读取失败（可能已删除、受保护或 oEmbed 不可用）：" + lastErr }, 502);
+    }
 
     try {
       const res = await fetch(target, {
