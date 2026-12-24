@@ -23,8 +23,6 @@ label{font-size:12px;color:var(--muted)}
 textarea,select,input[type=text]{font:inherit;color:var(--ink);background:#fdfcff;border:1px solid var(--purple-line);border-radius:9px;padding:8px 10px}
 textarea{width:100%;resize:vertical}
 #input{height:132px;font-size:13px;line-height:1.6}
-#workerRow{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
-#workerUrl{flex:1;min-width:260px;font-family:Consolas,monospace;font-size:12px}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
 button{font:inherit;font-size:13px;cursor:pointer;border:1px solid var(--purple-line);border-radius:9px;padding:6px 14px;background:var(--purple-soft);color:var(--purple);transition:background .15s,transform .1s}
 button:hover{background:#e7dcff}
@@ -70,10 +68,6 @@ details summary{cursor:pointer;font-size:12px;color:var(--purple)}
 #exportTable td{white-space:pre-wrap;word-break:break-word;font-family:Consolas,"微软雅黑",monospace;line-height:1.6}
 #exportTable td.empty-col{background:#fcfbff;color:var(--muted)}
 #exportTable .prompt-row td{background:var(--amber-soft);color:var(--amber);font-family:system-ui,"微软雅黑",sans-serif}
-#countBox{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}
-#countText{flex:1;min-width:240px;height:76px;font-family:Consolas,monospace;font-size:12.5px}
-#countResult{font-size:13px;font-weight:600;color:var(--purple);white-space:nowrap}
-#countResult.over{color:var(--red)}
 .empty{text-align:center;color:var(--muted);padding:26px 10px;font-family:system-ui,"微软雅黑",sans-serif}
 [hidden]{display:none!important}
 </style>
@@ -87,15 +81,11 @@ details summary{cursor:pointer;font-size:12px;color:var(--purple)}
 <section class="card">
   <label for="input">粘贴文章链接，每行一条（保留原链接，不替换）</label>
   <textarea id="input" spellcheck="false" placeholder="https://edimakor.hitpaw.de/video-editing-tips/..."></textarea>
-  <div id="workerRow">
-    <label for="workerUrl">Worker 地址</label>
-    <input id="workerUrl" type="text" spellcheck="false" placeholder="https://xxx.workers.dev/">
-    <button id="testBtn" class="mini">测试连接</button>
-  </div>
   <div class="bar">
     <button id="runBtn" class="primary">提取</button>
     <button id="demoBtn">示例</button>
     <button id="clearBtn">清空</button>
+    <button id="testBtn" class="mini">测试连接</button>
     <span id="meta"></span>
   </div>
   <details id="failPanel" hidden>
@@ -127,17 +117,6 @@ details summary{cursor:pointer;font-size:12px;color:var(--purple)}
 <section class="card" id="resultCard">
   <div class="result-head" id="resultHead" hidden></div>
   <div id="list"><div class="empty">粘贴链接并填好 Worker 地址后点「提取」</div></div>
-</section>
-
-<section class="card">
-  <details>
-    <summary>X 推文加权字符计数（校验用）</summary>
-    <div id="countBox">
-      <textarea id="countText" spellcheck="false" placeholder="粘贴写好的推文，实时计算加权字符数"></textarea>
-      <div id="countResult">0 / 280</div>
-    </div>
-    <div style="font-size:12px;color:var(--muted);margin-top:6px">拉丁字母/数字 1 · 链接统一 23 · Emoji/中日韩 2</div>
-  </details>
 </section>
 
 <script>
@@ -204,13 +183,10 @@ function loadOpt(){
     if (o.mode === "x" || o.mode === "article") OPT.mode = o.mode;
   } catch {}
   $("instruction").checked = OPT.instruction;
-  $("workerUrl").value = OPT.worker;
   syncMode();
 }
 function saveOpt(){
   OPT.instruction = $("instruction").checked;
-  OPT.worker = $("workerUrl").value.trim().replace(/\/+$/, "") + "/";
-  if (OPT.worker === "/") OPT.worker = "";
   try { localStorage.setItem("articleExportOpt", JSON.stringify(OPT)); } catch {}
 }
 function syncMode(){
@@ -398,20 +374,6 @@ function el(tag, parent, text){
   parent.append(n);
   return n;
 }
-function weightedLen(s){
-  const URL_RE = /https?:\/\/[^\s<>"']+/g;
-  let urls = 0;
-  const noUrl = s.replace(URL_RE, () => { urls++; return ""; });
-  const EMOJI_RE = /\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*/gu;
-  let emoji = 0;
-  const noEmoji = noUrl.replace(EMOJI_RE, () => { emoji++; return ""; });
-  let cjk = 0, plain = 0;
-  for (const ch of noEmoji) {
-    if (/[\u1100-\u11FF\u2E80-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF\uFE10-\uFE1F\uFF00-\uFFEF]/.test(ch)) cjk++;
-    else if (!/[\uFE0F\u200D\u0300-\u036F]/.test(ch)) plain++;
-  }
-  return urls * 23 + emoji * 2 + cjk * 2 + plain;
-}
 function showFailures(fails){
   if (!fails.length) { $("failPanel").hidden = true; return; }
   $("failPanel").hidden = false;
@@ -529,12 +491,13 @@ function refreshExport(){
   showFailures(ITEMS.filter(r => r.error));
 }
 async function extract(url){
-  const base = $("workerUrl").value.trim().replace(/\/+$/, "");
-  if (!base) return { url, error: "请先填 Worker 地址" };
+  const base = OPT.worker.trim().replace(/\/+$/, "");
+  if (!base) return { url, error: "Worker 未配置：请重新部署文章提取服务" };
   try {
     const res = await fetch(base + "?url=" + encodeURIComponent(url));
+    if (!res.ok) return { url, error: "Worker 故障（HTTP " + res.status + "）：请检查 Cloudflare Workers 部署" };
     const data = await res.json();
-    if (data.error) return { url, error: data.error };
+    if (data.error) return { url, error: "Worker 返回：" + data.error };
     return {
       url,
       kind: data.kind || "article",
@@ -548,7 +511,7 @@ async function extract(url){
       text: data.text || ""
     };
   } catch {
-    return { url, error: "请求失败，请检查 Worker 地址或 CORS" };
+    return { url, error: "Worker 连接失败：服务未响应或被拦截，请检查 Cloudflare Workers 部署" };
   }
 }
 async function retryOne(url, idx){
@@ -593,7 +556,6 @@ function setMode(mode){
 $("modeArticle").onclick = () => setMode("article");
 $("modeX").onclick = () => setMode("x");
 $("instruction").onchange = () => { saveOpt(); refreshExport(); };
-$("workerUrl").onchange = saveOpt;
 $("runBtn").onclick = run;
 $("demoBtn").onclick = () => {
   const d = isX() ? X_DEMO : DEMO;
@@ -605,21 +567,14 @@ $("clearBtn").onclick = () => {
   $("failPanel").hidden = true; renderBody(); refreshExport();
 };
 $("testBtn").onclick = async () => {
-  saveOpt();
   $("status").textContent = "测试中…";
   const r = await extract((isX() ? X_DEMO : DEMO)[0]);
-  $("status").textContent = r.error ? "连接失败：" + r.error
-    : "连接成功 · " + (isX() ? `${authorOf(r)} / ${r.date} / ${r.text.slice(0, 30)}` : r.h1.slice(0, 40));
+  $("status").textContent = r.error ? r.error
+    : "连接成功 · " + (isX() ? `${authorOf(r)} / ${r.date}` : r.h1.slice(0, 40));
 };
 $("xlsxBtn").onclick = () => downloadBlob(buildXlsx(), isX() ? "x-posts-de.xlsx" : "article-x-posts.xlsx");
 $("copyAllBtn").onclick = async () => { $("status").textContent = await copy(exportTsv()) ? "已复制表格" : "复制失败"; };
 $("csvBtn").onclick = () => download(exportCsv(), isX() ? "x-posts-de.csv" : "article-x-posts.csv", "text/csv");
-$("countText").oninput = () => {
-  const n = weightedLen($("countText").value);
-  const box = $("countResult");
-  box.textContent = `${n} / 280${n > 280 ? "（超 " + (n - 280) + "）" : ""}`;
-  box.className = n > 280 ? "over" : "";
-};
 loadOpt();
 renderBody();
 </script>
