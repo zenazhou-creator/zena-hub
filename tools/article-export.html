@@ -546,6 +546,7 @@ function setMode(mode){
   OPT.mode = mode;
   saveOpt();
   syncMode();
+  $("input").value = "";
   ITEMS = [];
   $("status").textContent = "0 条";
   $("failPanel").hidden = true;
