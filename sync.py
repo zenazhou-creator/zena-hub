@@ -7,6 +7,8 @@
   python sync.py [--dry-run]
 
 PAT 只需 zena-hub 及下列 9 个仓库的 Contents 读写权限，不落盘。
+注意：这 9 个仓库已于 2026-12-24 归档（只读），归档状态下同步会 403；
+需先在 GitHub 取消目标仓库归档再运行。日常改工具只推 zena-hub 即可。
 """
 import os, sys, json, base64, subprocess, urllib.request, urllib.error
 
