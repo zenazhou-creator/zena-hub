@@ -8,7 +8,7 @@
 
 PAT 只需 zena-hub 及下列 9 个仓库的 Contents 读写权限，不落盘。
 """
-import os, sys, json, base64, urllib.request, urllib.error
+import os, sys, json, base64, subprocess, urllib.request, urllib.error
 
 OWNER = "zenazhou-creator"
 HUB = "zena-hub"
@@ -81,9 +81,25 @@ def main():
     return 1 if fail else 0
 
 
+def git_credential_token():
+    try:
+        out = subprocess.check_output(
+            ["git", "credential", "fill"],
+            input=b"protocol=https\nhost=github.com\n\n",
+            stderr=subprocess.DEVNULL,
+            timeout=15,
+        ).decode("utf-8", "replace")
+        for line in out.splitlines():
+            if line.startswith("password="):
+                return line[len("password="):].strip()
+    except Exception:
+        pass
+    return ""
+
+
 if __name__ == "__main__":
-    TOKEN = os.environ.get("GITHUB_TOKEN", "")
+    TOKEN = os.environ.get("GITHUB_TOKEN", "") or git_credential_token()
     if not TOKEN and "--dry-run" not in sys.argv:
-        print("missing GITHUB_TOKEN")
+        print("missing GITHUB_TOKEN (and no cached git credential)")
         sys.exit(1)
     sys.exit(main())
