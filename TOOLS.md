@@ -6,7 +6,8 @@
 
 ```
 zena-hub/                 ← 唯一真源仓库
-  index.html              ← 20 个在用网页总入口
+  index.html              ← 20 个在用网页总入口（读 manifest.json 渲染）
+  manifest.json           ← 工具目录唯一清单（新增工具只改这里 + 放 tools/ 文件）
   TOOLS.md                ← 本文件
   sync.py                 ← 一键把 11 个页面同步到 9 个独立仓库
   article-worker.js       ← 文章元数据提取 Worker 源码（部署到 Cloudflare）
@@ -19,12 +20,13 @@ zena-hub/                 ← 唯一真源仓库
 
 ## 维护规则
 
-1. **改工具只改 `tools/<文件名>`**，一份源码对应所有线上入口。
-2. 8 个工具的线上地址直接指向 `https://zenazhou-creator.github.io/zena-hub/tools/<文件名>`，推送即生效。
-3. 另外 11 个页面同时发布在 9 个独立仓库以保留旧链接，改完后运行 `python sync.py` 同步过去。
-4. **不要运行 `archive/electron/fetch_tools.py`**，它按旧的 Gist 地址抓取，会覆盖新版。
-5. 16 个旧 Gist 原件保留作备份，已不在任何在用链接中。
-6. Pages 有 CDN 缓存，刚推送后可加 `?v=1` 强制看新版。
+1. **新增工具 2 步**：把 HTML 放进 `tools/<文件名>` → 在 `manifest.json` 对应分类加一行 `["名称","文件名.html"]`。总入口自动更新，不用改 `index.html`。
+2. **改工具只改 `tools/<文件名>`**，一份源码对应所有线上入口。
+3. 9 个工具的线上地址直接指向 `https://zenazhou-creator.github.io/zena-hub/tools/<文件名>`，推送即生效。
+4. 另外 11 个页面同时发布在 9 个独立仓库以保留旧链接，改完后运行 `python sync.py` 同步过去。
+5. **不要运行 `archive/electron/fetch_tools.py`**，它按旧的 Gist 地址抓取，会覆盖新版。
+6. 16 个旧 Gist 原件保留作备份，已不在任何在用链接中。
+7. Pages 有 CDN 缓存，刚推送后可加 `?v=1` 强制看新版。
 
 ## 1. 直接用 zena-hub/tools/ 的 9 个
 
