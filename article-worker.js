@@ -149,8 +149,10 @@ function extract(html, baseUrl) {
 export default {
   async fetch(request) {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
+    const raw = new URL(request.url).searchParams.get("url");
+    if (!raw) return reply({ ok: true, service: "zena-link-meta", usage: "?url=<encoded target URL>" });
     let target;
-    try { target = new URL(new URL(request.url).searchParams.get("url")); }
+    try { target = new URL(raw); }
     catch { return reply({ error: "链接格式错误" }, 400); }
     if (!/^https?:$/.test(target.protocol)) return reply({ error: "只支持 http/https" }, 400);
 

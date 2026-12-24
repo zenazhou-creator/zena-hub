@@ -179,7 +179,12 @@ function loadOpt(){
   try {
     const o = JSON.parse(localStorage.getItem("articleExportOpt") || "{}");
     if (typeof o.instruction === "boolean") OPT.instruction = o.instruction;
-    if (typeof o.worker === "string" && o.worker.trim()) OPT.worker = o.worker.trim().replace(/\/+$/, "") + "/";
+    if (typeof o.worker === "string" && o.worker.trim()) {
+      try {
+        const u = new URL(o.worker.trim());
+        if (/^https?:$/.test(u.protocol) && !u.search && !u.hash) OPT.worker = u.origin + u.pathname.replace(/\/+$/, "") + "/";
+      } catch {}
+    }
     if (o.mode === "x" || o.mode === "article") OPT.mode = o.mode;
   } catch {}
   $("instruction").checked = OPT.instruction;
