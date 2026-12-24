@@ -36,6 +36,10 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .opts{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-bottom:12px;padding:0 4px;font-size:12px;color:var(--muted)}
 .opts label{display:flex;align-items:center;gap:6px;cursor:pointer}
 .opts select{padding:3px 8px;font-size:12px}
+.group-tabs{display:flex;gap:6px;margin-bottom:10px}
+.group-tabs button.on{background:var(--purple);border-color:var(--purple);color:#fff}
+.group-head{font-size:12px;font-weight:600;color:var(--purple);padding:6px 4px 4px;border-bottom:1px dashed var(--purple-line);margin:12px 0 8px}
+.group-head:first-child{margin-top:0}
 input[type=checkbox]{accent-color:var(--purple);width:14px;height:14px}
 #meta{font-size:12px;color:var(--muted);margin-left:auto}
 #failPanel{margin-top:10px;padding:8px 10px;border-radius:9px;background:var(--pink-soft);border:1px solid #f6d8e7;font-size:12px;color:var(--red)}
@@ -90,6 +94,12 @@ details.preview summary{cursor:pointer;font-size:12px;color:var(--purple)}
 </section>
 
 <div class="opts">
+  <label>展示 / 导出
+    <select id="groupMode">
+      <option value="split">分开（长视频 / Shorts）</option>
+      <option value="together">一起（长视频在前）</option>
+    </select>
+  </label>
   <label>链接占位
     <select id="placeholder">
       <option value="link">[link]</option>
@@ -102,13 +112,14 @@ details.preview summary{cursor:pointer;font-size:12px;color:var(--purple)}
 </div>
 
 <section class="card" id="exportCard" hidden>
+  <div class="group-tabs" id="groupTabs" hidden></div>
   <div class="bar" style="margin-top:0">
     <button id="copyAllBtn" class="primary">全部复制（表格）</button>
     <button id="xlsxBtn">Excel (.xlsx)</button>
     <button id="csvBtn">CSV</button>
     <span id="exportMeta" style="font-size:12px;color:var(--muted);margin-left:auto"></span>
   </div>
-  <details class="preview"><summary>预览 2 列表格</summary><table id="exportTable"></table></details>
+  <details class="preview"><summary>预览 3 列表格</summary><table id="exportTable"></table></details>
 </section>
 
 <section class="card" id="resultCard">
@@ -123,17 +134,17 @@ const BATCH = 50;
 const SHORT_MAX_SEC = 60;
 const PROMPT = [
 "You are a senior German social media copywriter specializing in YouTube creator content and AI video tools (HitPaw Edimakor).",
-"Localize the English source in Column A into natural, high-converting German and write ONLY the localized German text into Column B of the same row. Leave Column A completely untouched.",
+"Localize the English source in Column B into natural, high-converting German and write ONLY the localized German text into Column C of the same row. Leave Columns A and B completely untouched.",
 "",
 "Localization standards:",
 "- Native, idiomatic German social-media voice: punchy hooks, natural rhythm, concise and engaging. No literal or machine-translation phrasing. Use informal 'du' unless the source clearly addresses a business audience.",
 "- Preserve the original tone, energy, emojis, line breaks, capitalization emphasis and promotional / social blocks. Keep every hashtag inside [DESCRIPTION] with its '#' prefix; localize the wording only if a German equivalent is clearly better, otherwise keep it as is.",
 "- [TAGS]: comma-separated keywords with NO '#' prefix. Localize into natural German SEO keywords for the DACH market while keeping established English keywords for bilingual DE/EN search coverage (German term + standard English term where both matter). Keep the same number of tags. Never translate or alter brand, product or model names.",
-"- Keep UNCHANGED: the header line '# N | ID | Type | Duration', the [TITLE] / [DESCRIPTION] / [TAGS] markers, timestamps (00:00), brand and product/model names (HitPaw Edimakor, Sora 2, ChatGPT, Seedream, Roblox, etc.), and the literal placeholder '[link]' (including brackets). Keep all template markers and instruction text verbatim.",
+"- Keep UNCHANGED: the header line '# N | ID | Type | Duration', the [TITLE] / [DESCRIPTION] / [TAGS] markers, timestamps (00:00), brand and product/model names (HitPaw Edimakor, Sora 2, ChatGPT, Seedream, Roblox, etc.), the original video URL in Column A, and the literal placeholder '[link]' (including brackets). Keep all template markers and instruction text verbatim.",
 "- Never start any cell with '=' (not even '==' or '==='), otherwise Excel / Google Sheets will parse it as a formula and show #ERROR!.",
-"- Never invent, guess or fill in URLs. Do not translate, remove or replace '[link]', '[link1]', '[link2]' or any other [ ] placeholder; keep the brackets.",
+"- Never invent, guess or fill in URLs. Do not translate, remove or replace the original video URL in Column A, or '[link]', '[link1]', '[link2]' and any other [ ] placeholder inside [DESCRIPTION]; keep the brackets.",
 "- Time-sensitive promo lines (Sale / Christmas / Black Friday / discount / offer): keep the structure and mark with '[PROMO-CHECK]' instead of translating the offer details, so I can replace them manually.",
-"- Output ONLY the filled Column B. No commentary, no extra rows or columns, no reformatting of this file."
+"- Output ONLY the filled Column C. No commentary, no extra rows or columns, no reformatting of this file."
 ].join("\n");
 const PROMO = /sale|offer|discount|free credits|christmas|black friday|new year|promo|giveaway|25%|50%|70%|🎉|🎁/i;
 const DEMO = [
@@ -148,13 +159,18 @@ const DEMO = [
   "https://www.youtube.com/watch?v=sNE0G5UDMEA"
 ];
 const $ = id => document.getElementById(id);
-const OPT = { placeholder:"link", instruction:true, highlight:true };
+const OPT = { placeholder:"link", instruction:true, highlight:true, groupMode:"split" };
 let ITEMS = [];
+let ACTIVE_GROUP = "long";
+const HEAD_CELLS = ["原视频链接", "EN 原文（待译）", "DE 本土化（留空）"];
+const isShortItem = r => r.type === "Shorts";
 
 function loadOpt(){
   try{
     const o = JSON.parse(localStorage.getItem("lxe_opt") || "{}");
     Object.assign(OPT, o);
+    if(OPT.groupMode !== "split" && OPT.groupMode !== "together") OPT.groupMode = "split";
+    $("groupMode").value = OPT.groupMode;
     $("placeholder").value = OPT.placeholder;
     $("instruction").checked = OPT.instruction;
     $("highlight").checked = OPT.highlight;
@@ -208,19 +224,30 @@ function rebuild(){
 function rowText(r, i){
   return `# ${i+1} | ${r.id} | ${r.type} | ${r.dur}\n${r.text}`;
 }
+function orderedItems(){
+  return [...ITEMS.filter(r => !isShortItem(r)), ...ITEMS.filter(isShortItem)];
+}
+function exportItems(){
+  if(OPT.groupMode === "together") return orderedItems();
+  const wantLong = ACTIVE_GROUP === "long";
+  return ITEMS.filter(r => isShortItem(r) !== wantLong);
+}
+function groupSuffix(){
+  return OPT.groupMode === "split" ? (ACTIVE_GROUP === "long" ? "-long" : "-shorts") : "";
+}
 function tableRows(){
   const rows = [];
-  if(OPT.instruction) rows.push({ prompt:true, a:PROMPT, b:"" });
-  rows.push({ head:true, a:"EN 原文（待译）", b:"DE 本土化（留空）" });
-  ITEMS.forEach((r,i) => rows.push({ a:rowText(r,i), b:"" }));
+  if(OPT.instruction) rows.push({ prompt:true, cells:[PROMPT, "", ""] });
+  rows.push({ head:true, cells:HEAD_CELLS });
+  exportItems().forEach((r,i) => rows.push({ cells:[r.url, rowText(r,i), ""] }));
   return rows;
 }
 function exportTsv(){
-  return tableRows().map(r => [r.a, r.b].map(v => String(v).replace(/\t/g," ")).join("\t")).join("\r\n");
+  return tableRows().map(r => r.cells.map(v => String(v ?? "").replace(/\t/g," ")).join("\t")).join("\r\n");
 }
 function csvCell(v){ return '"' + String(v??"").replace(/"/g,'""') + '"'; }
 function exportCsv(){
-  return "\ufeff" + tableRows().map(r => csvCell(r.a) + "," + csvCell(r.b)).join("\r\n");
+  return "\ufeff" + tableRows().map(r => r.cells.map(csvCell).join(",")).join("\r\n");
 }
 /* 零依赖 XLSX 生成：STORE 打包 + inlineStr，Excel / Sheets / AI 直接读取 */
 const CRC_TABLE = (() => {
@@ -265,20 +292,23 @@ function xesc(s){
 }
 function buildXlsx(){
   const rows = tableRows();
+  const letters = "ABC";
+  const widths = [42, 100, 100];
+  const colDef = widths.map((w,i) => `<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join("");
   const sheetRows = rows.map((r,idx) => {
     const n = idx + 1;
     const style = r.prompt ? 1 : (r.head ? 2 : 3);
-    const height = r.prompt ? ' ht="120" customHeight="1"' : (r.head ? ' ht="24" customHeight="1"' : "");
-    const a = `<c r="A${n}" s="${style}" t="inlineStr"><is><t xml:space="preserve">${xesc(r.a)}</t></is></c>`;
-    const b = r.b ? `<c r="B${n}" s="${style}" t="inlineStr"><is><t xml:space="preserve">${xesc(r.b)}</t></is></c>`
-                  : `<c r="B${n}" s="${style}"/>`;
-    return `<row r="${n}"${height}>${a}${b}</row>`;
+    const height = r.prompt ? ' ht="160" customHeight="1"' : (r.head ? ' ht="24" customHeight="1"' : "");
+    const cells = r.cells.map((v,ci) => v
+      ? `<c r="${letters[ci]}${n}" s="${style}" t="inlineStr"><is><t xml:space="preserve">${xesc(v)}</t></is></c>`
+      : `<c r="${letters[ci]}${n}" s="${style}"/>`).join("");
+    return `<row r="${n}"${height}>${cells}</row>`;
   }).join("");
+  const merges = rows.some(r => r.prompt) ? `<mergeCells count="1"><mergeCell ref="A1:C1"/></mergeCells>` : "";
   const sheet = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
-<cols><col min="1" max="1" width="100" customWidth="1"/><col min="2" max="2" width="100" customWidth="1"/></cols>
-<sheetData>${sheetRows}</sheetData>
-<mergeCells count="1"><mergeCell ref="A1:B1"/></mergeCells>
+<cols>${colDef}</cols>
+<sheetData>${sheetRows}</sheetData>${merges}
 </worksheet>`;
   const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
@@ -300,7 +330,7 @@ function buildXlsx(){
 <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
 <cellXfs count="4">
 <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
-<xf numFmtId="0" fontId="2" fillId="3" borderId="1" xfId="0" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>
+<xf numFmtId="0" fontId="2" fillId="3" borderId="1" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>
 <xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>
 <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>
 </cellXfs>
@@ -373,23 +403,42 @@ function renderBody(r){
 function refreshExport(){
   const t = $("exportTable");
   t.replaceChildren();
+  const split = OPT.groupMode === "split";
+  const tabs = $("groupTabs");
+  tabs.hidden = !split;
+  if(split){
+    const longN = ITEMS.filter(r => !isShortItem(r)).length;
+    const shortN = ITEMS.length - longN;
+    if(!(ACTIVE_GROUP === "long" ? longN : shortN) && (ACTIVE_GROUP === "long" ? shortN : longN))
+      ACTIVE_GROUP = ACTIVE_GROUP === "long" ? "shorts" : "long";
+    tabs.replaceChildren();
+    [["long","长视频",longN],["shorts","Shorts",shortN]].forEach(([key,label,n]) => {
+      if(!n) return;
+      const b = el("button", "mini" + (ACTIVE_GROUP === key ? " on" : ""), `${label} (${n})`);
+      b.onclick = () => { ACTIVE_GROUP = key; render(); };
+      tabs.append(b);
+    });
+  }
   const rows = tableRows();
   if(rows.some(r => r.prompt)){
     const tr = el("tr", "prompt-row");
-    tr.append(el("td", undefined, rows[0].a), el("td"));
-    t.append(tr);
+    const td = el("td", undefined, rows[0].cells[0]); td.colSpan = 3;
+    tr.append(td); t.append(tr);
   }
   const head = el("tr");
-  head.append(el("th", undefined, "EN 原文（待译）"), el("th", undefined, "DE 本土化（留空）"));
+  rows.find(r => r.head).cells.forEach(h => head.append(el("th", undefined, h)));
   t.append(head);
   rows.filter(r => !r.prompt && !r.head).forEach(r => {
     const tr = el("tr");
-    tr.append(el("td", undefined, r.a), el("td", "empty-col"));
+    tr.append(el("td", undefined, r.cells[0]), el("td", undefined, r.cells[1]), el("td", "empty-col", r.cells[2]));
     t.append(tr);
   });
-  const chars = rows.reduce((s,r) => s + r.a.length, 0);
-  $("exportMeta").textContent = `${ITEMS.length} 条 · 2 列 · ${chars.toLocaleString()} 字`;
-  $("status").textContent = `${ITEMS.length} 条 · ${chars.toLocaleString()} 字`;
+  const shown = exportItems().length;
+  const chars = exportItems().reduce((s,r) => s + r.text.length, 0);
+  const allChars = ITEMS.reduce((s,r) => s + r.text.length, 0);
+  const scope = split ? (ACTIVE_GROUP === "long" ? "长视频" : "Shorts") + " · " : "";
+  $("exportMeta").textContent = `${scope}${shown} 条 · 3 列 · ${chars.toLocaleString()} 字`;
+  $("status").textContent = `${ITEMS.length} 条 · ${allChars.toLocaleString()} 字`;
 }
 function render(){
   const list = $("list");
@@ -406,23 +455,30 @@ function render(){
   head.hidden = false;
   head.replaceChildren(el("span", undefined, `共 ${ITEMS.length} 条`),
     el("span", undefined, `Shorts ${shorts} · 长视频 ${ITEMS.length - shorts} · ≤60 秒为 Shorts（按内容形态）`));
-  ITEMS.forEach((r, i) => {
-    const card = el("div", "item");
-    const h = el("div", "item-head");
-    h.append(el("span", "idx", `${i+1}`), el("span", "id", r.id),
-      el("span", "tag " + (r.type === "Shorts" ? "shorts" : "long"), r.typeCn),
-      el("span", "dur", r.dur));
-    const acts = el("div", "acts");
-    const copyBtn = el("button", "mini", "复制");
-    copyBtn.onclick = () => copy(rowText(r, i) + "\t", copyBtn);
-    const delBtn = el("button", "icon", "×");
-    delBtn.title = "删除";
-    delBtn.onclick = () => { ITEMS.splice(i,1); render(); };
-    acts.append(copyBtn, delBtn);
-    h.append(acts);
-    card.append(h, renderBody(r));
-    list.append(card);
-  });
+  const groups = OPT.groupMode === "split"
+    ? [["长视频", ITEMS.filter(r => !isShortItem(r))], ["Shorts", ITEMS.filter(isShortItem)]]
+    : [["", orderedItems()]];
+  for(const [label, arr] of groups){
+    if(!arr.length) continue;
+    if(label) list.append(el("div", "group-head", `${label} (${arr.length})`));
+    arr.forEach((r, i) => {
+      const card = el("div", "item");
+      const h = el("div", "item-head");
+      h.append(el("span", "idx", `${i+1}`), el("span", "id", r.id),
+        el("span", "tag " + (r.type === "Shorts" ? "shorts" : "long"), r.typeCn),
+        el("span", "dur", r.dur));
+      const acts = el("div", "acts");
+      const copyBtn = el("button", "mini", "复制");
+      copyBtn.onclick = () => copy(rowText(r, i) + "\t", copyBtn);
+      const delBtn = el("button", "icon", "×");
+      delBtn.title = "删除";
+      delBtn.onclick = () => { ITEMS.splice(ITEMS.indexOf(r),1); render(); };
+      acts.append(copyBtn, delBtn);
+      h.append(acts);
+      card.append(h, renderBody(r));
+      list.append(card);
+    });
+  }
   $("exportCard").hidden = false;
   refreshExport();
 }
@@ -458,7 +514,7 @@ async function run(){
         const sec = secOf(it.contentDetails && it.contentDetails.duration);
         const isShort = sec !== null && sec <= SHORT_MAX_SEC;
         const r = {
-          id, sec, dur: durOf(sec),
+          id, url: "https://www.youtube.com/watch?v=" + id, sec, dur: durOf(sec),
           type: isShort ? "Shorts" : "Long-form",
           typeCn: isShort ? "Shorts" : "长视频",
           title: s.title || "", rawDescription: s.description || "",
@@ -479,12 +535,13 @@ $("runBtn").onclick = run;
 $("input").onkeydown = e => { if((e.ctrlKey||e.metaKey) && e.key === "Enter") run(); };
 $("demoBtn").onclick = () => { $("input").value = DEMO.join("\n"); saveOpt(); run(); };
 $("clearBtn").onclick = () => { $("input").value = ""; ITEMS = []; saveOpt(); showFailures([],[],""); $("meta").textContent = ""; $("status").textContent = ""; render(); };
+$("groupMode").onchange = e => { OPT.groupMode = e.target.value; saveOpt(); render(); };
 $("placeholder").onchange = e => { OPT.placeholder = e.target.value; saveOpt(); rebuild(); };
 $("instruction").onchange = e => { OPT.instruction = e.target.checked; saveOpt(); refreshExport(); };
 $("highlight").onchange = e => { OPT.highlight = e.target.checked; saveOpt(); render(); };
 $("copyAllBtn").onclick = e => copy(exportTsv(), e.target);
-$("xlsxBtn").onclick = () => downloadBlob(buildXlsx(), "youtube-localize.xlsx");
-$("csvBtn").onclick = () => download(exportCsv(), "youtube-localize.csv", "text/csv");
+$("xlsxBtn").onclick = () => downloadBlob(buildXlsx(), "youtube-localize" + groupSuffix() + ".xlsx");
+$("csvBtn").onclick = () => download(exportCsv(), "youtube-localize" + groupSuffix() + ".csv", "text/csv");
 loadOpt();
 render();
 </script>
