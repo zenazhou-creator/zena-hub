@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>文章社媒待译稿导出</title>
+<style>
+:root{
+  --bg:#faf8ff; --card:#fff; --ink:#2f2349; --muted:#7e709c;
+  --purple:#7850d4; --purple-soft:#f1eaff; --purple-line:#e5daf8;
+  --pink:#e46ba7; --pink-soft:#fdeef6; --mint:#27a888; --mint-soft:#e6f7f1;
+  --amber:#9a5b00; --amber-soft:#fff4d9; --red:#cf4d68;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{max-width:1080px;margin:0 auto;padding:22px 20px 40px;font:14px/1.6 system-ui,"微软雅黑",sans-serif;color:var(--ink);background:var(--bg)}
+header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--purple-line)}
+h1{font-size:20px;font-weight:600;display:flex;align-items:center;gap:9px}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.dot.a{background:var(--purple)}.dot.b{background:var(--pink)}.dot.c{background:var(--mint)}
+#status{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.card{background:var(--card);border:1px solid var(--purple-line);border-radius:14px;padding:14px 16px;margin-bottom:12px;box-shadow:0 4px 16px rgba(110,70,190,.05)}
+label{font-size:12px;color:var(--muted)}
+textarea,select,input[type=text]{font:inherit;color:var(--ink);background:#fdfcff;border:1px solid var(--purple-line);border-radius:9px;padding:8px 10px}
+textarea{width:100%;resize:vertical}
+#input{height:132px;font-size:13px;line-height:1.6}
+#workerRow{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+#workerUrl{flex:1;min-width:260px;font-family:Consolas,monospace;font-size:12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+button{font:inherit;font-size:13px;cursor:pointer;border:1px solid var(--purple-line);border-radius:9px;padding:6px 14px;background:var(--purple-soft);color:var(--purple);transition:background .15s,transform .1s}
+button:hover{background:#e7dcff}
+button:active{transform:translateY(1px)}
+button.primary{background:var(--purple);border-color:var(--purple);color:#fff}
+button.primary:hover{background:#6742c4}
+button.mini{padding:3px 10px;font-size:12px}
+button.icon{padding:2px 8px;font-size:15px;line-height:1.2;background:transparent;border-color:transparent;color:var(--muted)}
+button.icon:hover{background:var(--pink-soft);color:var(--pink)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.opts{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-bottom:12px;padding:0 4px;font-size:12px;color:var(--muted)}
+.opts label{display:flex;align-items:center;gap:6px;cursor:pointer}
+input[type=checkbox]{accent-color:var(--purple);width:14px;height:14px}
+#meta{font-size:12px;color:var(--muted)}
+#failPanel{margin-top:10px;padding:8px 10px;border-radius:9px;background:var(--pink-soft);border:1px solid #f6d8e7;font-size:12px;color:var(--red)}
+#failPanel summary{cursor:pointer}
+#failPanel ul{margin:6px 0 0 18px;word-break:break-all;max-height:120px;overflow:auto}
+.result-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:12px;color:var(--muted);margin-bottom:10px}
+.result-head b{color:var(--purple);font-weight:600}
+.item{margin-bottom:10px;border:1px solid var(--purple-line);border-radius:11px;overflow:hidden}
+.item:last-child{margin-bottom:0}
+.item-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--purple-soft);padding:7px 12px;border-bottom:1px solid var(--purple-line)}
+.item-head .idx{font-weight:600;color:var(--purple);font-size:13px}
+.item-head .slug{font-family:Consolas,monospace;font-size:12px;color:var(--muted)}
+.item-head .acts{margin-left:auto;display:flex;gap:4px;align-items:center}
+.item-body{padding:12px;display:flex;gap:14px;flex-wrap:wrap}
+.item-body img{width:220px;height:130px;object-fit:cover;border-radius:8px;border:1px solid var(--purple-line);flex:none;background:#f6f3fd}
+.item-main{flex:1;min-width:240px;font-size:12.5px;line-height:1.65;word-break:break-word}
+.item-main .row{margin-bottom:6px}
+.item-main .mark{color:var(--purple);font-weight:600;font-family:Consolas,monospace;font-size:11px}
+.item-main .h1{font-size:14px;font-weight:600;color:var(--ink)}
+.item-main a{color:var(--purple);text-decoration:none;word-break:break-all}
+.item-main a:hover{text-decoration:underline}
+.item-main .desc{white-space:pre-wrap}
+details{margin-top:10px}
+details summary{cursor:pointer;font-size:12px;color:var(--purple)}
+#exportTable{width:100%;border-collapse:collapse;margin-top:8px;table-layout:fixed}
+#exportTable th,#exportTable td{border:1px solid var(--purple-line);padding:8px 10px;text-align:left;vertical-align:top;font-size:12px}
+#exportTable th{background:var(--purple-soft);color:#4a2a8a;font-weight:600}
+#exportTable td{white-space:pre-wrap;word-break:break-word;font-family:Consolas,"微软雅黑",monospace;line-height:1.6}
+#exportTable td.empty-col{background:#fcfbff;color:var(--muted)}
+#exportTable .prompt-row td{background:var(--amber-soft);color:var(--amber);font-family:system-ui,"微软雅黑",sans-serif}
+#countBox{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}
+#countText{flex:1;min-width:240px;height:76px;font-family:Consolas,monospace;font-size:12.5px}
+#countResult{font-size:13px;font-weight:600;color:var(--purple);white-space:nowrap}
+#countResult.over{color:var(--red)}
+.empty{text-align:center;color:var(--muted);padding:26px 10px;font-family:system-ui,"微软雅黑",sans-serif}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="dot a"></span><span class="dot b"></span><span class="dot c"></span>文章社媒待译稿导出</h1>
+  <span id="status">0 篇</span>
+</header>
+
+<section class="card">
+  <label for="input">粘贴文章链接，每行一条（保留原链接，不替换）</label>
+  <textarea id="input" spellcheck="false" placeholder="https://edimakor.hitpaw.de/video-editing-tips/..."></textarea>
+  <div id="workerRow">
+    <label for="workerUrl">Worker 地址</label>
+    <input id="workerUrl" type="text" spellcheck="false" placeholder="https://xxx.workers.dev/">
+    <button id="testBtn" class="mini">测试连接</button>
+  </div>
+  <div class="bar">
+    <button id="runBtn" class="primary">提取</button>
+    <button id="demoBtn">示例</button>
+    <button id="clearBtn">清空</button>
+    <span id="meta"></span>
+  </div>
+  <details id="failPanel" hidden>
+    <summary id="failTitle"></summary>
+    <ul id="failList"></ul>
+  </details>
+</section>
+
+<div class="opts">
+  <label><input type="checkbox" id="instruction" checked>附 X 推文指令</label>
+  <span style="margin-left:auto">A 列 = 1 篇文章内容 · B 列留空待写推文</span>
+</div>
+
+<section class="card" id="exportCard" hidden>
+  <div class="bar" style="margin-top:0">
+    <button id="xlsxBtn" class="primary">Excel (.xlsx)</button>
+    <button id="copyAllBtn">全部复制（表格）</button>
+    <button id="csvBtn">CSV</button>
+    <span id="exportMeta" style="font-size:12px;color:var(--muted);margin-left:auto"></span>
+  </div>
+  <details class="preview"><summary>预览 2 列表格</summary><table id="exportTable"></table></details>
+</section>
+
+<section class="card" id="resultCard">
+  <div class="result-head" id="resultHead" hidden></div>
+  <div id="list"><div class="empty">粘贴链接并填好 Worker 地址后点「提取」</div></div>
+</section>
+
+<section class="card">
+  <details>
+    <summary>X 推文加权字符计数（校验用）</summary>
+    <div id="countBox">
+      <textarea id="countText" spellcheck="false" placeholder="粘贴写好的推文，实时计算加权字符数"></textarea>
+      <div id="countResult">0 / 280</div>
+    </div>
+    <div style="font-size:12px;color:var(--muted);margin-top:6px">拉丁字母/数字 1 · 链接统一 23 · Emoji/中日韩 2</div>
+  </details>
+</section>
+
+<script>
+const DEMO = [
+  "https://edimakor.hitpaw.de/video-editing-tips/remove-objects-from-video.html",
+  "https://edimakor.hitpaw.de/video-editing-tips/popular-internet-memes.html",
+  "https://edimakor.hitpaw.de/video-editing-tips/graduation-video-ideas.html",
+  "https://edimakor.hitpaw.de/video-editing-tips/how-to-make-a-gif-from-video.html"
+];
+const PROMPT = [
+  "You are a senior social media copywriter for HitPaw Edimakor.",
+  "Each row in Column A contains the full source data of ONE article: [H1], [TITLE], [DESCRIPTION], [COVER] (cover image URL) and [URL] (original article URL). Write ONLY the X (Twitter) post into Column B of the same row. Leave Column A completely untouched.",
+  "",
+  "Length requirement (strict):",
+  "- Free-account single Post / Reply / Quote post: maximum 280 weighted characters.",
+  "- Weighted character counting rules:",
+  "  * Ordinary Latin letters and digits count as 1 character each.",
+  "  * Every URL counts as exactly 23 characters, no matter how long or short it actually is.",
+  "  * Emoji and CJK characters (Chinese / Japanese / Korean) count as 2 characters each.",
+  "",
+  "Writing standards:",
+  "- Write in the same language as the article source (German article -> German post), with a punchy hook and natural social-media voice. Be concise, specific and high-converting; no generic filler.",
+  "- Keep brand, product and model names (HitPaw Edimakor, Sora 2, ChatGPT, etc.) unchanged.",
+  "- Use the original article URL from [URL] verbatim when a link is needed (it still counts as 23); never invent, guess or alter URLs. [COVER] is only reference for the visual, not required inside the post.",
+  "- Keep all template markers [H1] / [TITLE] / [DESCRIPTION] / [COVER] / [URL] in Column A unchanged. Do not translate, clean or rewrite Column A.",
+  "- Never start any cell with '=' (not even '==' or '==='), otherwise Excel / Google Sheets will parse it as a formula and show #ERROR!.",
+  "- Output ONLY the filled Column B. No commentary, no extra rows or columns, no reformatting of this file."
+].join("\n");
+
+const OPT = { instruction: true, worker: "" };
+let ITEMS = [];
+const $ = id => document.getElementById(id);
+
+function loadOpt(){
+  try {
+    const o = JSON.parse(localStorage.getItem("articleExportOpt") || "{}");
+    if (typeof o.instruction === "boolean") OPT.instruction = o.instruction;
+    if (typeof o.worker === "string") OPT.worker = o.worker;
+  } catch {}
+  $("instruction").checked = OPT.instruction;
+  $("workerUrl").value = OPT.worker;
+}
+function saveOpt(){
+  OPT.instruction = $("instruction").checked;
+  OPT.worker = $("workerUrl").value.trim().replace(/\/+$/, "") + "/";
+  if (OPT.worker === "/") OPT.worker = "";
+  try { localStorage.setItem("articleExportOpt", JSON.stringify(OPT)); } catch {}
+}
+function slugOf(u){
+  try { return decodeURIComponent(new URL(u).pathname.split("/").filter(Boolean).pop() || "").replace(/\.html?$/i, ""); }
+  catch { return ""; }
+}
+function rowText(r){
+  return [
+    "[H1] " + (r.h1 || ""),
+    "[TITLE] " + (r.title || ""),
+    "[DESCRIPTION] " + (r.description || ""),
+    "[COVER] " + (r.image || ""),
+    "[URL] " + r.url
+  ].join("\n");
+}
+function tableRows(){
+  const rows = [];
+  if (OPT.instruction) rows.push({ prompt:true, a:PROMPT, b:"" });
+  ITEMS.forEach(r => rows.push({ a:rowText(r), b:"" }));
+  return rows;
+}
+function exportTsv(){
+  return tableRows().map(r => [r.a, r.b].map(v => String(v).replace(/\t/g," ")).join("\t")).join("\r\n");
+}
+function csvCell(v){ return '"' + String(v ?? "").replace(/"/g,'""') + '"'; }
+function exportCsv(){
+  return "\ufeff" + tableRows().map(r => csvCell(r.a) + "," + csvCell(r.b)).join("\r\n");
+}
+
+/* 零依赖 XLSX 生成：STORE 打包 + inlineStr，Excel / Sheets / AI 直接读取 */
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for(let i=0;i<256;i++){ let c=i; for(let k=0;k<8;k++) c = (c&1) ? (0xEDB88320 ^ (c>>>1)) : (c>>>1); t[i]=c>>>0; }
+  return t;
+})();
+function crc32(bytes){
+  let c = 0xFFFFFFFF;
+  for(const b of bytes) c = CRC_TABLE[(c^b)&0xFF] ^ (c>>>8);
+  return (c^0xFFFFFFFF)>>>0;
+}
+function zipStore(files){
+  const enc = new TextEncoder(), parts = [], central = [];
+  let off = 0;
+  for(const f of files){
+    const name = enc.encode(f.name), data = enc.encode(f.text), crc = crc32(data);
+    const lh = new Uint8Array(30 + name.length), dv = new DataView(lh.buffer);
+    dv.setUint32(0,0x04034b50,true); dv.setUint16(4,20,true); dv.setUint16(6,0x0800,true);
+    dv.setUint32(14,crc,true); dv.setUint32(18,data.length,true); dv.setUint32(22,data.length,true);
+    dv.setUint16(26,name.length,true); lh.set(name,30);
+    parts.push(lh, data);
+    const ch = new Uint8Array(46 + name.length), cv = new DataView(ch.buffer);
+    cv.setUint32(0,0x02014b50,true); cv.setUint16(4,20,true); cv.setUint16(6,20,true);
+    cv.setUint16(8,0x0800,true); cv.setUint32(16,crc,true);
+    cv.setUint32(20,data.length,true); cv.setUint32(24,data.length,true);
+    cv.setUint16(28,name.length,true); cv.setUint32(42,off,true); ch.set(name,46);
+    central.push(ch);
+    off += lh.length + data.length;
+  }
+  const cdSize = central.reduce((s,a) => s + a.length, 0);
+  const eocd = new Uint8Array(22), ev = new DataView(eocd.buffer);
+  ev.setUint32(0,0x06054b50,true); ev.setUint16(8,files.length,true); ev.setUint16(10,files.length,true);
+  ev.setUint32(12,cdSize,true); ev.setUint32(16,off,true);
+  return new Blob([...parts, ...central, eocd],
+    {type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+}
+function xesc(s){
+  return String(s??"").replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g,"")
+    .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;").replace(/'/g,"&apos;");
+}
+function buildXlsx(){
+  const rows = tableRows();
+  const hasPrompt = OPT.instruction;
+  const sheetRows = rows.map((r,idx) => {
+    const n = idx + 1;
+    const style = r.prompt ? 1 : 3;
+    const height = r.prompt ? ' ht="220" customHeight="1"' : "";
+    const a = `<c r="A${n}" s="${style}" t="inlineStr"><is><t xml:space="preserve">${xesc(r.a)}</t></is></c>`;
+    const b = `<c r="B${n}" s="${style}"/>`;
+    return `<row r="${n}"${height}>${a}${b}</row>`;
+  }).join("");
+  const merges = hasPrompt ? '<mergeCells count="1"><mergeCell ref="A1:B1"/></mergeCells>' : "";
+  const sheet = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+<cols><col min="1" max="1" width="100" customWidth="1"/><col min="2" max="2" width="100" customWidth="1"/></cols>
+<sheetData>${sheetRows}</sheetData>${merges}
+</worksheet>`;
+  const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+<fonts count="3">
+<font><sz val="11"/><name val="Calibri"/></font>
+<font><b/><sz val="11"/><color rgb="FF4A2A8A"/><name val="Calibri"/></font>
+<font><sz val="10"/><color rgb="FF7A4A00"/><name val="Calibri"/></font>
+</fonts>
+<fills count="4">
+<fill><patternFill patternType="none"/></fill>
+<fill><patternFill patternType="gray125"/></fill>
+<fill><patternFill patternType="solid"><fgColor rgb="FFF1EAFF"/><bgColor indexed="64"/></patternFill></fill>
+<fill><patternFill patternType="solid"><fgColor rgb="FFFFF4D9"/><bgColor indexed="64"/></patternFill></fill>
+</fills>
+<borders count="2">
+<border><left/><right/><top/><bottom/><diagonal/></border>
+<border><left style="thin"><color rgb="FFE5DAF8"/></left><right style="thin"><color rgb="FFE5DAF8"/></right><top style="thin"><color rgb="FFE5DAF8"/></top><bottom style="thin"><color rgb="FFE5DAF8"/></bottom><diagonal/></border>
+</borders>
+<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+<cellXfs count="4">
+<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+<xf numFmtId="0" fontId="2" fillId="3" borderId="1" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>
+<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>
+<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>
+</cellXfs>
+</styleSheet>`;
+  const files = [
+    {name:"[Content_Types].xml", text:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+<Default Extension="xml" ContentType="application/xml"/>
+<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
+</Types>`},
+    {name:"_rels/.rels", text:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>`},
+    {name:"xl/workbook.xml", text:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+<sheets><sheet name="X推文待写" sheetId="1" r:id="rId1"/></sheets>
+</workbook>`},
+    {name:"xl/_rels/workbook.xml.rels", text:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
+<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+</Relationships>`},
+    {name:"xl/styles.xml", text:styles},
+    {name:"xl/worksheets/sheet1.xml", text:sheet}
+  ];
+  return zipStore(files);
+}
+function downloadBlob(blob, name){
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function download(text, name, type){
+  downloadBlob(new Blob([text], {type:type+";charset=utf-8"}), name);
+}
+async function copy(text){
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch {
+    const t = document.createElement("textarea");
+    t.value = text; t.style.position = "fixed"; t.style.opacity = 0;
+    document.body.append(t); t.select();
+    const ok = document.execCommand("copy"); t.remove();
+    return ok;
+  }
+}
+function el(tag, parent, text){
+  const n = document.createElement(tag);
+  if (text) n.textContent = text;
+  parent.append(n);
+  return n;
+}
+function weightedLen(s){
+  const URL_RE = /https?:\/\/[^\s<>"']+/g;
+  let urls = 0;
+  const noUrl = s.replace(URL_RE, () => { urls++; return ""; });
+  const EMOJI_RE = /\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*/gu;
+  let emoji = 0;
+  const noEmoji = noUrl.replace(EMOJI_RE, () => { emoji++; return ""; });
+  let cjk = 0, plain = 0;
+  for (const ch of noEmoji) {
+    if (/[\u1100-\u11FF\u2E80-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF\uFE10-\uFE1F\uFF00-\uFFEF]/.test(ch)) cjk++;
+    else if (!/[\uFE0F\u200D\u0300-\u036F]/.test(ch)) plain++;
+  }
+  return urls * 23 + emoji * 2 + cjk * 2 + plain;
+}
+function showFailures(fails){
+  if (!fails.length) { $("failPanel").hidden = true; return; }
+  $("failPanel").hidden = false;
+  $("failTitle").textContent = `失败 ${fails.length} 条`;
+  $("failList").replaceChildren();
+  fails.forEach(f => el("li", $("failList"), f.url + " → " + f.error));
+}
+function renderBody(){
+  const list = $("list");
+  list.replaceChildren();
+  if (!ITEMS.length) {
+    el("div", list, "暂无结果").className = "empty";
+    refreshExport(); return;
+  }
+  ITEMS.forEach((r, i) => {
+    const card = el("div", list);
+    card.className = "item";
+    const head = el("div", card);
+    head.className = "item-head";
+    el("span", head, "#" + (i + 1)).className = "idx";
+    const slug = slugOf(r.url);
+    if (slug) el("span", head, slug).className = "slug";
+    const acts = el("div", head);
+    acts.className = "acts";
+    const cbtn = el("button", acts, "复制");
+    cbtn.className = "mini";
+    cbtn.onclick = async () => { $("status").textContent = await copy(rowText(r)) ? "已复制 #" + (i+1) : "复制失败"; };
+    if (r.error) {
+      const rbtn = el("button", acts, "重试");
+      rbtn.className = "mini";
+      rbtn.onclick = () => retryOne(r.url, i);
+    }
+    const xbtn = el("button", acts, "×");
+    xbtn.className = "icon";
+    xbtn.onclick = () => { ITEMS.splice(i, 1); renderBody(); refreshExport(); };
+
+    const body = el("div", card);
+    body.className = "item-body";
+    if (r.error) {
+      const m = el("div", body);
+      m.className = "item-main";
+      el("span", m, "提取失败：" + r.error).style.color = "var(--red)";
+      el("div", m, r.url);
+      return;
+    }
+    if (r.image) {
+      const a = el("a", body);
+      a.href = r.image; a.target = "_blank"; a.title = "打开原图";
+      const img = el("img", a);
+      img.src = r.image; img.alt = "封面"; img.referrerPolicy = "no-referrer";
+    }
+    const m = el("div", body);
+    m.className = "item-main";
+    const h1 = el("div", m);
+    el("span", h1, "[H1] ").className = "mark";
+    el("span", h1, r.h1 || "（无 H1）").className = "h1";
+    const ti = el("div", m);
+    el("span", ti, "[TITLE] ").className = "mark";
+    el("span", ti, r.title || "（无 TITLE）");
+    const de = el("div", m);
+    el("span", de, "[DESCRIPTION] ").className = "mark";
+    el("span", de, r.description || "（无描述）").className = "desc";
+    const co = el("div", m);
+    el("span", co, "[COVER] ").className = "mark";
+    if (r.image) { const ca = el("a", co, r.image); ca.href = r.image; ca.target = "_blank"; }
+    else co.append("（无封面）");
+    const ur = el("div", m);
+    el("span", ur, "[URL] ").className = "mark";
+    const ua = el("a", ur, r.url); ua.href = r.url; ua.target = "_blank";
+  });
+}
+function refreshExport(){
+  const ok = ITEMS.filter(r => !r.error).length;
+  $("exportCard").hidden = ok === 0;
+  $("resultHead").hidden = ok === 0;
+  $("status").textContent = `${ok} 篇 · ${new Set(ITEMS.filter(r=>!r.error).map(r=>r.url)).size} 个链接`;
+  $("exportMeta").textContent = `A 列 ${ok} 个单元格 · B 列留空${OPT.instruction ? " · 含指令行" : ""}`;
+  const tbl = $("exportTable");
+  tbl.replaceChildren();
+  const tr = el("tr", el("thead", tbl));
+  el("th", tr, "A · 文章内容（源）");
+  el("th", tr, "B · X 推文（留空）");
+  const tb = el("tbody", tbl);
+  tableRows().forEach((r, idx) => {
+    const row = el("tr", tb);
+    if (r.prompt) row.className = "prompt-row";
+    const a = el("td", row, r.a);
+    const b = el("td", row, "");
+    b.className = "empty-col";
+    if (r.prompt) a.colSpan = 2;
+  });
+  showFailures(ITEMS.filter(r => r.error));
+}
+async function extract(url){
+  const base = $("workerUrl").value.trim().replace(/\/+$/, "");
+  if (!base) return { url, error: "请先填 Worker 地址" };
+  try {
+    const res = await fetch(base + "?url=" + encodeURIComponent(url));
+    const data = await res.json();
+    if (data.error) return { url, error: data.error };
+    return {
+      url,
+      h1: data.h1 || "",
+      title: data.title || "",
+      description: data.description || "",
+      image: data.image || ""
+    };
+  } catch {
+    return { url, error: "请求失败，请检查 Worker 地址或 CORS" };
+  }
+}
+async function retryOne(url, idx){
+  $("status").textContent = "重试中 " + url;
+  const r = await extract(url);
+  ITEMS[idx] = r;
+  renderBody(); refreshExport();
+}
+async function run(){
+  saveOpt();
+  const urls = [...new Set($("input").value.split(/\s+/).filter(Boolean))]
+    .map(u => /^https?:\/\//i.test(u) ? u : "https://" + u);
+  if (!urls.length) return;
+  $("runBtn").disabled = true;
+  ITEMS = urls.map(url => ({ url, pending: true }));
+  for (let i = 0; i < ITEMS.length; i += 3) {
+    const batch = ITEMS.slice(i, i + 3);
+    await Promise.all(batch.map(async (item, k) => {
+      $("status").textContent = `提取中 ${i + k + 1}/${urls.length}`;
+      const r = await extract(item.url);
+      const at = ITEMS.indexOf(item);
+      if (at >= 0) ITEMS[at] = r;
+      renderBody();
+    }));
+  }
+  const ok = ITEMS.filter(r => !r.error).length;
+  $("status").textContent = `完成：成功 ${ok}，失败 ${ITEMS.length - ok}`;
+  $("runBtn").disabled = false;
+  refreshExport();
+}
+$("instruction").onchange = () => { saveOpt(); refreshExport(); };
+$("workerUrl").onchange = saveOpt;
+$("runBtn").onclick = run;
+$("demoBtn").onclick = () => { $("input").value = DEMO.join("\n"); $("status").textContent = "已填入 4 篇示例"; };
+$("clearBtn").onclick = () => {
+  $("input").value = ""; ITEMS = []; $("status").textContent = "0 篇";
+  $("failPanel").hidden = true; renderBody(); refreshExport();
+};
+$("testBtn").onclick = async () => {
+  saveOpt();
+  $("status").textContent = "测试中…";
+  const r = await extract(DEMO[0]);
+  $("status").textContent = r.error ? "连接失败：" + r.error : `连接成功 · ${r.h1.slice(0, 40)}`;
+};
+$("xlsxBtn").onclick = () => downloadBlob(buildXlsx(), "article-x-posts.xlsx");
+$("copyAllBtn").onclick = async () => { $("status").textContent = await copy(exportTsv()) ? "已复制表格" : "复制失败"; };
+$("csvBtn").onclick = () => download(exportCsv(), "article-x-posts.csv", "text/csv");
+$("countText").oninput = () => {
+  const n = weightedLen($("countText").value);
+  const box = $("countResult");
+  box.textContent = `${n} / 280${n > 280 ? "（超 " + (n - 280) + "）" : ""}`;
+  box.className = n > 280 ? "over" : "";
+};
+loadOpt();
+renderBody();
+</script>
+</body>
+</html>
