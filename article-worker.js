@@ -31,9 +31,12 @@ function parseOembedHtml(html) {
   let text = unesc(src
     .replace(/<br\s*\/?>/gi, "\n")
     .replace(/<a\b[^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/gi, (_, href, label) => {
-      const l = unesc(label).replace(/<[^>]*>/g, "");
-      // t.co / pic.twitter.com 短链统一换成 [link] 占位；多条时编号
-      if (/^https?:\/\/(?:www\.)?(?:t\.co|pic\.twitter\.com)\//i.test(href) || /^pic\.twitter\.com\//i.test(l)) {
+      const l = unesc(label).replace(/<[^>]*>/g, "").trim();
+      // 末尾媒体链接（pic.twitter.com 视频/图片）保留原 URL，方便直接取用媒体
+      if (/^pic\.twitter\.com\//i.test(l)) return "https://" + l;
+      if (/^https?:\/\/(?:www\.)?pic\.twitter\.com\//i.test(href)) return href;
+      // 正文 t.co 短链换成 [link] 占位；多条时编号
+      if (/^https?:\/\/(?:www\.)?t\.co\//i.test(href)) {
         const tok = "\u0001L" + (links.length + 1) + "\u0002";
         links.push(tok);
         return tok;
