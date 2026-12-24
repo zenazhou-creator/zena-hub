@@ -6,8 +6,7 @@ const CORS = {
   "Access-Control-Allow-Headers": "Content-Type"
 };
 const reply = (data, status = 200) => Response.json(data, { status, headers: CORS });
-const decode = s => (s || "")
-  .replace(/<[^>]*>/g, " ")
+const unesc = s => (s || "")
   .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
   .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(Number(d)))
   .replace(/&nbsp;/gi, " ")
@@ -17,7 +16,8 @@ const decode = s => (s || "")
   .replace(/&quot;/gi, '"')
   .replace(/&#39;|&apos;/gi, "'")
   .replace(/&lt;/gi, "<")
-  .replace(/&gt;/gi, ">")
+  .replace(/&gt;/gi, ">");
+const decode = s => unesc(String(s || "").replace(/<[^>]*>/g, " "))
   .replace(/\s+/g, " ")
   .trim();
 
@@ -25,14 +25,21 @@ const X_STATUS = /^https?:\/\/(?:www\.)?(?:x|twitter)\.com\/[^/?#]+\/status(?:es
 
 function parseOembedHtml(html) {
   const body = html.match(/<blockquote[^>]*>([\s\S]*?)<\/blockquote>/i)?.[1] || html;
-  let text = body.match(/<p\b[^>]*>([\s\S]*?)<\/p>/i)?.[1] || "";
-  text = decode(text
+  const ps = [...body.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi)].map(m => m[1]);
+  const src = ps.length ? ps.join("\n\n") : body;
+  let text = unesc(src
     .replace(/<br\s*\/?>/gi, "\n")
     .replace(/<a\b[^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/gi, (_, href, label) => {
-      const l = decode(label);
+      const l = unesc(label).replace(/<[^>]*>/g, "");
       return /^https?:\/\/t\.co\//i.test(href) && /^pic\.twitter\.com\//i.test(l) ? href : l;
     })
-    .replace(/<[^>]*>/g, "")).replace(/\s+/g, " ").trim();
+    .replace(/<[^>]*>/g, ""))
+    .replace(/\r\n?/g, "\n")
+    .split("\n")
+    .map(l => l.replace(/[ \t\u00a0]+/g, " ").replace(/\s+$/, ""))
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
   const date = (body.match(/<a\b[^>]*>([^<]*(?:20\d{2})[^<]*)<\/a>/i) || [])[1]?.trim() || "";
   const handle = (decode(body).match(/\(@([A-Za-z0-9_]+)\)/) || [])[1] || "";
   return { text, date, handle };

@@ -131,7 +131,7 @@ const X_DEMO = [
 ];
 const X_PROMPT = [
   "You are a senior German social media copywriter for HitPaw Edimakor.",
-  "Each row contains one X post: 链接 (original URL) and 英语 (English source text). Write ONLY the localized German post into the column 德语（留空） of the same row. Leave the 链接 and 英语 columns completely untouched.",
+  "Each row contains one X post: 链接 (the literal placeholder [link], which replaces the original X URL) and 英语 (English source text, keeping original line breaks and formatting). Write ONLY the localized German post into the column 德语（留空） of the same row. Leave the 链接 and 英语 columns completely untouched.",
   "",
   "Length requirement (strict):",
   "- Free-account single Post / Reply / Quote post: maximum 280 weighted characters.",
@@ -142,8 +142,8 @@ const X_PROMPT = [
   "",
   "Localization standards:",
   "- Native, idiomatic German social-media voice: punchy hook, natural rhythm, concise and engaging. Use informal 'du' unless the source clearly addresses a business audience.",
-  "- Preserve tone, energy, emojis, line breaks and hashtags. Keep every '#' hashtag; localize wording only if a clearly better German equivalent exists.",
-  "- Keep UNCHANGED: brand, product and model names (HitPaw Edimakor, Sora 2, ChatGPT, etc.) and any URL. Use the original URL from the 链接 column verbatim if a link is needed (it still counts as 23); never invent or alter URLs.",
+  "- Preserve tone, energy, emojis, line breaks, paragraph breaks and hashtags exactly. Keep every '#' hashtag; localize wording only if a clearly better German equivalent exists.",
+  "- Keep UNCHANGED: brand, product and model names (HitPaw Edimakor, Sora 2, ChatGPT, etc.) and the literal placeholder '[link]' (including brackets). Use '[link]' verbatim in the German post wherever a link belongs (it still counts as 23); never invent, guess or fill in URLs.",
   "- Never start any cell with '=' (not even '==' or '==='), otherwise Excel / Google Sheets will parse it as a formula and show #ERROR!.",
   "- Output ONLY the filled 德语 column. No commentary, no extra rows or columns, no reformatting of this file."
 ].join("\n");
@@ -196,7 +196,7 @@ function syncMode(){
     ? "https://x.com/HitpawEdimakor/status/..."
     : "https://edimakor.hitpaw.de/video-editing-tips/...";
   $("optsHint").textContent = isX()
-    ? "3 列：链接 / 英语 / 德语（留空）"
+    ? "3 列：链接（[link] 占位） / 英语 / 德语（留空）"
     : "A 列 = 1 篇文章内容 · B 列留空待写推文";
   $("previewSummary").textContent = isX() ? "预览 3 列表格" : "预览 2 列表格";
 }
@@ -218,7 +218,7 @@ function tableRows(){
   if (OPT.instruction) rows.push({ prompt:true, cells: isX() ? [X_PROMPT] : [PROMPT, ""] });
   if (isX()) {
     rows.push({ head:true, cells:X_HEAD });
-    ITEMS.forEach(r => rows.push({ cells:[r.url, r.text || "", ""] }));
+    ITEMS.forEach(r => rows.push({ cells:["[link]", r.text || "", ""] }));
   } else {
     ITEMS.forEach(r => rows.push({ cells:[rowText(r), ""] }));
   }
@@ -401,7 +401,7 @@ function renderBody(){
     const cbtn = el("button", acts, "复制");
     cbtn.className = "mini";
     cbtn.onclick = async () => {
-      const txt = r.error ? r.url : (isX() ? [r.url, r.text || "", ""].join("\t") : rowText(r));
+      const txt = r.error ? r.url : (isX() ? ["[link]", r.text || "", ""].join("\t") : rowText(r));
       $("status").textContent = await copy(txt) ? "已复制 #" + (i+1) : "复制失败";
     };
     if (r.error) {
@@ -471,7 +471,7 @@ function refreshExport(){
   $("resultHead").hidden = ok === 0;
   $("status").textContent = `${ok} ${isX() ? "条推文" : "篇"} · ${new Set(ITEMS.filter(r=>!r.error).map(r=>r.url)).size} 个链接`;
   $("exportMeta").textContent = isX()
-    ? `${ok} 行 × 3 列 · 德语列留空${OPT.instruction ? " · 含指令行" : ""}`
+    ? `${ok} 行 × 3 列 · 链接为 [link] 占位 · 德语列留空${OPT.instruction ? " · 含指令行" : ""}`
     : `A 列 ${ok} 个单元格 · B 列留空${OPT.instruction ? " · 含指令行" : ""}`;
   const tbl = $("exportTable");
   tbl.replaceChildren();
