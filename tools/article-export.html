@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>文章社媒待译稿导出</title>
+<title>文章 / X 推文待译稿导出</title>
 <style>
 :root{
   --bg:#faf8ff; --card:#fff; --ink:#2f2349; --muted:#7e709c;
@@ -35,6 +35,9 @@ button.mini{padding:3px 10px;font-size:12px}
 button.icon{padding:2px 8px;font-size:15px;line-height:1.2;background:transparent;border-color:transparent;color:var(--muted)}
 button.icon:hover{background:var(--pink-soft);color:var(--pink)}
 button:disabled{opacity:.45;cursor:not-allowed}
+.modebar{display:flex;gap:6px;margin-bottom:12px}
+.modebar button{border-radius:8px;background:#fff}
+.modebar button.on{background:var(--purple);border-color:var(--purple);color:#fff}
 .opts{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-bottom:12px;padding:0 4px;font-size:12px;color:var(--muted)}
 .opts label{display:flex;align-items:center;gap:6px;cursor:pointer}
 input[type=checkbox]{accent-color:var(--purple);width:14px;height:14px}
@@ -77,7 +80,7 @@ details summary{cursor:pointer;font-size:12px;color:var(--purple)}
 </head>
 <body>
 <header>
-  <h1><span class="dot a"></span><span class="dot b"></span><span class="dot c"></span>文章社媒待译稿导出</h1>
+  <h1><span class="dot a"></span><span class="dot b"></span><span class="dot c"></span>文章 / X 推文待译稿导出</h1>
   <span id="status">0 篇</span>
 </header>
 
@@ -101,9 +104,14 @@ details summary{cursor:pointer;font-size:12px;color:var(--purple)}
   </details>
 </section>
 
+<div class="modebar">
+  <button id="modeArticle" class="on">文章 → X 推文（2 列）</button>
+  <button id="modeX">X 推文 → 德语（5 列）</button>
+</div>
+
 <div class="opts">
-  <label><input type="checkbox" id="instruction" checked>附 X 推文指令</label>
-  <span style="margin-left:auto">A 列 = 1 篇文章内容 · B 列留空待写推文</span>
+  <label><input type="checkbox" id="instruction" checked>附本地化指令</label>
+  <span id="optsHint" style="margin-left:auto">A 列 = 1 篇文章内容 · B 列留空待写推文</span>
 </div>
 
 <section class="card" id="exportCard" hidden>
@@ -113,7 +121,7 @@ details summary{cursor:pointer;font-size:12px;color:var(--purple)}
     <button id="csvBtn">CSV</button>
     <span id="exportMeta" style="font-size:12px;color:var(--muted);margin-left:auto"></span>
   </div>
-  <details class="preview"><summary>预览 2 列表格</summary><table id="exportTable"></table></details>
+  <details class="preview"><summary id="previewSummary">预览 2 列表格</summary><table id="exportTable"></table></details>
 </section>
 
 <section class="card" id="resultCard">
@@ -139,6 +147,27 @@ const DEMO = [
   "https://edimakor.hitpaw.de/video-editing-tips/graduation-video-ideas.html",
   "https://edimakor.hitpaw.de/video-editing-tips/how-to-make-a-gif-from-video.html"
 ];
+const X_DEMO = [
+  "https://x.com/HitpawEdimakor/status/2132303769992118636"
+];
+const X_PROMPT = [
+  "You are a senior German social media copywriter for HitPaw Edimakor.",
+  "Each row contains one X post: 链接 (original URL), 作者 (author), 日期 (date), 原文 (English source text). Write ONLY the localized German post into the last column 德语文案（留空） of the same row. Leave all other columns completely untouched.",
+  "",
+  "Length requirement (strict):",
+  "- Free-account single Post / Reply / Quote post: maximum 280 weighted characters.",
+  "- Weighted character counting rules:",
+  "  * Ordinary Latin letters and digits count as 1 character each.",
+  "  * Every URL counts as exactly 23 characters, no matter how long or short it actually is.",
+  "  * Emoji and CJK characters (Chinese / Japanese / Korean) count as 2 characters each.",
+  "",
+  "Localization standards:",
+  "- Native, idiomatic German social-media voice: punchy hook, natural rhythm, concise and engaging. Use informal 'du' unless the source clearly addresses a business audience.",
+  "- Preserve tone, energy, emojis, line breaks and hashtags. Keep every '#' hashtag; localize wording only if a clearly better German equivalent exists.",
+  "- Keep UNCHANGED: brand, product and model names (HitPaw Edimakor, Sora 2, ChatGPT, etc.) and any URL. Use the original URL from the 链接 column verbatim if a link is needed (it still counts as 23); never invent or alter URLs.",
+  "- Never start any cell with '=' (not even '==' or '==='), otherwise Excel / Google Sheets will parse it as a formula and show #ERROR!.",
+  "- Output ONLY the filled last column. No commentary, no extra rows or columns, no reformatting of this file."
+].join("\n");
 const PROMPT = [
   "You are a senior social media copywriter for HitPaw Edimakor.",
   "Each row in Column A contains the full source data of ONE article: [H1], [TITLE], [DESCRIPTION], [COVER] (cover image URL) and [URL] (original article URL). Write ONLY the X (Twitter) post into Column B of the same row. Leave Column A completely untouched.",
@@ -159,24 +188,40 @@ const PROMPT = [
   "- Output ONLY the filled Column B. No commentary, no extra rows or columns, no reformatting of this file."
 ].join("\n");
 
-const OPT = { instruction: true, worker: "" };
+const OPT = { instruction: true, worker: "", mode: "article" };
+const X_HEAD = ["链接", "作者", "日期", "原文", "德语文案（留空）"];
 let ITEMS = [];
 const $ = id => document.getElementById(id);
+const isX = () => OPT.mode === "x";
+const authorOf = r => [r.author, r.handle ? "(@" + r.handle + ")" : ""].filter(Boolean).join(" ") || "（无作者）";
 
 function loadOpt(){
   try {
     const o = JSON.parse(localStorage.getItem("articleExportOpt") || "{}");
     if (typeof o.instruction === "boolean") OPT.instruction = o.instruction;
     if (typeof o.worker === "string") OPT.worker = o.worker;
+    if (o.mode === "x" || o.mode === "article") OPT.mode = o.mode;
   } catch {}
   $("instruction").checked = OPT.instruction;
   $("workerUrl").value = OPT.worker;
+  syncMode();
 }
 function saveOpt(){
   OPT.instruction = $("instruction").checked;
   OPT.worker = $("workerUrl").value.trim().replace(/\/+$/, "") + "/";
   if (OPT.worker === "/") OPT.worker = "";
   try { localStorage.setItem("articleExportOpt", JSON.stringify(OPT)); } catch {}
+}
+function syncMode(){
+  $("modeArticle").classList.toggle("on", !isX());
+  $("modeX").classList.toggle("on", isX());
+  $("input").placeholder = isX()
+    ? "https://x.com/HitpawEdimakor/status/..."
+    : "https://edimakor.hitpaw.de/video-editing-tips/...";
+  $("optsHint").textContent = isX()
+    ? "5 列：链接 / 作者 / 日期 / 原文 / 德语文案（留空）"
+    : "A 列 = 1 篇文章内容 · B 列留空待写推文";
+  $("previewSummary").textContent = isX() ? "预览 5 列表格" : "预览 2 列表格";
 }
 function slugOf(u){
   try { return decodeURIComponent(new URL(u).pathname.split("/").filter(Boolean).pop() || "").replace(/\.html?$/i, ""); }
@@ -193,16 +238,21 @@ function rowText(r){
 }
 function tableRows(){
   const rows = [];
-  if (OPT.instruction) rows.push({ prompt:true, a:PROMPT, b:"" });
-  ITEMS.forEach(r => rows.push({ a:rowText(r), b:"" }));
+  if (OPT.instruction) rows.push({ prompt:true, cells: isX() ? [X_PROMPT] : [PROMPT, ""] });
+  if (isX()) {
+    rows.push({ head:true, cells:X_HEAD });
+    ITEMS.forEach(r => rows.push({ cells:[r.url, authorOf(r), r.date || "", r.text || "", ""] }));
+  } else {
+    ITEMS.forEach(r => rows.push({ cells:[rowText(r), ""] }));
+  }
   return rows;
 }
 function exportTsv(){
-  return tableRows().map(r => [r.a, r.b].map(v => String(v).replace(/\t/g," ")).join("\t")).join("\r\n");
+  return tableRows().map(r => r.cells.map(v => String(v ?? "").replace(/\t/g," ")).join("\t")).join("\r\n");
 }
 function csvCell(v){ return '"' + String(v ?? "").replace(/"/g,'""') + '"'; }
 function exportCsv(){
-  return "\ufeff" + tableRows().map(r => csvCell(r.a) + "," + csvCell(r.b)).join("\r\n");
+  return "\ufeff" + tableRows().map(r => r.cells.map(csvCell).join(",")).join("\r\n");
 }
 
 /* 零依赖 XLSX 生成：STORE 打包 + inlineStr，Excel / Sheets / AI 直接读取 */
@@ -249,18 +299,26 @@ function xesc(s){
 function buildXlsx(){
   const rows = tableRows();
   const hasPrompt = OPT.instruction;
+  const ncols = isX() ? 5 : 2;
+  const letters = "ABCDE";
+  const widths = isX() ? [46, 26, 14, 90, 60] : [100, 100];
+  const colDef = widths.map((w,i) => `<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join("");
   const sheetRows = rows.map((r,idx) => {
     const n = idx + 1;
-    const style = r.prompt ? 1 : 3;
-    const height = r.prompt ? ' ht="220" customHeight="1"' : "";
-    const a = `<c r="A${n}" s="${style}" t="inlineStr"><is><t xml:space="preserve">${xesc(r.a)}</t></is></c>`;
-    const b = `<c r="B${n}" s="${style}"/>`;
-    return `<row r="${n}"${height}>${a}${b}</row>`;
+    const style = r.prompt ? 1 : (r.head ? 2 : 3);
+    const height = r.prompt ? ' ht="220" customHeight="1"' : (r.head ? ' ht="24" customHeight="1"' : "");
+    const vals = r.prompt ? [...r.cells, ...Array(ncols - r.cells.length).fill("")] : r.cells;
+    const cells = vals.map((v,ci) => {
+      const ref = letters[ci] + n;
+      return v ? `<c r="${ref}" s="${style}" t="inlineStr"><is><t xml:space="preserve">${xesc(v)}</t></is></c>`
+               : `<c r="${ref}" s="${style}"/>`;
+    }).join("");
+    return `<row r="${n}"${height}>${cells}</row>`;
   }).join("");
-  const merges = hasPrompt ? '<mergeCells count="1"><mergeCell ref="A1:B1"/></mergeCells>' : "";
+  const merges = hasPrompt ? `<mergeCells count="1"><mergeCell ref="A1:${letters[ncols-1]}1"/></mergeCells>` : "";
   const sheet = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
-<cols><col min="1" max="1" width="100" customWidth="1"/><col min="2" max="2" width="100" customWidth="1"/></cols>
+<cols>${colDef}</cols>
 <sheetData>${sheetRows}</sheetData>${merges}
 </worksheet>`;
   const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
@@ -303,7 +361,7 @@ function buildXlsx(){
 </Relationships>`},
     {name:"xl/workbook.xml", text:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
-<sheets><sheet name="X推文待写" sheetId="1" r:id="rId1"/></sheets>
+<sheets><sheet name="${isX() ? "X推文德语" : "X推文待写"}" sheetId="1" r:id="rId1"/></sheets>
 </workbook>`},
     {name:"xl/_rels/workbook.xml.rels", text:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
@@ -379,7 +437,10 @@ function renderBody(){
     acts.className = "acts";
     const cbtn = el("button", acts, "复制");
     cbtn.className = "mini";
-    cbtn.onclick = async () => { $("status").textContent = await copy(rowText(r)) ? "已复制 #" + (i+1) : "复制失败"; };
+    cbtn.onclick = async () => {
+      const txt = r.error ? r.url : (isX() ? [r.url, authorOf(r), r.date || "", r.text || ""].join("\t") : rowText(r));
+      $("status").textContent = await copy(txt) ? "已复制 #" + (i+1) : "复制失败";
+    };
     if (r.error) {
       const rbtn = el("button", acts, "重试");
       rbtn.className = "mini";
@@ -396,6 +457,23 @@ function renderBody(){
       m.className = "item-main";
       el("span", m, "提取失败：" + r.error).style.color = "var(--red)";
       el("div", m, r.url);
+      return;
+    }
+    if (isX()) {
+      const m = el("div", body);
+      m.className = "item-main";
+      const au = el("div", m);
+      el("span", au, "[AUTHOR] ").className = "mark";
+      el("span", au, authorOf(r)).className = "h1";
+      const dt = el("div", m);
+      el("span", dt, "[DATE] ").className = "mark";
+      el("span", dt, r.date || "（无日期）");
+      const tx = el("div", m);
+      el("span", tx, "[TEXT] ").className = "mark";
+      el("span", tx, r.text || "（无正文）").className = "desc";
+      const ur = el("div", m);
+      el("span", ur, "[URL] ").className = "mark";
+      const ua = el("a", ur, r.url); ua.href = r.url; ua.target = "_blank";
       return;
     }
     if (r.image) {
@@ -428,21 +506,24 @@ function refreshExport(){
   const ok = ITEMS.filter(r => !r.error).length;
   $("exportCard").hidden = ok === 0;
   $("resultHead").hidden = ok === 0;
-  $("status").textContent = `${ok} 篇 · ${new Set(ITEMS.filter(r=>!r.error).map(r=>r.url)).size} 个链接`;
-  $("exportMeta").textContent = `A 列 ${ok} 个单元格 · B 列留空${OPT.instruction ? " · 含指令行" : ""}`;
+  $("status").textContent = `${ok} ${isX() ? "条推文" : "篇"} · ${new Set(ITEMS.filter(r=>!r.error).map(r=>r.url)).size} 个链接`;
+  $("exportMeta").textContent = isX()
+    ? `${ok} 行 × 5 列 · 德语文案列留空${OPT.instruction ? " · 含指令行" : ""}`
+    : `A 列 ${ok} 个单元格 · B 列留空${OPT.instruction ? " · 含指令行" : ""}`;
   const tbl = $("exportTable");
   tbl.replaceChildren();
+  const heads = isX() ? X_HEAD : ["A · 文章内容（源）", "B · X 推文（留空）"];
   const tr = el("tr", el("thead", tbl));
-  el("th", tr, "A · 文章内容（源）");
-  el("th", tr, "B · X 推文（留空）");
+  heads.forEach(h => el("th", tr, h));
   const tb = el("tbody", tbl);
-  tableRows().forEach((r, idx) => {
+  tableRows().forEach(r => {
     const row = el("tr", tb);
     if (r.prompt) row.className = "prompt-row";
-    const a = el("td", row, r.a);
-    const b = el("td", row, "");
-    b.className = "empty-col";
-    if (r.prompt) a.colSpan = 2;
+    r.cells.forEach((v, ci) => {
+      const td = el("td", row, v);
+      if (r.prompt) td.colSpan = r.cells.length;
+      else if (ci === r.cells.length - 1) td.className = "empty-col";
+    });
   });
   showFailures(ITEMS.filter(r => r.error));
 }
@@ -455,10 +536,15 @@ async function extract(url){
     if (data.error) return { url, error: data.error };
     return {
       url,
+      kind: data.kind || "article",
       h1: data.h1 || "",
       title: data.title || "",
       description: data.description || "",
-      image: data.image || ""
+      image: data.image || "",
+      author: data.author || "",
+      handle: data.handle || "",
+      date: data.date || "",
+      text: data.text || ""
     };
   } catch {
     return { url, error: "请求失败，请检查 Worker 地址或 CORS" };
@@ -492,23 +578,41 @@ async function run(){
   $("runBtn").disabled = false;
   refreshExport();
 }
+function setMode(mode){
+  OPT.mode = mode;
+  saveOpt();
+  syncMode();
+  ITEMS = [];
+  $("status").textContent = "0 条";
+  $("failPanel").hidden = true;
+  $("exportCard").hidden = true;
+  $("resultHead").hidden = true;
+  renderBody();
+}
+$("modeArticle").onclick = () => setMode("article");
+$("modeX").onclick = () => setMode("x");
 $("instruction").onchange = () => { saveOpt(); refreshExport(); };
 $("workerUrl").onchange = saveOpt;
 $("runBtn").onclick = run;
-$("demoBtn").onclick = () => { $("input").value = DEMO.join("\n"); $("status").textContent = "已填入 4 篇示例"; };
+$("demoBtn").onclick = () => {
+  const d = isX() ? X_DEMO : DEMO;
+  $("input").value = d.join("\n");
+  $("status").textContent = `已填入 ${d.length} 条示例`;
+};
 $("clearBtn").onclick = () => {
-  $("input").value = ""; ITEMS = []; $("status").textContent = "0 篇";
+  $("input").value = ""; ITEMS = []; $("status").textContent = "0 条";
   $("failPanel").hidden = true; renderBody(); refreshExport();
 };
 $("testBtn").onclick = async () => {
   saveOpt();
   $("status").textContent = "测试中…";
-  const r = await extract(DEMO[0]);
-  $("status").textContent = r.error ? "连接失败：" + r.error : `连接成功 · ${r.h1.slice(0, 40)}`;
+  const r = await extract((isX() ? X_DEMO : DEMO)[0]);
+  $("status").textContent = r.error ? "连接失败：" + r.error
+    : "连接成功 · " + (isX() ? `${authorOf(r)} / ${r.date} / ${r.text.slice(0, 30)}` : r.h1.slice(0, 40));
 };
-$("xlsxBtn").onclick = () => downloadBlob(buildXlsx(), "article-x-posts.xlsx");
+$("xlsxBtn").onclick = () => downloadBlob(buildXlsx(), isX() ? "x-posts-de.xlsx" : "article-x-posts.xlsx");
 $("copyAllBtn").onclick = async () => { $("status").textContent = await copy(exportTsv()) ? "已复制表格" : "复制失败"; };
-$("csvBtn").onclick = () => download(exportCsv(), "article-x-posts.csv", "text/csv");
+$("csvBtn").onclick = () => download(exportCsv(), isX() ? "x-posts-de.csv" : "article-x-posts.csv", "text/csv");
 $("countText").oninput = () => {
   const n = weightedLen($("countText").value);
   const box = $("countResult");
