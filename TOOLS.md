@@ -6,10 +6,11 @@
 
 ```
 zena-hub/                 ← 唯一真源仓库
-  index.html              ← 19 个在用网页总入口
+  index.html              ← 20 个在用网页总入口
   TOOLS.md                ← 本文件
   sync.py                 ← 一键把 11 个页面同步到 9 个独立仓库
-  tools/                  ← 19 个在用网页真源（只改这里）
+  article-worker.js       ← 文章元数据提取 Worker 源码（部署到 Cloudflare）
+  tools/                  ← 20 个在用网页真源（只改这里）
   archive/                ← Zena Hub 桌面端遗留，不维护、不删除
     electron/             ← Electron 源码、旧 data.json、fetch_tools.py 等
     tools/                ← 13 个桌面端独有页面
@@ -25,7 +26,7 @@ zena-hub/                 ← 唯一真源仓库
 5. 16 个旧 Gist 原件保留作备份，已不在任何在用链接中。
 6. Pages 有 CDN 缓存，刚推送后可加 `?v=1` 强制看新版。
 
-## 1. 直接用 zena-hub/tools/ 的 8 个
+## 1. 直接用 zena-hub/tools/ 的 9 个
 
 | 名称 | 线上地址 | 真源 |
 |---|---|---|
@@ -37,8 +38,11 @@ zena-hub/                 ← 唯一真源仓库
 | 图片批量预览（活动） | `zena-hub/tools/bilder.html` | `tools/bilder.html` |
 | 任意表格内容复制 | `zena-hub/tools/copytable.html` | `tools/copytable.html` |
 | 吸管取色器 | `zena-hub/tools/pickcolor.html` | `tools/pickcolor.html` |
+| 文章社媒待译稿（X 推文） | `zena-hub/tools/article-export.html` | `tools/article-export.html` |
 
 线上前缀统一为 `https://zenazhou-creator.github.io/`。
+
+`article-export.html` 依赖 Cloudflare Worker：把仓库根目录 `article-worker.js` 部署到 Cloudflare Workers，再把 `https://xxx.workers.dev/` 填入工具页的「Worker 地址」（自动存 localStorage）。Worker 抓取 H1 / TITLE / 描述 / JSON-LD 封面图，源站不给 CORS，纯前端直连不可用。
 
 ## 2. 同步到独立仓库的 11 个页面
 
