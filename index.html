@@ -28,7 +28,7 @@ footer{margin-top:36px;padding-top:16px;border-top:1px solid var(--line);color:v
 <body>
 <div class="wrap">
 <header>
-  <div><h1>Zena 工具箱</h1><div class="sub" id="count">19 个在用网页</div></div>
+  <div><h1>Zena 工具箱</h1><div class="sub" id="count">20 个在用网页</div></div>
   <input class="search" id="q" type="search" placeholder="搜索工具名或文件名…" autocomplete="off">
 </header>
 <div id="list"></div>
@@ -37,7 +37,7 @@ footer{margin-top:36px;padding-top:16px;border-top:1px solid var(--line);color:v
 <script>
 const GROUPS = [
   ["链接与 SEO", [["utm生成","utm.html"],["站点地图更新维护","sitemap.html"],["google高级搜索关键字","gsearch.html"],["GA4正则匹配式统计","ga4regex.html"]]],
-  ["文章与图片", [["文章模块替换","zenatool.html"],["文章图片分组替换","imggroup.html"],["图片代码结构 / 优化新增图片","picturecode.html"],["图片批量预览（活动）","bilder.html"],["任意表格内容复制","copytable.html"],["吸管取色器","pickcolor.html"]]],
+  ["文章与图片", [["文章模块替换","zenatool.html"],["文章图片分组替换","imggroup.html"],["图片代码结构 / 优化新增图片","picturecode.html"],["图片批量预览（活动）","bilder.html"],["任意表格内容复制","copytable.html"],["吸管取色器","pickcolor.html"],["文章社媒待译稿（X 推文）","article-export.html"]]],
   ["YouTube 与红人", [["youtube-creator-finder","finder.html"],["频道热门播放排行评估","videorank.html"],["视频链接查询播放量统计","video_views.html"],["社媒批量获取","localize-export.html"],["红人邮件","creator_mail.html"],["博客邮件","blogmail.html"]]],
   ["其他", [["哈哈哈哈哈哈","town.html"],["🖐️🐟️","moyu.html"],["notes","notes.html"]]]
 ];
@@ -67,7 +67,7 @@ function render(kw){
     }
     sec.append(h, grid); list.appendChild(sec);
   }
-  count.textContent = kw ? ('匹配 ' + shown + ' / 19 个在用网页') : '19 个在用网页';
+  count.textContent = kw ? ('匹配 ' + shown + ' / 20 个在用网页') : '20 个在用网页';
 }
 q.addEventListener('input', () => render(q.value));
 render('');
