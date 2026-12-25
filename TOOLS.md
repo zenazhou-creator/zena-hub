@@ -1,6 +1,6 @@
 # Zena 在用网页清单与维护说明
 
-更新日期：2026-12-24
+更新日期：2026-12-25
 
 ## 结构
 
@@ -19,13 +19,16 @@ zena-hub/                 ← 唯一真源仓库
 
 ## 维护规则
 
-1. **新增工具 2 步**：把 HTML 放进 `tools/<文件名>` → 在 `manifest.json` 对应分类加一行 `["名称","文件名.html"]`。总入口自动更新，不用改 `index.html`。
-2. **改工具只改 `tools/<文件名>`**，一份源码对应所有线上入口。
-3. 全部 20 个工具的线上地址统一为 `https://zenazhou-creator.github.io/zena-hub/tools/<文件名>`，推送即生效。
+1. **新增工具 2 步**：把 HTML 放进 `tools/<文件名>` → 在 `manifest.json` 对应分类加一行 `["名称","文件名.html"]`。总入口自动更新，不用改 `index.html`；推送后两个入口都会自动发布，**不需要在 Cloudflare 或 GitHub 后台做任何操作**。
+2. **改工具只改 `tools/<文件名>`**，一份源码对应所有线上入口。工具页内引用资源用相对路径，两个域名都能用。
+3. **线上入口（同源同一仓库 `main`，推送即生效）**：
+   - 主入口（Cloudflare Pages，自动带 Web Analytics 访问统计）：`https://effizienz-kit.pages.dev/`，推送后约 1–2 分钟自动构建；统计看 Cloudflare 后台「分析与记录 → Web Analytics → effizienz-kit.pages.dev」，按路径/页面看每个工具被打开次数（不含 GitHub Pages 域名的访问）。
+   - 备用入口（GitHub Pages，无统计）：`https://zenazhou-creator.github.io/zena-hub/`。
+   - 工具地址：`https://effizienz-kit.pages.dev/tools/<文件名>`；Cloudflare 会把 `*.html` 308 跳到无后缀路径（如 `/tools/article-export`），正常。
 4. 9 个独立旧仓库已于 2026-12-24 **删除**，其 11 条旧 Pages 地址已 404；这些工具全部由本仓库 `tools/` 提供，从总入口访问，不再有跨仓库同步。
 5. **不要运行 `archive/electron/fetch_tools.py`**，它按旧的 Gist 地址抓取，会覆盖新版。
 6. 16 个旧 Gist 原件保留作备份，已不在任何在用链接中。
-7. Pages 有 CDN 缓存，刚推送后可加 `?v=1` 强制看新版。
+7. 两处 CDN 都有缓存，刚推送后可加 `?v=1` 强制看新版。
 
 ## 1. 直接用 zena-hub/tools/ 的 9 个
 
@@ -41,7 +44,7 @@ zena-hub/                 ← 唯一真源仓库
 | 吸管取色器 | `zena-hub/tools/pickcolor.html` | `tools/pickcolor.html` |
 | 文章 / X 推文待译稿 | `zena-hub/tools/article-export.html` | `tools/article-export.html` |
 
-线上前缀统一为 `https://zenazhou-creator.github.io/`。
+线上前缀统一为 `https://effizienz-kit.pages.dev/`（备用 `https://zenazhou-creator.github.io/zena-hub/`）。
 
 `article-export.html` 内置 Cloudflare Worker `https://zena-link-meta.zenazhouedimakor.workers.dev/`（源码 = 仓库根目录 `article-worker.js`），页面不显示地址，失败时统一提示 Worker 故障；如需迁移，改 `tools/article-export.html` 的 `DEFAULT_WORKER` 常量即可。Worker 两个分支：
 - **文章链接**：抓 H1 / TITLE / 描述 / JSON-LD 封面图（源站不给 CORS，纯前端直连不可用）；导出 2 列，A 列一个单元格 = 1 篇文章，B 列留空写 X 推文。
