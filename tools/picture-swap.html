@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Picture Swap</title>
+<title>Order &amp; Swap</title>
 <style>
   :root {
     --ink: #4a4154;
@@ -13,6 +13,7 @@
     --peach: #fdf3ee;--peach-b: #f3ded3;--peach-a: #d1977e;
     --butter: #fdf9ec;--butter-b: #efe5c8;--butter-a: #bba46e;
     --sky: #f0f6fc;  --sky-b: #dbe7f3;  --sky-a: #7fa3c3;
+    --warn: #b58365;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -22,42 +23,79 @@
     padding: 18px 18px 36px;
   }
   .container { max-width: 1440px; margin: 0 auto; }
+  .title-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
   h1 { font-size: 15px; font-weight: 500; color: var(--ink); letter-spacing: .2px; }
+  .badge {
+    font-size: 11px; color: var(--muted); background: #f1edf6;
+    padding: 2px 8px; border-radius: 10px;
+  }
 
   .card {
     background: #fff;
     border: 1px solid #efe9f4;
     border-radius: 12px;
-    padding: 12px;
+    padding: 10px;
   }
+  .dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+  .head, .order-head, .preview-head {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 500; user-select: none;
+  }
+  .count {
+    margin-left: auto; font-size: 11px; font-weight: 400; color: var(--muted);
+  }
+  .ok, .good { color: var(--mint-a); }
+  .warn { color: var(--warn); }
+
+  /* Order */
+  .order {
+    background: var(--mint); border-color: var(--mint-b);
+    margin-bottom: 10px;
+  }
+  .order-head { cursor: pointer; color: var(--mint-a); }
+  .order-head .arrow { font-size: 10px; width: 10px; }
+  .order-head .collapse { font-size: 11px; font-weight: 400; margin-left: 8px; }
+  .order-body[hidden], .chips[hidden] { display: none; }
+  .order textarea {
+    width: 100%; height: 76px; margin-top: 7px;
+  }
+  .chips {
+    display: flex; gap: 5px; flex-wrap: wrap; margin-top: 7px;
+  }
+  .chip {
+    background: #f9fdfb; border: 1px solid var(--mint-b); border-radius: 6px;
+    padding: 2px 7px; font-size: 11px; color: var(--mint-a);
+    cursor: pointer; white-space: nowrap;
+  }
+  .chip.miss { color: var(--muted); border-color: #e5e0ea; }
+  .chip.expand { background: #f1f6f3; color: var(--muted); }
+  .order-miss {
+    font-size: 11px; color: var(--warn); margin-top: 6px; line-height: 1.5;
+  }
+  .order-miss .sep { color: var(--muted); margin: 0 6px; }
+
+  /* Three columns */
   .cols {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 10px;
+    align-items: stretch;
   }
   .col {
     border-radius: 10px;
     padding: 10px;
     border: 1px solid;
+    display: flex; flex-direction: column;
   }
-  .col.html { background: var(--lav);  border-color: var(--lav-b); }
-  .col.links { background: var(--mint); border-color: var(--mint-b); }
+  .col.links { background: var(--mint);  border-color: var(--mint-b); }
+  .col.html  { background: var(--lav);   border-color: var(--lav-b); }
   .col.result { background: var(--peach); border-color: var(--peach-b); }
-  .head {
-    display: flex; align-items: center; gap: 6px;
-    font-size: 12px; font-weight: 500; margin-bottom: 7px;
-  }
-  .dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
-  .html .dot { background: var(--lav-a); }
   .links .dot { background: var(--mint-a); }
+  .html .dot  { background: var(--lav-a); }
   .result .dot { background: var(--peach-a); }
-  .count {
-    margin-left: auto; font-size: 11px; font-weight: 400; color: var(--muted);
-  }
-  .ok { color: var(--mint-a); }
 
   textarea {
-    width: 100%; height: 250px; padding: 9px 10px;
+    width: 100%; height: 250px; padding: 9px 10px; margin-top: 6px;
     border-radius: 8px; border: 1px solid rgba(120, 100, 140, .14);
     font-family: Consolas, Monaco, monospace; font-size: 11.5px; line-height: 1.55;
     color: var(--ink); resize: vertical; outline: none;
@@ -65,27 +103,39 @@
   }
   textarea::placeholder { color: #b5aaba; }
   textarea:focus { border-color: var(--lav-a); box-shadow: 0 0 0 2px rgba(155, 124, 189, .10); }
-  .html textarea { background: #fcfaff; }
+  .order textarea:focus { border-color: var(--mint-a); box-shadow: 0 0 0 2px rgba(114, 169, 140, .10); }
+  .order textarea { background: #f9fdfb; }
   .links textarea { background: #f9fdfb; }
+  .html textarea  { background: #fcfaff; }
   .result textarea { background: #fffcfb; cursor: pointer; }
 
+  .kw {
+    margin-top: 7px; background: #f9fdfb; border: 1px dashed var(--mint-b);
+    border-radius: 6px; padding: 5px 7px;
+    display: flex; align-items: center; gap: 6px;
+    font-family: Consolas, Monaco, monospace; font-size: 11px;
+    color: var(--mint-a); cursor: pointer; user-select: none;
+    min-height: 26px;
+  }
+  .kw .copied { margin-left: auto; font-family: inherit; color: var(--mint-a); }
+
   .meta {
-    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
     font-size: 11px; color: var(--muted); margin-top: 6px; min-height: 16px;
   }
   .meta label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
   .meta input { accent-color: var(--mint-a); }
-  .meta .tip { opacity: .8; }
-  .meta .copied { color: var(--mint-a); margin-left: auto; }
+  .meta .tip { opacity: .85; }
+  .meta .copied { margin-left: auto; color: var(--mint-a); }
+  .detail { font-size: 11px; color: var(--muted); margin-top: 4px; line-height: 1.5; }
+  .detail:empty { display: none; }
 
-  .preview { margin-top: 12px; background: var(--butter); border: 1px solid var(--butter-b); }
-  .preview-head {
-    display: flex; align-items: center; gap: 7px; cursor: pointer;
-    font-size: 12px; font-weight: 500; user-select: none;
-  }
+  /* Preview */
+  .preview { margin-top: 10px; background: var(--butter); border-color: var(--butter-b); }
+  .preview-head { cursor: pointer; }
   .preview-head .dot { background: var(--butter-a); }
   .preview-head .arrow { font-size: 10px; color: var(--butter-a); width: 10px; }
-  .preview-head .warn { font-size: 11px; font-weight: 400; color: #b58365; margin-left: auto; }
+  .preview-head .warn { font-size: 11px; font-weight: 400; color: var(--warn); margin-left: 8px; }
   .grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
@@ -124,29 +174,52 @@
 </head>
 <body>
 <div class="container">
-  <h1>Picture Swap</h1>
+  <div class="title-row">
+    <h1>Order &amp; Swap</h1>
+    <span class="badge">one article at a time</span>
+  </div>
+
+  <section class="card order">
+    <div class="order-head" onclick="toggleOrder()">
+      <span class="arrow" id="orderArrow">▾</span><span class="dot"></span><span>Order</span>
+      <span class="count" id="orderStat"></span>
+      <span class="collapse" id="orderToggle">▴ collapse</span>
+    </div>
+    <div class="order-body" id="orderBody">
+      <textarea id="orderInput" onclick="autoPaste(this)" placeholder="https://.../how-to-create-new-year-video.html" spellcheck="false"></textarea>
+      <div class="chips" id="orderChips"></div>
+      <div class="order-miss" id="orderMiss"></div>
+    </div>
+    <div class="chips" id="orderChipsMini"></div>
+  </section>
 
   <div class="card cols">
-    <section class="col html">
-      <div class="head"><span class="dot"></span><span>HTML</span><span class="count" id="picCount"></span></div>
-      <textarea id="htmlInput" onclick="autoPaste(this)" placeholder="&lt;picture&gt;...&lt;/picture&gt;" spellcheck="false"></textarea>
-      <div class="meta"><span class="tip" id="htmlTip">click to paste</span></div>
+    <section class="col links">
+      <div class="head"><span class="dot"></span><span>1 Links</span><span class="count" id="linkCount"></span></div>
+      <textarea id="linkInput" onclick="autoPaste(this)" placeholder="...-1.jpg&#10;...-1.webp" spellcheck="false"></textarea>
+      <div class="kw" id="kwRow" onclick="copyKeyword()">
+        <span id="kwText"></span><span class="copied" id="kwCopied"></span>
+      </div>
+      <div class="meta"><span class="tip" id="linkStatus">click to paste</span></div>
     </section>
 
-    <section class="col links">
-      <div class="head"><span class="dot"></span><span>Links</span><span class="count" id="linkCount"></span></div>
-      <textarea id="linkInput" onclick="autoPaste(this)" placeholder="...-1.jpg&#10;...-1.webp" spellcheck="false"></textarea>
+    <section class="col html">
+      <div class="head"><span class="dot"></span><span>2 HTML</span><span class="count" id="picCount"></span></div>
+      <textarea id="htmlInput" onclick="autoPaste(this)" placeholder="&lt;picture&gt;...&lt;/picture&gt;" spellcheck="false"></textarea>
       <div class="meta">
         <label><input type="checkbox" id="syncSize" checked> Sync size</label>
         <label><input type="checkbox" id="dropComment"> Drop note</label>
-        <span class="tip" id="linkTip">click to paste</span>
       </div>
     </section>
 
     <section class="col result">
-      <div class="head"><span class="dot"></span><span>Result</span><span class="count ok" id="status"></span></div>
+      <div class="head"><span class="dot"></span><span>3 Result</span><span class="count ok" id="status"></span></div>
       <textarea id="out" readonly placeholder="ready" spellcheck="false"></textarea>
-      <div class="meta"><span class="copied" id="copied"></span></div>
+      <div class="meta">
+        <span class="tip" id="resultStatus">click to copy</span>
+        <span class="copied" id="copied"></span>
+      </div>
+      <div class="detail" id="resultDetail"></div>
     </section>
   </div>
 
@@ -165,6 +238,8 @@
   const $ = id => document.getElementById(id);
   let down = null;
   let previewOpen = true;
+  let orderOpen = true;
+  let knownKeywords = [];
 
   function extractUrls(text) {
     return String(text || '').match(/https?:\/\/[^\s"'<>\u0000-\u001f]+/g) || [];
@@ -272,12 +347,166 @@
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
 
+  // ---- Order: reference URL slug matching ----
+  function refSlug(raw) {
+    let s = String(raw || '').trim();
+    if (!s) return '';
+    if (/^https?:\/\//i.test(s)) {
+      try { s = new URL(s).pathname; }
+      catch { s = s.split(/[?#]/)[0]; }
+    }
+    s = s.split(/[?#]/)[0];
+    s = s.substring(s.lastIndexOf('/') + 1);
+    s = s.replace(/\.(html?|php|aspx?|jsp|md|txt)$/i, '');
+    return s.trim();
+  }
+
+  function normalizeKey(s) {
+    return String(s || '').toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '');
+  }
+
+  function parseRefKeys(raw) {
+    const out = [];
+    String(raw || '').split(/[\n,]+/).forEach(line => {
+      const slug = refSlug(line);
+      if (!slug) return;
+      const key = normalizeKey(slug);
+      if (key && !out.some(x => x.key === key)) out.push({ raw: line.trim(), slug, key });
+    });
+    return out;
+  }
+
+  function groupMatchesRef(gName, key) {
+    const g = normalizeKey(gName).replace(/-\d+$/, '');
+    const k = normalizeKey(key);
+    if (!g || !k) return false;
+    if (g === k) return true;
+    const k2 = k.replace(/-\d+$/, '');
+    if (g === k2) return true;
+    const short = Math.min(g.length, k.length, k2.length);
+    if (short >= 5 && (g.includes(k) || g.includes(k2) || k.includes(g) || k2.includes(g))) return true;
+    return false;
+  }
+
+  // keyword of a pair: strip trailing -1 / -2 and extension, e.g. ...-ai-ad-video-prompts-1.jpg?w=1200 -> ai-ad-video-prompts
+  function keywordOf(group) {
+    const u = group.jpg || group.webp || '';
+    if (!u) return '';
+    const clean = u.split(/[?#]/)[0];
+    let file = clean.slice(clean.lastIndexOf('/') + 1);
+    file = file.replace(/\.(jpg|jpeg|png|gif|avif|webp)$/i, '');
+    return file.replace(/-\d+$/, '').trim();
+  }
+
+  function currentKeyword(groups) {
+    for (const g of groups) {
+      const k = keywordOf(g);
+      if (k) return k;
+    }
+    return '';
+  }
+
+  function flash(el, msg) {
+    el.textContent = msg;
+    clearTimeout(el._t);
+    el._t = setTimeout(() => { el.textContent = ''; }, 1200);
+  }
+
+  async function copyText(text, el) {
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      flash(el, 'Copied ✓');
+    } catch {
+      flash(el, 'Copy failed');
+    }
+  }
+
+  function copyKeyword() {
+    copyText($('kwText').textContent, $('kwCopied'));
+  }
+
+  function copyChip(el) {
+    const label = el.dataset.label;
+    if (!label) return;
+    copyText(label, el, 'Copied ✓');
+    if (el._restore) clearTimeout(el._restore);
+    el._restore = setTimeout(() => { el.textContent = el.dataset.view; }, 1200);
+  }
+
+  function makeChip(idx, view, label, hit) {
+    const s = document.createElement('span');
+    s.className = 'chip' + (hit ? '' : ' miss');
+    s.dataset.view = view;
+    s.dataset.label = label;
+    s.textContent = view;
+    s.onclick = () => copyChip(s);
+    return s;
+  }
+
+  function renderOrder(groups, kw) {
+    const refs = parseRefKeys($('orderInput').value);
+    const keys = knownKeywords.slice();
+    if (kw && !keys.includes(kw)) keys.unshift(kw);
+    const hits = refs.map(r => keys.some(k => groupMatchesRef(k, r.key)));
+    const hitN = hits.filter(Boolean).length;
+    $('orderStat').textContent = refs.length ? refs.length + ' URLs · ' + hitN + ' hit · ' + (refs.length - hitN) + ' miss' : '';
+
+    const chips = $('orderChips');
+    const mini = $('orderChipsMini');
+    chips.innerHTML = '';
+    mini.innerHTML = '';
+
+    refs.forEach((r, i) => {
+      const no = String(i + 1).padStart(2, '0');
+      const view = no + ' ' + (hits[i] ? 'hit' : 'miss · no group');
+      chips.appendChild(makeChip(i, view, r.slug, hits[i]));
+      if (i < 4) mini.appendChild(makeChip(i, no + ' ' + r.slug, r.slug, hits[i]));
+    });
+    if (refs.length > 4) {
+      const more = document.createElement('span');
+      more.className = 'chip expand';
+      more.textContent = String(refs.length).padStart(2, '0') + ' …';
+      more.onclick = () => { if (!orderOpen) toggleOrder(); };
+      mini.appendChild(more);
+    }
+    const exp = document.createElement('span');
+    exp.className = 'chip expand';
+    exp.textContent = 'expand ▸';
+    exp.onclick = () => toggleOrder();
+    mini.appendChild(exp);
+
+    if (refs.length) {
+      const missRefs = refs.filter((r, i) => !hits[i]).map(r => r.slug);
+      const unmatched = keys.filter(k => !refs.some(r => groupMatchesRef(k, r.key)));
+      const parts = [];
+      if (missRefs.length) parts.push('miss: ' + missRefs.join(' · '));
+      if (unmatched.length) parts.push('unmatched: ' + unmatched.slice(0, 4).join(' · '));
+      $('orderMiss').innerHTML = parts.map(esc).join('<span class="sep">|</span>');
+    } else {
+      $('orderMiss').textContent = '';
+    }
+
+    const pos = refs.findIndex((r, i) => hits[i] && kw && groupMatchesRef(kw, r.key));
+    return pos >= 0 ? String(pos + 1).padStart(2, '0') + ' hit' : (kw ? '— miss' : '');
+  }
+
+  function toggleOrder() {
+    orderOpen = !orderOpen;
+    $('orderBody').hidden = !orderOpen;
+    $('orderChipsMini').hidden = orderOpen;
+    $('orderArrow').textContent = orderOpen ? '▾' : '▸';
+    $('orderToggle').textContent = orderOpen ? '▴ collapse' : '';
+  }
+
   function saveOpt() {
     try {
-      localStorage.setItem('ps_html', $('htmlInput').value);
-      localStorage.setItem('ps_links', $('linkInput').value);
-      localStorage.setItem('ps_sync', $('syncSize').checked ? '1' : '0');
-      localStorage.setItem('ps_drop', $('dropComment').checked ? '1' : '0');
+      localStorage.setItem('os_order', $('orderInput').value);
+      localStorage.setItem('os_links', $('linkInput').value);
+      localStorage.setItem('os_html', $('htmlInput').value);
+      localStorage.setItem('os_sync', $('syncSize').checked ? '1' : '0');
+      localStorage.setItem('os_drop', $('dropComment').checked ? '1' : '0');
+      localStorage.setItem('os_keys', JSON.stringify(knownKeywords.slice(0, 40)));
     } catch {}
   }
 
@@ -294,10 +523,7 @@
         el.value = txt;
         swapNow();
       }
-    } catch {
-      const tip = el.id === 'htmlInput' ? $('htmlTip') : $('linkTip');
-      tip.textContent = 'Ctrl + V';
-    }
+    } catch {}
   }
 
   function swapNow() {
@@ -305,38 +531,57 @@
     const links = $('linkInput').value;
     const picN = (String(html).match(/<picture\b/gi) || []).length;
     const groups = groupLinks(links);
+    const kw = currentKeyword(groups);
+    if (kw && !knownKeywords.includes(kw)) knownKeywords.unshift(kw);
+
+    const posLabel = renderOrder(groups, kw);
+    $('linkCount').textContent = groups.length ? groups.length + ' pairs' : '';
     $('picCount').textContent = picN ? picN + ' pics' : '';
-    $('linkCount').textContent = groups.length ? groups.length + ' groups' : '';
-    if (!picN || !groups.length) {
-      $('out').value = '';
-      $('status').textContent = '';
-      renderPreview([], '');
-      saveOpt();
-      return;
-    }
+    $('kwText').textContent = kw;
+    $('linkStatus').textContent = (posLabel ? posLabel + ' · ' : '') + 'click to paste';
+
     const opt = { syncSize: $('syncSize').checked, dropComment: $('dropComment').checked };
     const { result, records } = swapHtml(html, links, opt);
-    $('out').value = result;
+    $('out').value = (picN && groups.length) ? result : '';
     saveOpt();
 
     const ok = records.filter(r => !r.notes.length).length;
-    $('status').textContent = ok + ' / ' + picN;
-    $('status').className = 'count ' + (ok === picN ? 'ok' : '');
+    $('status').textContent = (picN || groups.length) ? ok + ' / ' + picN : '';
+    $('status').className = 'count ' + (picN && ok === picN ? 'ok' : (picN ? 'warn' : ''));
+
     const warns = [];
     if (groups.length > picN) warns.push('+' + (groups.length - picN) + ' unused');
-    if (ok < picN) warns.push((picN - ok) + ' incomplete');
-    renderPreview(records, warns.join(' · '));
+    const missing = records.filter(r => r.notes.includes('no link')).map(r => '#' + String(r.idx + 1).padStart(2, '0') + ' incomplete');
+    const missingNums = records.filter(r => r.notes.includes('no link')).map(r => r.idx + 1);
+    if (missing.length) warns.push(missing[0]);
+    $('resultStatus').textContent = warns.join(' · ');
+    $('resultStatus').className = 'tip' + (warns.length ? ' warn' : '');
+    $('copied').textContent = '';
+
+    const details = [];
+    if (groups.length > picN) {
+      const unused = groups.slice(picN).map((_, i) => String(picN + i + 1).padStart(2, '0')).join(', ');
+      details.push('pair ' + unused + ' unused');
+    }
+    if (missingNums.length) details.push('picture #' + missingNums.join(', #') + ' missing link (' + missing.join(', ') + ')');
+    if (!picN && groups.length) details.push('add HTML');
+    if (!groups.length && picN) details.push('add links');
+    $('resultDetail').textContent = (picN || groups.length)
+      ? groups.length + ' pairs, ' + picN + ' <picture>' + (details.length ? ' · ' + details.join(' · ') : '')
+      : '';
+
+    renderPreview(groups, warns.join(' · '));
   }
 
-  function renderPreview(records, warn) {
+  function renderPreview(groups, warn) {
     const grid = $('grid');
     grid.innerHTML = '';
     $('warn').textContent = warn || '';
-    $('previewCount').textContent = records.length ? records.length + ' images' : '';
-    $('empty').hidden = records.length > 0;
-    if (!records.length) { $('empty').textContent = '0 images'; return; }
-    records.forEach((r, i) => {
-      const url = r.jpg || r.webp;
+    $('previewCount').textContent = groups.length ? groups.length + ' · in pair order' : '';
+    $('empty').hidden = groups.length > 0;
+    if (!groups.length) { $('empty').textContent = '0 images'; return; }
+    groups.forEach((g, i) => {
+      const url = g.jpg || g.webp;
       const name = shortName(url);
       const d = document.createElement('div');
       d.className = 'thumb';
@@ -369,23 +614,21 @@
     const selected = out.selectionStart !== out.selectionEnd || (down.s !== down.e);
     down = null;
     if (moved || selected) return;
-    try {
-      await navigator.clipboard.writeText(out.value);
-      $('copied').textContent = 'Copied ✓';
-      clearTimeout($('copied')._t);
-      $('copied')._t = setTimeout(() => { $('copied').textContent = ''; }, 1200);
-    } catch { $('copied').textContent = 'Copy failed'; }
+    await copyText(out.value, $('copied'));
   });
 
-  ['htmlInput', 'linkInput'].forEach(id => $(id).addEventListener('input', schedule));
+  ['orderInput', 'linkInput', 'htmlInput'].forEach(id => $(id).addEventListener('input', schedule));
   $('syncSize').addEventListener('change', swapNow);
   $('dropComment').addEventListener('change', swapNow);
 
   try {
-    $('htmlInput').value = localStorage.getItem('ps_html') || '';
-    $('linkInput').value = localStorage.getItem('ps_links') || '';
-    $('syncSize').checked = localStorage.getItem('ps_sync') !== '0';
-    $('dropComment').checked = localStorage.getItem('ps_drop') === '1';
+    $('orderInput').value = localStorage.getItem('os_order') || '';
+    $('linkInput').value = localStorage.getItem('os_links') || '';
+    $('htmlInput').value = localStorage.getItem('os_html') || '';
+    $('syncSize').checked = localStorage.getItem('os_sync') !== '0';
+    $('dropComment').checked = localStorage.getItem('os_drop') === '1';
+    knownKeywords = JSON.parse(localStorage.getItem('os_keys') || '[]');
+    if (!Array.isArray(knownKeywords)) knownKeywords = [];
   } catch {}
   swapNow();
 </script>
