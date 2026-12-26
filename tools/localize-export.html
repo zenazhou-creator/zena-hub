@@ -143,7 +143,7 @@ const PROMPT = [
 "- Keep UNCHANGED: the header line '# N | ID | Type | Duration', the [TITLE] / [DESCRIPTION] / [TAGS] markers, timestamps (00:00), brand and product/model names (HitPaw Edimakor, Sora 2, ChatGPT, Seedream, Roblox, etc.), the original video URL in Column A, and the literal placeholder '[link]' (including brackets). Keep all template markers and instruction text verbatim.",
 "- Never start any cell with '=' (not even '==' or '==='), otherwise Excel / Google Sheets will parse it as a formula and show #ERROR!.",
 "- Never invent, guess or fill in URLs. Do not translate, remove or replace the original video URL in Column A, or '[link]', '[link1]', '[link2]' and any other [ ] placeholder inside [DESCRIPTION]; keep the brackets.",
-"- Time-sensitive promo lines (Sale / Christmas / Black Friday / discount / offer): keep the structure and mark with '[PROMO-CHECK]' instead of translating the offer details, so I can replace them manually.",
+"- Holiday / seasonal / event / campaign copy and selling points (e.g. Christmas, Black Friday, New Year, Easter, Halloween, Back to School, sale, discount, giveaway, limited-time offer, free credits, or any date-bound promotion): BEFORE translating, ASK me to confirm whether to KEEP the original holiday/event/selling point (localized into German) or REPLACE it with a new holiday/campaign/selling point for the DACH market, and WAIT for my answer. Never decide, drop or substitute it on your own.",
 "- Output ONLY the filled Column C. No commentary, no extra rows or columns, no reformatting of this file."
 ].join("\n");
 const PROMO = /sale|offer|discount|free credits|christmas|black friday|new year|promo|giveaway|25%|50%|70%|🎉|🎁/i;
@@ -298,7 +298,7 @@ function buildXlsx(){
   const sheetRows = rows.map((r,idx) => {
     const n = idx + 1;
     const style = r.prompt ? 1 : (r.head ? 2 : 3);
-    const height = r.prompt ? ' ht="160" customHeight="1"' : (r.head ? ' ht="24" customHeight="1"' : "");
+    const height = r.prompt ? ' ht="190" customHeight="1"' : (r.head ? ' ht="24" customHeight="1"' : "");
     const cells = r.cells.map((v,ci) => v
       ? `<c r="${letters[ci]}${n}" s="${style}" t="inlineStr"><is><t xml:space="preserve">${xesc(v)}</t></is></c>`
       : `<c r="${letters[ci]}${n}" s="${style}"/>`).join("");
