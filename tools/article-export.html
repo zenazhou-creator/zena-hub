@@ -33,11 +33,13 @@ button.mini{padding:3px 10px;font-size:12px}
 button.icon{padding:2px 8px;font-size:15px;line-height:1.2;background:transparent;border-color:transparent;color:var(--muted)}
 button.icon:hover{background:var(--pink-soft);color:var(--pink)}
 button:disabled{opacity:.45;cursor:not-allowed}
-.modebar{display:flex;gap:6px;margin-bottom:12px}
+.modebar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
 .modebar button{border-radius:8px;background:#fff}
 .modebar button.on{background:var(--purple);border-color:var(--purple);color:#fff}
-.opts{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-bottom:12px;padding:0 4px;font-size:12px;color:var(--muted)}
-.opts label{display:flex;align-items:center;gap:6px;cursor:pointer}
+#modeHint{margin-left:auto;font-size:12px;color:var(--muted)}
+#exportCard{position:sticky;bottom:12px;z-index:5;box-shadow:0 -4px 18px rgba(110,70,190,.09)}
+#exportStatus{font-size:12px;color:var(--mint);margin-left:auto}
+details.preview[open]{max-height:46vh;overflow:auto}
 input[type=checkbox]{accent-color:var(--purple);width:14px;height:14px}
 #meta{font-size:12px;color:var(--muted)}
 #failPanel{margin-top:10px;padding:8px 10px;border-radius:9px;background:var(--pink-soft);border:1px solid #f6d8e7;font-size:12px;color:var(--red)}
@@ -78,6 +80,12 @@ details summary{cursor:pointer;font-size:12px;color:var(--purple)}
   <span id="status">0 篇</span>
 </header>
 
+<div class="modebar">
+  <button id="modeArticle" class="on">文章 → X 推文（2 列）</button>
+  <button id="modeX">X 推文 → 德语（3 列）</button>
+  <span id="modeHint">A 列 = 1 篇文章内容 · B 列留空待写推文</span>
+</div>
+
 <section class="card">
   <label for="input">粘贴文章链接，每行一条（保留原链接，不替换）</label>
   <textarea id="input" spellcheck="false" placeholder="https://edimakor.hitpaw.de/video-editing-tips/..."></textarea>
@@ -94,29 +102,23 @@ details summary{cursor:pointer;font-size:12px;color:var(--purple)}
   </details>
 </section>
 
-<div class="modebar">
-  <button id="modeArticle" class="on">文章 → X 推文（2 列）</button>
-  <button id="modeX">X 推文 → 德语（3 列）</button>
-</div>
-
-<div class="opts">
-  <label><input type="checkbox" id="instruction" checked>附本地化指令</label>
-  <span id="optsHint" style="margin-left:auto">A 列 = 1 篇文章内容 · B 列留空待写推文</span>
-</div>
-
-<section class="card" id="exportCard" hidden>
-  <div class="bar" style="margin-top:0">
-    <button id="xlsxBtn" class="primary">Excel (.xlsx)</button>
-    <button id="copyAllBtn">全部复制（表格）</button>
-    <button id="csvBtn">CSV</button>
-    <span id="exportMeta" style="font-size:12px;color:var(--muted);margin-left:auto"></span>
-  </div>
-  <details class="preview"><summary id="previewSummary">预览 2 列表格</summary><table id="exportTable"></table></details>
-</section>
-
 <section class="card" id="resultCard">
   <div class="result-head" id="resultHead" hidden></div>
   <div id="list"><div class="empty">粘贴链接后点「提取」，或点「示例」快速试用</div></div>
+</section>
+
+<section class="card" id="exportCard">
+  <div class="bar" style="margin-top:0">
+    <button id="xlsxBtn" class="primary" disabled>Excel (.xlsx)</button>
+    <button id="copyAllBtn" disabled>全部复制（表格）</button>
+    <button id="csvBtn" disabled>CSV</button>
+    <label style="margin-left:auto;display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="instruction" checked>附本地化指令</label>
+  </div>
+  <div class="result-head" style="margin:8px 0 0">
+    <span id="exportMeta"></span>
+    <span id="exportStatus"></span>
+  </div>
+  <details class="preview"><summary id="previewSummary">预览 2 列表格</summary><table id="exportTable"></table></details>
 </section>
 
 <script>
@@ -200,7 +202,7 @@ function syncMode(){
   $("input").placeholder = isX()
     ? "https://x.com/HitpawEdimakor/status/..."
     : "https://edimakor.hitpaw.de/video-editing-tips/...";
-  $("optsHint").textContent = isX()
+  $("modeHint").textContent = isX()
     ? "3 列：链接（原链接） / 英语（短链→[link]，媒体链接保留，保留换行） / 德语（留空）"
     : "A 列 = 1 篇文章内容 · B 列留空待写推文";
   $("previewSummary").textContent = isX() ? "预览 3 列表格" : "预览 2 列表格";
@@ -407,7 +409,8 @@ function renderBody(){
     cbtn.className = "mini";
     cbtn.onclick = async () => {
       const txt = r.error ? r.url : (isX() ? [r.url, r.text || "", ""].join("\t") : rowText(r));
-      $("status").textContent = await copy(txt) ? "已复制 #" + (i+1) : "复制失败";
+      const msg = await copy(txt) ? "已复制 #" + (i+1) : "复制失败";
+      $("status").textContent = msg; setExportStatus(msg);
     };
     if (r.error) {
       const rbtn = el("button", acts, "重试");
@@ -470,12 +473,15 @@ function renderBody(){
     const ua = el("a", ur, r.url); ua.href = r.url; ua.target = "_blank";
   });
 }
+function setExportStatus(msg){ $("exportStatus").textContent = msg || ""; }
 function refreshExport(){
   const ok = ITEMS.filter(r => !r.error).length;
-  $("exportCard").hidden = ok === 0;
+  $("xlsxBtn").disabled = $("copyAllBtn").disabled = $("csvBtn").disabled = ok === 0;
   $("resultHead").hidden = ok === 0;
+  setExportStatus();
   $("status").textContent = `${ok} ${isX() ? "条推文" : "篇"} · ${new Set(ITEMS.filter(r=>!r.error).map(r=>r.url)).size} 个链接`;
-  $("exportMeta").textContent = isX()
+  $("exportMeta").textContent = ok === 0 ? "提取成功后可导出"
+    : isX()
     ? `${ok} 行 × 3 列 · 英语列短链→[link]，媒体链接保留 · 德语列留空${OPT.instruction ? " · 含指令行" : ""}`
     : `A 列 ${ok} 个单元格 · B 列留空${OPT.instruction ? " · 含指令行" : ""}`;
   const tbl = $("exportTable");
@@ -548,17 +554,28 @@ async function run(){
   refreshExport();
 }
 function setMode(mode){
+  if (OPT.mode === mode) return;
   OPT.mode = mode;
   saveOpt();
   syncMode();
-  $("input").value = "";
   ITEMS = [];
-  $("status").textContent = "0 条";
   $("failPanel").hidden = true;
-  $("exportCard").hidden = true;
   $("resultHead").hidden = true;
   renderBody();
+  refreshExport();
+  const name = isX() ? "X 推文" : "文章";
+  $("status").textContent = $("input").value.trim()
+    ? `已切到 ${name} 模式，点「提取」重新抓取`
+    : "0 " + (isX() ? "条" : "篇");
 }
+const looksLikeX = u => /^https?:\/\/(?:www\.)?(?:x\.com|twitter\.com)\//i.test(u);
+$("input").addEventListener("input", () => {
+  const urls = $("input").value.split(/\s+/).filter(Boolean)
+    .map(u => /^https?:\/\//i.test(u) ? u : "https://" + u);
+  if (!urls.length) return;
+  const want = urls.filter(looksLikeX).length > urls.length / 2 ? "x" : "article";
+  if (want !== OPT.mode) setMode(want);
+});
 $("modeArticle").onclick = () => setMode("article");
 $("modeX").onclick = () => setMode("x");
 $("instruction").onchange = () => { saveOpt(); refreshExport(); };
@@ -569,7 +586,7 @@ $("demoBtn").onclick = () => {
   $("status").textContent = `已填入 ${d.length} 条示例`;
 };
 $("clearBtn").onclick = () => {
-  $("input").value = ""; ITEMS = []; $("status").textContent = "0 条";
+  $("input").value = ""; ITEMS = []; $("status").textContent = "0 " + (isX() ? "条" : "篇");
   $("failPanel").hidden = true; renderBody(); refreshExport();
 };
 $("testBtn").onclick = async () => {
@@ -578,9 +595,19 @@ $("testBtn").onclick = async () => {
   $("status").textContent = r.error ? r.error
     : "连接成功 · " + (isX() ? `${authorOf(r)} / ${r.date}` : r.h1.slice(0, 40));
 };
-$("xlsxBtn").onclick = () => downloadBlob(buildXlsx(), isX() ? "x-posts-de.xlsx" : "article-x-posts.xlsx");
-$("copyAllBtn").onclick = async () => { $("status").textContent = await copy(exportTsv()) ? "已复制表格" : "复制失败"; };
-$("csvBtn").onclick = () => download(exportCsv(), isX() ? "x-posts-de.csv" : "article-x-posts.csv", "text/csv");
+$("xlsxBtn").onclick = () => {
+  downloadBlob(buildXlsx(), isX() ? "x-posts-de.xlsx" : "article-x-posts.xlsx");
+  setExportStatus("已下载 Excel");
+};
+$("copyAllBtn").onclick = async () => {
+  const ok = await copy(exportTsv());
+  const msg = ok ? "已复制表格" : "复制失败";
+  $("status").textContent = msg; setExportStatus(msg);
+};
+$("csvBtn").onclick = () => {
+  download(exportCsv(), isX() ? "x-posts-de.csv" : "article-x-posts.csv", "text/csv");
+  setExportStatus("已下载 CSV");
+};
 loadOpt();
 renderBody();
 </script>
