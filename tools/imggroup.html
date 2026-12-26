@@ -379,42 +379,40 @@
     color: #76529a;
   }
 
-  .sticky-copy {
+  /* 本组链接区域：整块底部吸顶 + 点击复制，拖动可选文本 */
+  .group-link-block {
     position: sticky;
     bottom: 0;
     z-index: 8;
-    margin-top: 12px;
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #e3d7ee;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 -2px 10px rgba(76, 54, 96, 0.08);
+    margin-top: 14px;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+
+  .group-link-block:hover {
+    border-color: #9d7bc0;
+    background: #fdfbff;
+  }
+
+  .link-tip {
     display: flex;
     align-items: center;
     gap: 8px;
-    flex-wrap: wrap;
-    padding: 10px 12px;
-    background: #fff;
-    border: 1px solid #e3d7ee;
-    border-radius: 8px;
-    box-shadow: 0 -2px 10px rgba(76, 54, 96, 0.08);
+    font-size: 11px;
+    color: #958a9d;
+    margin-bottom: 6px;
   }
 
-  .sticky-copy .sticky-info {
-    font-size: 12px;
-    color: #8a7c95;
-  }
-
-  .sticky-copy .sticky-feedback {
-    font-size: 12px;
-    color: #628a6b;
+  .link-feedback {
     margin-left: auto;
-    min-height: 16px;
-  }
-
-  /* 本组链接区域 */
-  .group-link-block {
-    width: 100%;
-    padding: 10px;
-    border: 1px solid #e7dfed;
-    border-radius: 7px;
-    background: #fbf9fd;
-    margin-bottom: 14px;
+    color: #628a6b;
+    min-height: 14px;
   }
 
   .group-link-pre {
@@ -422,6 +420,29 @@
     font-size: 13px;
     color: #51465a;
     white-space: pre-wrap;
+    user-select: text;
+    max-height: 26vh;
+    overflow-y: auto;
+  }
+
+  .sticky-nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid #eee8f3;
+    cursor: default;
+  }
+
+  .sticky-nav .sticky-info {
+    font-size: 12px;
+    color: #8a7c95;
+  }
+
+  .sticky-nav .nav-btn {
+    padding: 4px 10px;
   }
 
   .group-body {
@@ -540,8 +561,6 @@
       <div class="nav-title">分组导航</div>
       <div class="nav-progress" id="navProgress"></div>
       <div class="nav-actions">
-        <button class="nav-btn" id="prevGroupBtn" onclick="stepGroup(-1)">← 上一组</button>
-        <button class="nav-btn" id="nextGroupBtn" onclick="stepGroup(1)">下一组 →</button>
         <button class="nav-btn" onclick="expandAll()">全部展开</button>
         <button class="nav-btn" onclick="foldAll()">全部折叠</button>
       </div>
@@ -697,8 +716,8 @@
     const seen = groupList.filter(g => isSeen(g.name)).length;
     const copied = groupList.filter(g => isCopied(g.name)).length;
     $('navProgress').textContent = `已看 ${seen} / ${total} · 已复制 ${copied}`;
-    $('prevGroupBtn').disabled = activeIdx <= 0;
-    $('nextGroupBtn').disabled = activeIdx >= total - 1;
+    document.querySelectorAll('.step-prev').forEach(b => b.disabled = activeIdx <= 0);
+    document.querySelectorAll('.step-next').forEach(b => b.disabled = activeIdx >= total - 1);
     document.querySelectorAll('.group-badge').forEach(b => {
       const g = groupList.find(x => x.gid === b.dataset.gid);
       if (!g) return;
@@ -777,13 +796,9 @@
           </div>
           <div class="group-header-actions">
             <span class="group-pos">第 ${i + 1} / ${groupList.length} 组</span>
-            <button class="btn-copy" onclick="copyGroupLinks(this)">复制本组链接</button>
           </div>
         </div>
         <div class="group-body">
-          <div class="group-link-block">
-            <pre class="group-link-pre">${esc(linkTextRaw)}</pre>
-          </div>
           <div class="table-container">
             <table>
               <thead>
@@ -798,15 +813,22 @@
               <tbody></tbody>
             </table>
           </div>
-          <div class="sticky-copy">
-            <span class="sticky-info">本组 ${groupUrlArr.length} 条链接 · 第 ${i + 1} / ${groupList.length} 组</span>
-            <button class="btn-secondary" onclick="copyGroupLinks(this)">复制本组链接</button>
-            <button class="btn-secondary" onclick="copyAllLinks()">复制全部链接</button>
-            <span class="sticky-feedback" data-feedback="${gid}"></span>
+          <div class="group-link-block" data-gid="${gid}">
+            <div class="link-tip">
+              <span>点击复制本组 · 拖动可选中文本</span>
+              <span class="link-feedback" data-feedback="${gid}"></span>
+            </div>
+            <pre class="group-link-pre">${esc(linkTextRaw)}</pre>
+            <div class="sticky-nav">
+              <span class="sticky-info">第 ${i + 1} / ${groupList.length} 组 · 本组 ${groupUrlArr.length} 条链接</span>
+              <button class="nav-btn step-prev" onclick="stepGroup(-1)">← 上一组</button>
+              <button class="nav-btn step-next" onclick="stepGroup(1)">下一组 →</button>
+            </div>
           </div>
         </div>
       `;
       groupWrap.appendChild(card);
+      bindLinkCopy(card.querySelector('.group-link-block'), gid);
       const tbody = card.querySelector('tbody');
 
       groupUrlArr.forEach((url, idx) => {
@@ -890,17 +912,29 @@
     if (el) el.textContent = msg;
   }
 
-  // 本组复制按钮（组头与底部吸顶条共用）
-  function copyGroupLinks(btnEl) {
-    const card = btnEl.closest('.group-card');
-    const preEl = card.querySelector('.group-link-pre');
-    const g = groupList.find(x => x.gid === card.id);
-    navigator.clipboard.writeText(preEl.textContent).then(() => {
-      const old = btnEl.textContent;
-      btnEl.textContent = '已复制!';
-      setTimeout(() => btnEl.textContent = old, 1200);
-      if (g) { markCopied(g.name); stickyFeedback(g.gid, '已复制本组 ✓'); }
-    }).catch(() => alert('复制失败，请手动选择复制'));
+  // 组链接块：点击复制本组；按住拖动选文本时不触发复制
+  function bindLinkCopy(block, gid) {
+    let sx = 0, sy = 0, down = false, moved = false;
+    block.addEventListener('pointerdown', e => {
+      if (e.target.closest('.sticky-nav')) return;
+      sx = e.clientX; sy = e.clientY; down = true; moved = false;
+    });
+    block.addEventListener('pointermove', e => {
+      if (!down) return;
+      if (Math.abs(e.clientX - sx) > 4 || Math.abs(e.clientY - sy) > 4) moved = true;
+    });
+    block.addEventListener('pointerup', e => {
+      down = false;
+      if (e.target.closest('.sticky-nav') || moved) return;
+      const sel = window.getSelection();
+      if (sel && sel.toString().trim()) return;
+      const txt = block.querySelector('.group-link-pre').textContent;
+      navigator.clipboard.writeText(txt).then(() => {
+        const g = groupList.find(x => x.gid === gid);
+        if (g) { markCopied(g.name); stickyFeedback(gid, '已复制本组 ✓'); }
+        setTimeout(() => stickyFeedback(gid, ''), 1600);
+      }).catch(() => alert('复制失败，请手动选择复制'));
+    });
   }
 
   // 全局全部链接复制
