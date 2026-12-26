@@ -1,140 +1,170 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>文章配图按序替换</title>
+<title>Picture Swap</title>
 <style>
+  :root {
+    --ink: #4a4154;
+    --muted: #8f8499;
+    --lav: #f6f1fb;  --lav-b: #e6d9f2;  --lav-a: #9b7cbd;
+    --mint: #eef8f3; --mint-b: #d6eade; --mint-a: #72a98c;
+    --peach: #fdf3ee;--peach-b: #f3ded3;--peach-a: #d1977e;
+    --butter: #fdf9ec;--butter-b: #efe5c8;--butter-a: #bba46e;
+    --sky: #f0f6fc;  --sky-b: #dbe7f3;  --sky-a: #7fa3c3;
+  }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: #f7f5fa;
-    color: #332d3d;
-    padding: 24px 20px 40px;
+    background: #faf8fc;
+    color: var(--ink);
+    padding: 18px 18px 36px;
   }
-  .container { max-width: 1360px; margin: 0 auto; }
-  h1 { font-size: 19px; font-weight: 600; color: #40324f; margin-bottom: 4px; }
-  .sub { font-size: 12px; color: #958a9d; margin-bottom: 18px; }
+  .container { max-width: 1440px; margin: 0 auto; }
+  h1 { font-size: 15px; font-weight: 500; color: var(--ink); letter-spacing: .2px; }
 
   .card {
     background: #fff;
-    border: 1px solid #eee8f3;
+    border: 1px solid #efe9f4;
+    border-radius: 12px;
+    padding: 12px;
+  }
+  .cols {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .col {
     border-radius: 10px;
-    box-shadow: 0 3px 14px rgba(76, 54, 96, 0.06);
-    padding: 16px;
-    margin-bottom: 16px;
+    padding: 10px;
+    border: 1px solid;
   }
-  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px; }
-  .field-head {
-    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-    font-size: 13px; color: #40324f; font-weight: 600; margin-bottom: 8px;
+  .col.html { background: var(--lav);  border-color: var(--lav-b); }
+  .col.links { background: var(--mint); border-color: var(--mint-b); }
+  .col.result { background: var(--peach); border-color: var(--peach-b); }
+  .head {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 500; margin-bottom: 7px;
   }
-  .field-no {
-    display: inline-flex; align-items: center; justify-content: center;
-    width: 20px; height: 20px; border-radius: 50%;
-    background: #76529a; color: #fff; font-size: 11px; font-weight: 500;
+  .dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+  .html .dot { background: var(--lav-a); }
+  .links .dot { background: var(--mint-a); }
+  .result .dot { background: var(--peach-a); }
+  .count {
+    margin-left: auto; font-size: 11px; font-weight: 400; color: var(--muted);
   }
-  .field-sub { font-size: 11.5px; color: #958a9d; font-weight: 400; }
-  .field-count {
-    margin-left: auto; font-size: 11.5px; font-weight: 400;
-    color: #76529a; background: #f5eff9; border-radius: 10px; padding: 2px 9px;
-  }
+  .ok { color: var(--mint-a); }
+
   textarea {
-    width: 100%; height: 230px; padding: 10px 12px;
-    border: 1px solid #dcd4e5; border-radius: 7px;
-    font-family: Consolas, Monaco, monospace; font-size: 12.5px; line-height: 1.6;
-    color: #39313f; background: #fdfcff; resize: vertical; outline: none;
+    width: 100%; height: 250px; padding: 9px 10px;
+    border-radius: 8px; border: 1px solid rgba(120, 100, 140, .14);
+    font-family: Consolas, Monaco, monospace; font-size: 11.5px; line-height: 1.55;
+    color: var(--ink); resize: vertical; outline: none;
     transition: border-color .2s, box-shadow .2s;
   }
-  textarea:focus { border-color: #8b6aad; box-shadow: 0 0 0 3px rgba(139, 106, 173, .10); }
-  textarea#linkInput { background: #fbf8fe; border-color: #e3d7ee; }
+  textarea::placeholder { color: #b5aaba; }
+  textarea:focus { border-color: var(--lav-a); box-shadow: 0 0 0 2px rgba(155, 124, 189, .10); }
+  .html textarea { background: #fcfaff; }
+  .links textarea { background: #f9fdfb; }
+  .result textarea { background: #fffcfb; cursor: pointer; }
 
-  .opts { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-top: 12px; font-size: 12px; color: #65576f; }
-  .opts label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
-  .bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
-  button {
-    padding: 8px 16px; border: none; border-radius: 7px; font-size: 13px; cursor: pointer;
-    transition: all .2s ease;
+  .meta {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    font-size: 11px; color: var(--muted); margin-top: 6px; min-height: 16px;
   }
-  .btn-primary { background: #76529a; color: #fff; }
-  .btn-primary:hover { background: #8361a7; }
-  .btn-secondary { background: #f6f3f8; color: #65576f; border: 1px solid #ded6e5; }
-  .btn-secondary:hover { background: #eee8f3; }
-  .status { font-size: 12px; margin-left: auto; color: #76529a; }
-  .status.err { color: #b05b4a; }
-  .status.ok { color: #4f7a59; }
+  .meta label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+  .meta input { accent-color: var(--mint-a); }
+  .meta .tip { opacity: .8; }
+  .meta .copied { color: var(--mint-a); margin-left: auto; }
 
-  .match-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12px; }
-  .match-table th, .match-table td {
-    padding: 6px 10px; border-bottom: 1px solid #eeeaf1; text-align: left; vertical-align: top;
+  .preview { margin-top: 12px; background: var(--butter); border: 1px solid var(--butter-b); }
+  .preview-head {
+    display: flex; align-items: center; gap: 7px; cursor: pointer;
+    font-size: 12px; font-weight: 500; user-select: none;
   }
-  .match-table th { color: #8a7c95; font-weight: 500; background: #faf8fc; }
-  .match-table td.mono { font-family: Consolas, Monaco, monospace; font-size: 11.5px; word-break: break-all; color: #6c6372; }
-  .pill { display: inline-block; padding: 1px 7px; border-radius: 9px; font-size: 11px; white-space: nowrap; }
-  .pill.ok { background: #eaf4ed; color: #4f7a59; }
-  .pill.warn { background: #fdf2e8; color: #a86a30; }
-  .pill.err { background: #fbecea; color: #b05b4a; }
-  .warn-box {
-    margin-top: 10px; padding: 8px 12px; border-radius: 7px;
-    background: #fdf4ef; border: 1px solid #f3dcd1; color: #a85c42; font-size: 12px; line-height: 1.6;
+  .preview-head .dot { background: var(--butter-a); }
+  .preview-head .arrow { font-size: 10px; color: var(--butter-a); width: 10px; }
+  .preview-head .warn { font-size: 11px; font-weight: 400; color: #b58365; margin-left: auto; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+    gap: 8px;
+    margin-top: 10px;
   }
-  textarea#out { height: 300px; background: #fcfaff; border-color: #e3d7ee; }
-  .hint { font-size: 11.5px; color: #958a9d; margin-top: 8px; line-height: 1.6; }
+  .grid[hidden] { display: none; }
+  .thumb {
+    position: relative; background: var(--sky); border: 1px solid var(--sky-b);
+    border-radius: 8px; padding: 5px; overflow: hidden;
+  }
+  .thumb img {
+    width: 100%; height: 78px; object-fit: cover; border-radius: 5px; display: block;
+    background: #f4f7fb; cursor: zoom-in;
+  }
+  .thumb .no {
+    position: absolute; top: 8px; left: 8px; font-size: 10px;
+    background: rgba(255,255,255,.9); color: var(--ink);
+    border-radius: 5px; padding: 1px 5px;
+  }
+  .thumb .name {
+    font-family: Consolas, Monaco, monospace; font-size: 10px; color: var(--muted);
+    margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .thumb .fail {
+    height: 78px; border-radius: 5px; display: none; align-items: center; justify-content: center;
+    font-size: 11px; color: var(--muted); background: #f4f7fb;
+  }
+  .empty { font-size: 11px; color: var(--muted); padding: 6px 0 2px; }
+
+  @media (max-width: 980px) {
+    .cols { grid-template-columns: 1fr; }
+    textarea { height: 170px; }
+  }
 </style>
 </head>
 <body>
 <div class="container">
-  <h1>文章配图按序替换</h1>
-  <div class="sub">把文章 HTML 里按出现顺序排列的 &lt;picture&gt; 配图，替换成你提供的图片链接（严格按提供顺序，不重排）</div>
+  <h1>Picture Swap</h1>
 
-  <div class="grid2">
-    <section class="card">
-      <div class="field-head">
-        <span class="field-no">1</span><span>文章 HTML 片段</span>
-        <span class="field-sub">含 &lt;picture&gt; 的原文，保留正文与 alt</span>
-        <span class="field-count" id="picCount">0 处配图</span>
-      </div>
-      <textarea id="htmlInput" oninput="onHtmlInput()" placeholder="粘贴含 <picture> 的文章 HTML 片段…"></textarea>
+  <div class="card cols">
+    <section class="col html">
+      <div class="head"><span class="dot"></span><span>HTML</span><span class="count" id="picCount"></span></div>
+      <textarea id="htmlInput" onclick="autoPaste(this)" placeholder="&lt;picture&gt;...&lt;/picture&gt;" spellcheck="false"></textarea>
+      <div class="meta"><span class="tip" id="htmlTip">click to paste</span></div>
     </section>
 
-    <section class="card">
-      <div class="field-head">
-        <span class="field-no">2</span><span>对应图片链接</span>
-        <span class="field-sub">按 1、2、3… 顺序贴，jpg + webp 紧邻成组</span>
-        <span class="field-count" id="linkCount">0 组</span>
+    <section class="col links">
+      <div class="head"><span class="dot"></span><span>Links</span><span class="count" id="linkCount"></span></div>
+      <textarea id="linkInput" onclick="autoPaste(this)" placeholder="...-1.jpg&#10;...-1.webp" spellcheck="false"></textarea>
+      <div class="meta">
+        <label><input type="checkbox" id="syncSize" checked> Sync size</label>
+        <label><input type="checkbox" id="dropComment"> Drop note</label>
+        <span class="tip" id="linkTip">click to paste</span>
       </div>
-      <textarea id="linkInput" oninput="onLinkInput()" placeholder="https://edimakor.hitpaw.de/images/.../how-to-create-new-year-video-1.jpg?w=800&amp;h=538&#10;https://edimakor.hitpaw.de/images/.../how-to-create-new-year-video-1.webp?w=800&amp;h=538"></textarea>
-      <div class="opts">
-        <label><input type="checkbox" id="syncSize" checked> 按链接 ?w=&amp;h= 同步 width / height</label>
-        <label><input type="checkbox" id="dropComment"> 同时移除「英文配图，待替换为本语种图片」注释</label>
-      </div>
+    </section>
+
+    <section class="col result">
+      <div class="head"><span class="dot"></span><span>Result</span><span class="count ok" id="status"></span></div>
+      <textarea id="out" readonly placeholder="ready" spellcheck="false"></textarea>
+      <div class="meta"><span class="copied" id="copied"></span></div>
     </section>
   </div>
 
-  <section class="card">
-    <div class="bar" style="margin-top:0">
-      <button class="btn-primary" onclick="doSwap()">按顺序替换</button>
-      <button class="btn-secondary" onclick="clearAll()">清空</button>
-      <button class="btn-secondary" onclick="copyOut()">复制结果</button>
-      <button class="btn-secondary" onclick="downloadOut()">下载 .html</button>
-      <span class="status" id="status"></span>
+  <section class="card preview">
+    <div class="preview-head" onclick="togglePreview()">
+      <span class="arrow" id="arrow">▾</span><span class="dot"></span><span>Preview</span>
+      <span class="count" id="previewCount"></span>
+      <span class="warn" id="warn"></span>
     </div>
-    <div id="warnBox"></div>
-    <div id="tableWrap"></div>
-  </section>
-
-  <section class="card">
-    <div class="field-head"><span>替换后的 HTML</span><span class="field-sub">可直接编辑后再复制</span></div>
-    <textarea id="out" readonly placeholder="点「按顺序替换」后显示结果…"></textarea>
-    <div class="hint">只改 &lt;source&gt; 的 data-srcset 与 &lt;img&gt; 的 data-src；loading.svg 懒加载占位、alt、正文与换行都保持原样。</div>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty">0 images</div>
   </section>
 </div>
 
 <script>
   const $ = id => document.getElementById(id);
-  const esc = s => String(s == null ? '' : s)
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  let down = null;
+  let previewOpen = true;
 
   function extractUrls(text) {
     return String(text || '').match(/https?:\/\/[^\s"'<>\u0000-\u001f]+/g) || [];
@@ -150,7 +180,6 @@
     return { base, ext };
   }
 
-  // 按提供顺序把紧邻的同基础名 jpg/webp 归为一组
   function groupLinks(raw) {
     const urls = extractUrls(raw);
     const groups = [];
@@ -158,10 +187,9 @@
       const { base, ext } = baseAndExt(url);
       const prev = groups[groups.length - 1];
       let g = (prev && prev.base === base) ? prev : null;
-      if (!g) { g = { base, jpg: '', webp: '', other: '' }; groups.push(g); }
+      if (!g) { g = { base, jpg: '', webp: '' }; groups.push(g); }
       if (ext === 'webp') g.webp = url;
       else if (['jpg', 'jpeg', 'png', 'gif', 'avif'].includes(ext)) g.jpg = url;
-      else g.other = url;
     });
     return groups;
   }
@@ -176,42 +204,30 @@
 
   function replaceAttr(tag, attr, val) {
     const re = new RegExp('(\\b' + attr + '\\s*=\\s*")([^"]*)(")', 'i');
-    if (!re.test(tag)) return tag;
-    return tag.replace(re, (m, p1, p2, p3) => p1 + val + p3);
+    return re.test(tag) ? tag.replace(re, (m, p1, p2, p3) => p1 + val + p3) : tag;
   }
 
   function hasAttr(tag, attr) {
     return new RegExp('\\b' + attr + '\\s*=', 'i').test(tag);
   }
 
-  function replaceOnePicture(block, group, idx, opt) {
+  function replaceOnePicture(block, group, opt) {
     let out = block;
     const notes = [];
-
-    // <source>：替换 data-srcset（没有则 srcset）为 webp
     if (group.webp) {
       out = out.replace(/<source\b[^>]*>/gi, tag => {
-        let t = tag;
-        if (hasAttr(t, 'data-srcset')) t = replaceAttr(t, 'data-srcset', group.webp);
-        else if (hasAttr(t, 'srcset')) t = replaceAttr(t, 'srcset', group.webp);
-        else t = t.replace(/\/?>$/, ' data-srcset="' + group.webp + '">');
-        return t;
+        if (hasAttr(tag, 'data-srcset')) return replaceAttr(tag, 'data-srcset', group.webp);
+        if (hasAttr(tag, 'srcset')) return replaceAttr(tag, 'srcset', group.webp);
+        return tag.replace(/\/?>$/, ' data-srcset="' + group.webp + '">');
       });
-    } else {
-      notes.push('缺 webp，source 保留原值');
-    }
+    } else notes.push('no webp');
 
-    // <img>：替换 data-src（没有则 src，但不动 loading.svg 占位）为 jpg
     if (group.jpg) {
       out = out.replace(/<img\b[^>]*>/gi, tag => {
         let t = tag;
         if (hasAttr(t, 'data-src')) t = replaceAttr(t, 'data-src', group.jpg);
-        else {
-          const m = t.match(/\bsrc\s*=\s*"([^"]*)"/i);
-          if (m && /loading\.svg/i.test(m[1])) t = replaceAttr(t, 'src', group.jpg);
-          else if (m) t = replaceAttr(t, 'src', group.jpg);
-          else t = t.replace(/\/?>$/, ' data-src="' + group.jpg + '">');
-        }
+        else if (/\bsrc\s*=\s*"[^"]*"/i.test(t)) t = replaceAttr(t, 'src', group.jpg);
+        else t = t.replace(/\/?>$/, ' data-src="' + group.jpg + '">');
         const d = dimsFromUrl(group.jpg) || dimsFromUrl(group.webp);
         if (opt.syncSize && d) {
           if (hasAttr(t, 'width')) t = replaceAttr(t, 'width', d.w);
@@ -219,10 +235,7 @@
         }
         return t;
       });
-    } else {
-      notes.push('缺 jpg，img 保留原值');
-    }
-
+    } else notes.push('no jpg');
     return { html: out, notes };
   }
 
@@ -234,15 +247,11 @@
       const g = groups[i];
       const idx = i++;
       if (!g) {
-        records.push({ idx, oldName: oldNameOf(block), jpg: '', webp: '', status: 'no-link', notes: ['无对应链接组'] });
+        records.push({ idx, jpg: '', webp: '', notes: ['no link'] });
         return block;
       }
-      const r = replaceOnePicture(block, g, idx, opt);
-      records.push({
-        idx, oldName: oldNameOf(block), jpg: g.jpg, webp: g.webp,
-        status: r.notes.length ? (g.jpg || g.webp ? 'partial' : 'no-link') : 'ok',
-        notes: r.notes
-      });
+      const r = replaceOnePicture(block, g, opt);
+      records.push({ idx, jpg: g.jpg, webp: g.webp, notes: r.notes });
       return r.html;
     });
     if (opt.dropComment) {
@@ -251,99 +260,135 @@
     return { result, groups, records, pictureCount: i };
   }
 
-  function oldNameOf(block) {
-    const m = block.match(/data-srcset\s*=\s*"([^"]+)"/i) || block.match(/data-src\s*=\s*"([^"]+)"/i);
-    if (!m) return '—';
-    const clean = m[1].split(/[?#]/)[0];
+  function shortName(url) {
+    if (!url) return '—';
+    const clean = url.split(/[?#]/)[0];
     return clean.slice(clean.lastIndexOf('/') + 1) || '—';
   }
 
-  function onHtmlInput() {
-    const n = (String($('htmlInput').value).match(/<picture\b/gi) || []).length;
-    $('picCount').textContent = `${n} 处配图`;
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
 
-  function onLinkInput() {
-    $('linkCount').textContent = `${groupLinks($('linkInput').value).length} 组`;
+  function saveOpt() {
+    try {
+      localStorage.setItem('ps_html', $('htmlInput').value);
+      localStorage.setItem('ps_links', $('linkInput').value);
+      localStorage.setItem('ps_sync', $('syncSize').checked ? '1' : '0');
+      localStorage.setItem('ps_drop', $('dropComment').checked ? '1' : '0');
+    } catch {}
   }
 
-  function setStatus(msg, cls) {
-    $('status').textContent = msg;
-    $('status').className = 'status' + (cls ? ' ' + cls : '');
+  let timer = null;
+  function schedule() {
+    clearTimeout(timer);
+    timer = setTimeout(swapNow, 120);
   }
 
-  function doSwap() {
+  async function autoPaste(el) {
+    if (el.value.trim()) return;
+    try {
+      const txt = await navigator.clipboard.readText();
+      if (txt) {
+        el.value = txt;
+        swapNow();
+      }
+    } catch {
+      const tip = el.id === 'htmlInput' ? $('htmlTip') : $('linkTip');
+      tip.textContent = 'Ctrl + V';
+    }
+  }
+
+  function swapNow() {
     const html = $('htmlInput').value;
     const links = $('linkInput').value;
-    const opt = { syncSize: $('syncSize').checked, dropComment: $('dropComment').checked };
-    const picCount = (String(html).match(/<picture\b/gi) || []).length;
-    if (!picCount) { setStatus('未检测到 <picture> 配图', 'err'); $('out').value = ''; return; }
+    const picN = (String(html).match(/<picture\b/gi) || []).length;
     const groups = groupLinks(links);
-    if (!groups.length) { setStatus('未检测到有效图片链接', 'err'); $('out').value = ''; return; }
-
+    $('picCount').textContent = picN ? picN + ' pics' : '';
+    $('linkCount').textContent = groups.length ? groups.length + ' groups' : '';
+    if (!picN || !groups.length) {
+      $('out').value = '';
+      $('status').textContent = '';
+      renderPreview([], '');
+      saveOpt();
+      return;
+    }
+    const opt = { syncSize: $('syncSize').checked, dropComment: $('dropComment').checked };
     const { result, records } = swapHtml(html, links, opt);
     $('out').value = result;
-    const ok = records.filter(r => r.status === 'ok').length;
-    const partial = records.filter(r => r.status === 'partial').length;
-    const noLink = records.filter(r => r.status === 'no-link').length;
+    saveOpt();
 
-    let msg = `已替换 ${ok} / ${picCount} 处`;
-    if (partial) msg += ` · ${partial} 处部分替换`;
-    if (noLink) msg += ` · ${noLink} 处无链接`;
-    setStatus(msg, noLink ? 'err' : (partial ? '' : 'ok'));
-
-    // 警告
+    const ok = records.filter(r => !r.notes.length).length;
+    $('status').textContent = ok + ' / ' + picN;
+    $('status').className = 'count ' + (ok === picN ? 'ok' : '');
     const warns = [];
-    if (groups.length > picCount) warns.push(`链接有 ${groups.length} 组，但片段只有 ${picCount} 处 &lt;picture&gt;，多出的 ${groups.length - picCount} 组未使用。`);
-    if (noLink) warns.push(`有 ${noLink} 处 &lt;picture&gt; 没有对应链接组，已保留原图。`);
-    const noWebp = groups.filter(g => !g.webp).length;
-    const noJpg = groups.filter(g => !g.jpg).length;
-    if (noWebp) warns.push(`有 ${noWebp} 组缺少 .webp 链接，对应 data-srcset 未替换。`);
-    if (noJpg) warns.push(`有 ${noJpg} 组缺少 .jpg/.png 链接，对应 data-src 未替换。`);
-    $('warnBox').innerHTML = warns.length
-      ? '<div class="warn-box">' + warns.join('<br>') + '</div>' : '';
+    if (groups.length > picN) warns.push('+' + (groups.length - picN) + ' unused');
+    if (ok < picN) warns.push((picN - ok) + ' incomplete');
+    renderPreview(records, warns.join(' · '));
+  }
 
-    // 对照表
-    let t = '<table class="match-table"><thead><tr><th style="width:46px">顺序</th><th style="width:230px">原图文件名</th><th>新 jpg（data-src）</th><th>新 webp（data-srcset）</th><th style="width:130px">状态</th></tr></thead><tbody>';
-    records.forEach(r => {
-      const n = String(r.idx + 1).padStart(2, '0');
-      const pill = r.status === 'ok'
-        ? '<span class="pill ok">已替换</span>'
-        : (r.status === 'partial' ? '<span class="pill warn">部分替换</span>' : '<span class="pill err">未替换</span>');
-      t += `<tr><td>${n}</td><td class="mono">${esc(r.oldName)}</td><td class="mono">${esc(r.jpg || '—')}</td><td class="mono">${esc(r.webp || '—')}</td><td>${pill}${r.notes.length ? '<div style="font-size:11px;color:#958a9d;margin-top:2px">' + esc(r.notes.join('；')) + '</div>' : ''}</td></tr>`;
+  function renderPreview(records, warn) {
+    const grid = $('grid');
+    grid.innerHTML = '';
+    $('warn').textContent = warn || '';
+    $('previewCount').textContent = records.length ? records.length + ' images' : '';
+    $('empty').hidden = records.length > 0;
+    if (!records.length) { $('empty').textContent = '0 images'; return; }
+    records.forEach((r, i) => {
+      const url = r.jpg || r.webp;
+      const name = shortName(url);
+      const d = document.createElement('div');
+      d.className = 'thumb';
+      d.innerHTML = '<span class="no">' + String(i + 1).padStart(2, '0') + '</span>'
+        + (url ? '<img loading="lazy" src="' + esc(url) + '" alt="' + esc(name) + '">' : '')
+        + '<div class="fail"' + (url ? '' : ' style="display:flex"') + '>—</div>'
+        + '<div class="name">' + esc(name) + '</div>';
+      const img = d.querySelector('img');
+      if (img) {
+        img.onerror = () => { img.style.display = 'none'; d.querySelector('.fail').style.display = 'flex'; };
+        img.onclick = () => window.open(url, '_blank');
+      }
+      grid.appendChild(d);
     });
-    t += '</tbody></table>';
-    $('tableWrap').innerHTML = t;
   }
 
-  async function copyOut() {
-    if (!$('out').value) { setStatus('还没有结果可复制', 'err'); return; }
+  function togglePreview() {
+    previewOpen = !previewOpen;
+    $('grid').hidden = !previewOpen;
+    $('arrow').textContent = previewOpen ? '▾' : '▸';
+  }
+
+  const out = $('out');
+  out.addEventListener('pointerdown', e => {
+    down = { x: e.clientX, y: e.clientY, s: out.selectionStart, e: out.selectionEnd };
+  });
+  out.addEventListener('pointerup', async e => {
+    if (!down || !out.value) return;
+    const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y) > 4;
+    const selected = out.selectionStart !== out.selectionEnd || (down.s !== down.e);
+    down = null;
+    if (moved || selected) return;
     try {
-      await navigator.clipboard.writeText($('out').value);
-      setStatus('已复制替换后的 HTML', 'ok');
-    } catch { alert('复制失败，请手动全选复制'); }
-  }
+      await navigator.clipboard.writeText(out.value);
+      $('copied').textContent = 'Copied ✓';
+      clearTimeout($('copied')._t);
+      $('copied')._t = setTimeout(() => { $('copied').textContent = ''; }, 1200);
+    } catch { $('copied').textContent = 'Copy failed'; }
+  });
 
-  function downloadOut() {
-    if (!$('out').value) { setStatus('还没有结果可下载', 'err'); return; }
-    const blob = new Blob([$('out').value], { type: 'text/html;charset=utf-8' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'article-pictures-swapped.html';
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    setStatus('已下载 .html', 'ok');
-  }
+  ['htmlInput', 'linkInput'].forEach(id => $(id).addEventListener('input', schedule));
+  $('syncSize').addEventListener('change', swapNow);
+  $('dropComment').addEventListener('change', swapNow);
 
-  function clearAll() {
-    $('htmlInput').value = '';
-    $('linkInput').value = '';
-    $('out').value = '';
-    $('warnBox').innerHTML = '';
-    $('tableWrap').innerHTML = '';
-    setStatus('');
-    onHtmlInput(); onLinkInput();
-  }
+  try {
+    $('htmlInput').value = localStorage.getItem('ps_html') || '';
+    $('linkInput').value = localStorage.getItem('ps_links') || '';
+    $('syncSize').checked = localStorage.getItem('ps_sync') !== '0';
+    $('dropComment').checked = localStorage.getItem('ps_drop') === '1';
+  } catch {}
+  swapNow();
 </script>
 </body>
 </html>
