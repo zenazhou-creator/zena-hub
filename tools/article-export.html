@@ -146,6 +146,7 @@ const X_PROMPT = [
   "- Native, idiomatic German social-media voice: punchy hook, natural rhythm, concise and engaging. Use informal 'du' unless the source clearly addresses a business audience.",
   "- Preserve tone, energy, emojis, line breaks, paragraph breaks and hashtags exactly. Keep every '#' hashtag; localize wording only if a clearly better German equivalent exists.",
   "- Keep UNCHANGED: brand, product and model names (HitPaw Edimakor, Sora 2, ChatGPT, etc.), the literal placeholder '[link]' / '[link1]' / '[link2]' (including brackets), and any pic.twitter.com media URL. Use the exact placeholder verbatim in the German post wherever a link belongs (it still counts as 23), and keep the trailing pic.twitter.com media URL verbatim; never invent, guess or fill in URLs, and do not copy the URL from the 链接 column into the post.",
+  "- Holiday / seasonal / event / campaign copy and selling points (e.g. Christmas, Black Friday, New Year, Easter, Halloween, Back to School, sale, discount, giveaway, limited-time offer, free credits, or any date-bound promotion): BEFORE translating, ASK me to confirm whether to KEEP the original holiday/event/selling point (localized into German) or REPLACE it with a new holiday/campaign/selling point, and WAIT for my answer. Never decide, drop or substitute it on your own.",
   "- Never start any cell with '=' (not even '==' or '==='), otherwise Excel / Google Sheets will parse it as a formula and show #ERROR!.",
   "- Output ONLY the filled 德语 column. No commentary, no extra rows or columns, no reformatting of this file."
 ].join("\n");
@@ -165,6 +166,7 @@ const PROMPT = [
   "- Keep brand, product and model names (HitPaw Edimakor, Sora 2, ChatGPT, etc.) unchanged.",
   "- Use the original article URL from [URL] verbatim when a link is needed (it still counts as 23); never invent, guess or alter URLs. [COVER] is only reference for the visual, not required inside the post.",
   "- Keep all template markers [H1] / [TITLE] / [DESCRIPTION] / [COVER] / [URL] in Column A unchanged. Do not translate, clean or rewrite Column A.",
+  "- Holiday / seasonal / event / campaign copy and selling points (e.g. Christmas, Black Friday, New Year, Easter, Halloween, Back to School, sale, discount, giveaway, limited-time offer, free credits, or any date-bound promotion): BEFORE writing the post, ASK me to confirm whether to KEEP the original holiday/event/selling point or REPLACE it with a new holiday/campaign/selling point appropriate for the target market, and WAIT for my answer. Never decide, drop or substitute it on your own.",
   "- Never start any cell with '=' (not even '==' or '==='), otherwise Excel / Google Sheets will parse it as a formula and show #ERROR!.",
   "- Output ONLY the filled Column B. No commentary, no extra rows or columns, no reformatting of this file."
 ].join("\n");
@@ -290,7 +292,7 @@ function buildXlsx(){
   const sheetRows = rows.map((r,idx) => {
     const n = idx + 1;
     const style = r.prompt ? 1 : (r.head ? 2 : 3);
-    const height = r.prompt ? ' ht="220" customHeight="1"' : (r.head ? ' ht="24" customHeight="1"' : "");
+    const height = r.prompt ? ' ht="260" customHeight="1"' : (r.head ? ' ht="24" customHeight="1"' : "");
     const vals = r.prompt ? [...r.cells, ...Array(ncols - r.cells.length).fill("")] : r.cells;
     const cells = vals.map((v,ci) => {
       const ref = letters[ci] + n;
