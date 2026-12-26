@@ -14,7 +14,7 @@
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     background: #f7f5fa;
-    padding-top: 90px;
+    padding-top: 92px;
     color: #332d3d;
   }
 
@@ -54,8 +54,9 @@
   .nav-title-wrap {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     margin-bottom: 8px;
+    flex-wrap: wrap;
   }
 
   .nav-title {
@@ -64,9 +65,25 @@
     font-weight: 600;
   }
 
+  .nav-progress {
+    font-size: 12px;
+    color: #8a7c95;
+    background: #f6f2fa;
+    padding: 3px 9px;
+    border-radius: 12px;
+  }
+
+  .nav-actions {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
   .nav-btn {
     font-size: 12px;
-    padding: 3px 8px;
+    padding: 3px 9px;
     border-radius: 5px;
     border: 1px solid #d9c9e8;
     background: #f7f2fc;
@@ -81,16 +98,29 @@
     color: #fff;
   }
 
+  .nav-btn:disabled {
+    opacity: 0.42;
+    cursor: default;
+  }
+
+  .nav-btn:disabled:hover {
+    background: #f7f2fc;
+    border-color: #d9c9e8;
+    color: #76529a;
+  }
+
   .nav-chip-wrap {
     display: flex;
-    gap: 8px;
+    gap: 7px;
     flex-wrap: wrap;
+    align-items: center;
   }
 
   .nav-chip {
     padding: 4px 10px;
     background: #f3edf8;
     color: #76529a;
+    border: 1px solid transparent;
     border-radius: 16px;
     font-size: 12px;
     cursor: pointer;
@@ -103,6 +133,40 @@
     color: #fff;
   }
 
+  .nav-chip.seen {
+    background: #faf9fb;
+    border-color: #e9e3ee;
+    color: #9c92a5;
+  }
+
+  .nav-chip.seen:hover {
+    background: #e9e0f2;
+    color: #69488b;
+  }
+
+  .nav-chip.active {
+    background: #ede3f7;
+    border-color: #76529a;
+    color: #654385;
+    font-weight: 600;
+  }
+
+  .nav-chip.active:hover {
+    background: #76529a;
+    color: #fff;
+  }
+
+  .nav-chip .chip-no {
+    font-weight: 600;
+    margin-right: 4px;
+    opacity: 0.75;
+  }
+
+  .nav-chip .chip-done {
+    margin-left: 4px;
+    font-size: 11px;
+  }
+
   /* 控制区域 */
   .input-box {
     background: #fff;
@@ -111,6 +175,51 @@
     border: 1px solid #eee8f3;
     box-shadow: 0 3px 14px rgba(76, 54, 96, 0.06);
     margin-bottom: 20px;
+  }
+
+  .input-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+
+  .input-head h1 {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 4px;
+    color: #40324f;
+  }
+
+  .input-sub {
+    font-size: 12px;
+    color: #958a9d;
+  }
+
+  .stats {
+    font-size: 12px;
+    color: #76529a;
+    background: #f5eff9;
+    border: 1px solid #e7dcf0;
+    margin-left: auto;
+    padding: 5px 11px;
+    border-radius: 14px;
+    white-space: nowrap;
+  }
+
+  .input-foot {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+  }
+
+  .input-hint {
+    font-size: 12px;
+    color: #958a9d;
+    margin-left: auto;
   }
 
   textarea#urlInput {
@@ -191,12 +300,6 @@
     color: #fff;
   }
 
-  .stats {
-    font-size: 13px;
-    color: #958a9d;
-    margin-left: auto;
-  }
-
   /* 分组卡片 */
   .group-card {
     background: #fff;
@@ -223,12 +326,85 @@
     font-size: 14px;
     word-break: break-all;
     cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 1;
+    min-width: 220px;
+  }
+
+  .group-no {
+    font-size: 11px;
+    color: #76529a;
+    background: #f3edf8;
+    border-radius: 4px;
+    padding: 2px 6px;
+    flex-shrink: 0;
+  }
+
+  .group-pos {
+    font-size: 12px;
+    color: #958a9d;
+    margin-left: auto;
+    white-space: nowrap;
+  }
+
+  .group-badge {
+    font-size: 11px;
+    color: #628a6b;
+    background: #eef7f0;
+    border: 1px solid #d9ebdd;
+    border-radius: 4px;
+    padding: 2px 6px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .group-badge.copied {
+    color: #76529a;
+    background: #f3edf8;
+    border-color: #e3d5ee;
+  }
+
+  .group-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
   }
 
   .toggle-icon {
-    margin-right: 6px;
+    margin-right: 2px;
     user-select: none;
     color: #76529a;
+  }
+
+  .sticky-copy {
+    position: sticky;
+    bottom: 0;
+    z-index: 8;
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 10px 12px;
+    background: #fff;
+    border: 1px solid #e3d7ee;
+    border-radius: 8px;
+    box-shadow: 0 -2px 10px rgba(76, 54, 96, 0.08);
+  }
+
+  .sticky-copy .sticky-info {
+    font-size: 12px;
+    color: #8a7c95;
+  }
+
+  .sticky-copy .sticky-feedback {
+    font-size: 12px;
+    color: #628a6b;
+    margin-left: auto;
+    min-height: 16px;
   }
 
   /* 本组链接区域 */
@@ -362,23 +538,33 @@
   <div class="nav-inner">
     <div class="nav-title-wrap">
       <div class="nav-title">分组导航</div>
-      <button class="nav-btn" onclick="expandAll()">全部展开</button>
-      <button class="nav-btn" onclick="foldAll()">全部折叠</button>
+      <div class="nav-progress" id="navProgress"></div>
+      <div class="nav-actions">
+        <button class="nav-btn" id="prevGroupBtn" onclick="stepGroup(-1)">← 上一组</button>
+        <button class="nav-btn" id="nextGroupBtn" onclick="stepGroup(1)">下一组 →</button>
+        <button class="nav-btn" onclick="expandAll()">全部展开</button>
+        <button class="nav-btn" onclick="foldAll()">全部折叠</button>
+      </div>
     </div>
     <div class="nav-chip-wrap" id="chipWrap"></div>
   </div>
 </div>
 
 <div class="container">
-  <h1>图片工具 预览+分组</h1>
-  
   <div class="input-box">
-    <textarea id="urlInput" placeholder="在此粘贴你的图片链接（支持多行、空格或逗号分隔）&#10;示例命名：&#10;ai-photo-prompts-for-brother-and-sister-1.jpg&#10;ai-photo-prompts-for-brother-and-sister-1.webp"></textarea>
-    <div class="btn-group">
+    <div class="input-head">
+      <div>
+        <h1>图片工具 预览+分组</h1>
+        <div class="input-sub">按输入 URL 顺序自动分组，组号 01、02、03… 与粘贴顺序一致</div>
+      </div>
+      <span class="stats" id="statsText">暂无图片</span>
+    </div>
+    <textarea id="urlInput" oninput="updateInputHint()" placeholder="在此粘贴你的图片链接（支持多行、空格或逗号分隔）&#10;示例命名：&#10;ai-photo-prompts-for-brother-and-sister-1.jpg&#10;ai-photo-prompts-for-brother-and-sister-1.webp"></textarea>
+    <div class="input-foot">
       <button class="btn-primary" onclick="renderImages()">生成分组预览</button>
       <button class="btn-secondary" onclick="clearAll()">清空输入</button>
-      <button class="btn-copy" onclick="copyAllLinks()">复制全部链接</button>
-      <span class="stats" id="statsText">暂无图片</span>
+      <button class="btn-secondary" onclick="copyAllLinks()">复制全部链接</button>
+      <span class="input-hint" id="inputHint">支持多行、空格或逗号分隔 · 需以 http:// 或 https:// 开头</span>
     </div>
   </div>
 
@@ -387,90 +573,216 @@
 
 <script>
   let allUrlList = [];
-  const groupIdMap = new Map();
+  let groupIdMap = new Map();
+  let groupList = [];
+  let activeIdx = 0;
+  let navExpanded = false;
+  let groupState = { seen: [], copied: [] };
+  let stateKey = "";
+  const NAV_FOLD_LIMIT = 8;
+  const STATE_PREFIX = "imggroup_state_";
 
-  function renderImages() {
-    const rawText = document.getElementById('urlInput').value;
-    const groupWrap = document.getElementById('groupWrap');
-    const statsText = document.getElementById('statsText');
-    const navWrap = document.getElementById('navWrap');
-    const chipWrap = document.getElementById('chipWrap');
-    
-    const urls = rawText
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+
+  function parseUrls(rawText) {
+    return String(rawText || "")
       .split(/[\n,\s]+/)
       .map(url => url.trim())
       .filter(url => url.length > 0 && (url.startsWith('http://') || url.startsWith('https://')));
+  }
+
+  function updateInputHint() {
+    const n = parseUrls($('urlInput').value).length;
+    $('inputHint').textContent = n
+      ? `已识别 ${n} 个链接 · 点「生成分组预览」按输入顺序分组`
+      : '支持多行、空格或逗号分隔 · 需以 http:// 或 https:// 开头';
+  }
+
+  function makeFingerprint(urls) {
+    const s = urls.join("\n");
+    let h = 2166136261;
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return (h >>> 0).toString(36) + "-" + urls.length;
+  }
+
+  function loadState() {
+    try {
+      const o = JSON.parse(localStorage.getItem(STATE_PREFIX + stateKey) || "null");
+      groupState = {
+        seen: Array.isArray(o && o.seen) ? o.seen : [],
+        copied: Array.isArray(o && o.copied) ? o.copied : []
+      };
+    } catch { groupState = { seen: [], copied: [] }; }
+  }
+
+  function saveState() {
+    try { localStorage.setItem(STATE_PREFIX + stateKey, JSON.stringify(groupState)); } catch {}
+  }
+
+  const isSeen = name => groupState.seen.includes(name);
+  const isCopied = name => groupState.copied.includes(name);
+
+  function markSeen(name) {
+    if (!isSeen(name)) { groupState.seen.push(name); saveState(); renderNav(); }
+  }
+
+  function markCopied(name) {
+    let changed = false;
+    if (!isSeen(name)) { groupState.seen.push(name); changed = true; }
+    if (!isCopied(name)) { groupState.copied.push(name); changed = true; }
+    if (changed) { saveState(); renderNav(); }
+  }
+
+  function syncNavOffset() {
+    const nav = $('navWrap');
+    if (nav.style.display === 'none' || !nav.style.display) {
+      document.body.style.paddingTop = '92px';
+      return;
+    }
+    const h = nav.offsetHeight + 14;
+    document.body.style.paddingTop = h + 'px';
+    document.querySelectorAll('.group-card').forEach(c => c.style.scrollMarginTop = (h + 6) + 'px');
+  }
+  window.addEventListener('resize', syncNavOffset);
+
+  function renderNav() {
+    const chipWrap = $('chipWrap');
+    chipWrap.innerHTML = '';
+    const total = groupList.length;
+    const showAll = navExpanded || total <= NAV_FOLD_LIMIT;
+    let shown = [];
+    if (showAll) {
+      shown = groupList.map((_, i) => i);
+    } else {
+      const set = new Set();
+      for (let i = 0; i < NAV_FOLD_LIMIT - 1; i++) set.add(i);
+      set.add(activeIdx);
+      shown = [...set].sort((a, b) => a - b);
+    }
+    groupList.forEach((g, i) => {
+      if (!shown.includes(i)) return;
+      const chip = document.createElement('span');
+      chip.className = 'nav-chip' + (i === activeIdx ? ' active' : (isSeen(g.name) ? ' seen' : ''));
+      const done = isCopied(g.name) ? '✓' : (isSeen(g.name) ? '·' : '');
+      const label = g.name.length > 18 ? g.name.slice(0, 18) + '…' : g.name;
+      chip.innerHTML = `<span class="chip-no">${String(i + 1).padStart(2, '0')}</span>${esc(label)} (${g.urls.length})<span class="chip-done">${done}</span>`;
+      chip.title = `${String(i + 1).padStart(2, '0')} ${g.name}（${g.urls.length} 张）`;
+      chip.onclick = () => openGroup(i);
+      chipWrap.appendChild(chip);
+    });
+    if (!showAll) {
+      const more = document.createElement('span');
+      more.className = 'nav-chip';
+      more.style.background = '#ede3f7';
+      more.textContent = `展开其余 ${total - shown.length} 组`;
+      more.onclick = () => { navExpanded = true; renderNav(); };
+      chipWrap.appendChild(more);
+    } else if (total > NAV_FOLD_LIMIT) {
+      const less = document.createElement('span');
+      less.className = 'nav-chip';
+      less.style.background = '#ede3f7';
+      less.textContent = '收起导航';
+      less.onclick = () => { navExpanded = false; renderNav(); };
+      chipWrap.appendChild(less);
+    }
+    updateProgress();
+    syncNavOffset();
+  }
+
+  function updateProgress() {
+    const total = groupList.length;
+    const seen = groupList.filter(g => isSeen(g.name)).length;
+    const copied = groupList.filter(g => isCopied(g.name)).length;
+    $('navProgress').textContent = `已看 ${seen} / ${total} · 已复制 ${copied}`;
+    $('prevGroupBtn').disabled = activeIdx <= 0;
+    $('nextGroupBtn').disabled = activeIdx >= total - 1;
+    document.querySelectorAll('.group-badge').forEach(b => {
+      const g = groupList.find(x => x.gid === b.dataset.gid);
+      if (!g) return;
+      if (isCopied(g.name)) {
+        b.hidden = false; b.textContent = '✓ 已复制'; b.className = 'group-badge copied';
+      } else if (isSeen(g.name)) {
+        b.hidden = false; b.textContent = '✓ 已查看'; b.className = 'group-badge';
+      } else {
+        b.hidden = true;
+      }
+    });
+  }
+
+  function renderImages() {
+    const urls = parseUrls($('urlInput').value);
+    const groupWrap = $('groupWrap');
+    const statsText = $('statsText');
+    const navWrap = $('navWrap');
+    const chipWrap = $('chipWrap');
 
     allUrlList = [...urls];
     groupWrap.innerHTML = '';
     chipWrap.innerHTML = '';
     groupIdMap.clear();
+    groupList = [];
+    activeIdx = 0;
+    navExpanded = false;
+    stateKey = makeFingerprint(urls);
+    loadState();
 
     if (urls.length === 0) {
       statsText.textContent = '未检测到有效网址 (需以 http:// 或 https:// 开头)';
       navWrap.style.display = 'none';
+      syncNavOffset();
       return;
     }
-    statsText.textContent = `共提取到 ${urls.length} 个链接`;
+    statsText.textContent = `共 ${urls.length} 条链接`;
 
-    // ========== 核心：自动分组正则 ==========
+    // 按输入 URL 首次出现顺序建立分组（不按名称/数量重排）
     const groupMap = new Map();
     urls.forEach(url => {
       const fileName = getFileNameFromUrl(url);
       const match = fileName.match(/^(.+?)(-\d+)?\.(jpg|jpeg|png|webp|gif|avif)$/i);
-      let groupKey;
-      if(match){
-        groupKey = match[1];
-      }else{
-        groupKey = fileName;
-      }
-      if(!groupMap.has(groupKey)) groupMap.set(groupKey, []);
+      const groupKey = match ? match[1] : fileName;
+      if (!groupMap.has(groupKey)) groupMap.set(groupKey, []);
       groupMap.get(groupKey).push(url);
     });
 
-    // 生成导航标签
-    let idxNav = 0;
-    groupMap.forEach((arr,gName)=>{
-      const gid = `g-${idxNav++}`;
+    groupMap.forEach((arr, gName) => {
+      const gid = `g-${groupList.length}`;
       groupIdMap.set(gName, gid);
-      const chip = document.createElement('span');
-      chip.className = 'nav-chip';
-      chip.textContent = `${gName} (${arr.length})`;
-      chip.onclick = ()=>{
-        // 点击导航：其余全部折叠，当前分组展开并滚动
-        foldAll();
-        const targetCard = document.getElementById(gid);
-        targetCard.classList.remove('group-folded');
-        targetCard.querySelector('.toggle-icon').textContent = '▼';
-        targetCard.scrollIntoView({behavior:'smooth'});
-      };
-      chipWrap.appendChild(chip);
-    })
+      groupList.push({ name: gName, gid, urls: arr });
+    });
+
     navWrap.style.display = 'block';
 
     // 渲染每个分组卡片，默认折叠
-    let idxCard = 0;
-    groupMap.forEach((groupUrlArr, groupName)=>{
-      const gid = `g-${idxCard++}`;
+    groupList.forEach((g, i) => {
+      const { name: groupName, gid, urls: groupUrlArr } = g;
       const card = document.createElement('div');
       card.className = 'group-card group-folded';
       card.id = gid;
+      card.dataset.group = groupName;
       const linkTextRaw = groupUrlArr.join('\n');
 
       card.innerHTML = `
         <div class="group-header">
-          <div class="group-title" onclick="toggleGroup(this)">
+          <div class="group-title" onclick="toggleGroup(this)" data-gid="${gid}">
             <span class="toggle-icon">▶</span>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2c3e50" stroke-width="2" style="vertical-align:middle;margin-right:6px;">
+            <span class="group-no">${String(i + 1).padStart(2, '0')}</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2c3e50" stroke-width="2" style="vertical-align:middle;flex-shrink:0;">
               <path d="M3 7v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-6l-2-2H5a2 2 0 0 0-2 2z"></path>
             </svg>
-            分组：${groupName}（${groupUrlArr.length}张）
+            分组：${esc(groupName)}（${groupUrlArr.length}张）
+            <span class="group-badge" data-badge="${gid}" hidden></span>
           </div>
-          <button class="btn-copy" onclick="copyGroupLinks(this)">复制本组链接</button>
+          <div class="group-header-actions">
+            <span class="group-pos">第 ${i + 1} / ${groupList.length} 组</span>
+            <button class="btn-copy" onclick="copyGroupLinks(this)">复制本组链接</button>
+          </div>
         </div>
         <div class="group-body">
           <div class="group-link-block">
-            <pre class="group-link-pre">${linkTextRaw}</pre>
+            <pre class="group-link-pre">${esc(linkTextRaw)}</pre>
           </div>
           <div class="table-container">
             <table>
@@ -486,76 +798,125 @@
               <tbody></tbody>
             </table>
           </div>
+          <div class="sticky-copy">
+            <span class="sticky-info">本组 ${groupUrlArr.length} 条链接 · 第 ${i + 1} / ${groupList.length} 组</span>
+            <button class="btn-secondary" onclick="copyGroupLinks(this)">复制本组链接</button>
+            <button class="btn-secondary" onclick="copyAllLinks()">复制全部链接</button>
+            <span class="sticky-feedback" data-feedback="${gid}"></span>
+          </div>
         </div>
       `;
       groupWrap.appendChild(card);
       const tbody = card.querySelector('tbody');
 
-      groupUrlArr.forEach((url, idx)=>{
+      groupUrlArr.forEach((url, idx) => {
         const fileName = getFileNameFromUrl(url);
         const ext = getExtensionFromUrl(url);
         const tr = document.createElement('tr');
         tr.innerHTML = `
           <td>#${idx + 1}</td>
           <td>
-            <img src="${url}" class="preview-img" alt="加载中..." onerror="handleImageError(this)" loading="lazy" onclick="window.open('${url}', '_blank')">
+            <img src="${esc(url)}" class="preview-img" alt="加载中..." onerror="handleImageError(this)" loading="lazy" onclick="window.open('${url.replace(/'/g, "\\'")}', '_blank')">
           </td>
           <td>
-            <span class="url-text clickable-text" onclick="copyText('${url.replace(/'/g, "\\'")}', this)" title="单击复制完整链接">${url}</span>
+            <span class="url-text clickable-text" onclick="copyText('${url.replace(/'/g, "\\'")}', this, '${gid}')" title="单击复制完整链接">${esc(url)}</span>
           </td>
           <td>
-            <span class="filename clickable-text" onclick="copyText('${fileName.replace(/'/g, "\\'")}', this)" title="单击复制文件名">${fileName}</span>
+            <span class="filename clickable-text" onclick="copyText('${fileName.replace(/'/g, "\\'")}', this, '${gid}')" title="单击复制文件名">${esc(fileName)}</span>
           </td>
           <td>
-            <span class="meta-tag" id="meta-${groupName}-${idx}">检测中...</span>
+            <span class="meta-tag" id="meta-${gid}-${idx}">检测中...</span>
           </td>
         `;
         tbody.appendChild(tr);
-        fetchImageMeta(url, `${groupName}-${idx}`, ext);
-      })
-    })
+        fetchImageMeta(url, `${gid}-${idx}`, ext);
+      });
+    });
+
+    renderNav();
   }
 
+  function openGroup(i) {
+    if (i < 0 || i >= groupList.length) return;
+    activeIdx = i;
+    foldAll(false);
+    const g = groupList[i];
+    const card = document.getElementById(g.gid);
+    if (!card) return;
+    card.classList.remove('group-folded');
+    card.querySelector('.toggle-icon').textContent = '▼';
+    markSeen(g.name);
+    renderNav();
+    card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function stepGroup(delta) { openGroup(activeIdx + delta); }
+
   // 单个分组展开/折叠
-  function toggleGroup(el){
+  function toggleGroup(el) {
     const card = el.closest('.group-card');
     const icon = el.querySelector('.toggle-icon');
-    if(card.classList.contains('group-folded')){
+    const g = groupList.find(x => x.gid === card.id);
+    if (card.classList.contains('group-folded')) {
       card.classList.remove('group-folded');
       icon.textContent = '▼';
-    }else{
+      if (g) { activeIdx = groupList.indexOf(g); markSeen(g.name); renderNav(); }
+    } else {
       card.classList.add('group-folded');
       icon.textContent = '▶';
     }
   }
-  // 全部展开
-  function expandAll(){
-    document.querySelectorAll('.group-card').forEach(card=>{
+
+  function expandAll() {
+    document.querySelectorAll('.group-card').forEach(card => {
       card.classList.remove('group-folded');
       card.querySelector('.toggle-icon').textContent = '▼';
-    })
-  }
-  // 全部折叠
-  function foldAll(){
-    document.querySelectorAll('.group-card').forEach(card=>{
-      card.classList.add('group-folded');
-      card.querySelector('.toggle-icon').textContent = '▶';
-    })
+    });
+    groupState.seen = groupList.map(g => g.name);
+    saveState();
+    renderNav();
   }
 
-  // 本组复制按钮
-  function copyGroupLinks(btnEl){
-    const preEl = btnEl.closest('.group-card').querySelector('.group-link-pre');
-    navigator.clipboard.writeText(preEl.textContent).then(()=>{
+  function foldAll(refresh = true) {
+    document.querySelectorAll('.group-card').forEach(card => {
+      card.classList.add('group-folded');
+      card.querySelector('.toggle-icon').textContent = '▶';
+    });
+    if (refresh) renderNav();
+  }
+
+  function stickyFeedback(gid, msg) {
+    const el = document.querySelector(`[data-feedback="${gid}"]`);
+    if (el) el.textContent = msg;
+  }
+
+  // 本组复制按钮（组头与底部吸顶条共用）
+  function copyGroupLinks(btnEl) {
+    const card = btnEl.closest('.group-card');
+    const preEl = card.querySelector('.group-link-pre');
+    const g = groupList.find(x => x.gid === card.id);
+    navigator.clipboard.writeText(preEl.textContent).then(() => {
       const old = btnEl.textContent;
       btnEl.textContent = '已复制!';
-      setTimeout(()=> btnEl.textContent = old,1200);
-    })
+      setTimeout(() => btnEl.textContent = old, 1200);
+      if (g) { markCopied(g.name); stickyFeedback(g.gid, '已复制本组 ✓'); }
+    }).catch(() => alert('复制失败，请手动选择复制'));
   }
+
   // 全局全部链接复制
-  function copyAllLinks(){
+  function copyAllLinks() {
+    if (!allUrlList.length) return;
     const txt = allUrlList.join('\n');
-    navigator.clipboard.writeText(txt).then(()=>alert('✅ 全部链接复制成功'));
+    navigator.clipboard.writeText(txt).then(() => {
+      groupState.seen = groupList.map(g => g.name);
+      groupState.copied = groupList.map(g => g.name);
+      saveState();
+      renderNav();
+      $('statsText').textContent = `已复制全部 ${allUrlList.length} 条链接`;
+      setTimeout(() => {
+        if (allUrlList.length) $('statsText').textContent = `共 ${allUrlList.length} 条链接`;
+      }, 1600);
+    }).catch(() => alert('复制失败，请手动选择复制'));
   }
 
   function getFileNameFromUrl(url) {
@@ -579,22 +940,25 @@
   // 只获取宽高、格式，移除文件大小
   async function fetchImageMeta(url, uniqueId, ext) {
     const metaEl = document.getElementById(`meta-${uniqueId}`);
-    if(!metaEl) return;
+    if (!metaEl) return;
     const img = new Image();
     img.src = url;
-    await new Promise(res=>{img.onload=res;img.onerror=res;});
-    if(img.naturalWidth && img.naturalHeight){
+    await new Promise(res => { img.onload = res; img.onerror = res; });
+    if (img.naturalWidth && img.naturalHeight) {
       metaEl.textContent = `${img.naturalWidth}×${img.naturalHeight} | ${ext}`;
-    }else{
+    } else {
       metaEl.textContent = `无法获取 | ${ext}`;
     }
   }
 
-  function copyText(text, element) {
+  function copyText(text, element, gid) {
     navigator.clipboard.writeText(text).then(() => {
       const originalText = element.textContent;
       element.classList.add('copy-success');
-      
+      if (gid) {
+        const g = groupList.find(x => x.gid === gid);
+        if (g) { markCopied(g.name); stickyFeedback(g.gid, '已复制单条 ✓'); }
+      }
       if (element.tagName === 'BUTTON') {
         element.textContent = '已复制!';
         setTimeout(() => {
@@ -617,12 +981,16 @@
   }
 
   function clearAll() {
-    document.getElementById('urlInput').value = '';
-    document.getElementById('groupWrap').innerHTML = '';
-    document.getElementById('navWrap').style.display = 'none';
-    document.getElementById('statsText').textContent = '已清空';
+    $('urlInput').value = '';
+    $('groupWrap').innerHTML = '';
+    $('navWrap').style.display = 'none';
+    $('statsText').textContent = '已清空';
+    updateInputHint();
+    syncNavOffset();
     allUrlList = [];
+    groupList = [];
     groupIdMap.clear();
+    groupState = { seen: [], copied: [] };
   }
 </script>
 
