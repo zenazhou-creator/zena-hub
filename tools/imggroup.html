@@ -172,6 +172,159 @@
     font-size: 11px;
   }
 
+  .nav-chip .chip-match {
+    margin-right: 4px;
+    font-size: 10px;
+    font-weight: 600;
+    color: #76529a;
+    background: #e8dcf4;
+    padding: 0 4px;
+    border-radius: 4px;
+  }
+
+  .nav-chip .chip-miss {
+    margin-right: 4px;
+    font-size: 10px;
+    color: #9c92a5;
+  }
+
+  .nav-chip.unmatched {
+    background: #faf9fb;
+    border-color: #ebe6f0;
+    color: #9c92a5;
+  }
+
+  .nav-chip.unmatched:hover {
+    background: #e9e0f2;
+    color: #69488b;
+  }
+
+  /* 排序设置 */
+  .sort-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+    font-size: 12px;
+    color: #65576f;
+  }
+
+  .sort-bar select {
+    padding: 4px 10px;
+    border: 1px solid #dcd4e5;
+    border-radius: 6px;
+    background: #fdfcff;
+    color: #40324f;
+    font-size: 12px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  .sort-bar select:focus {
+    border-color: #8b6aad;
+  }
+
+  .sort-tip {
+    font-size: 11.5px;
+    color: #958a9d;
+  }
+
+  .ref-box {
+    display: none;
+    margin-bottom: 12px;
+    padding: 10px 12px;
+    border: 1px solid #e7dcf0;
+    background: #fbf8fe;
+    border-radius: 8px;
+  }
+
+  .ref-box.on {
+    display: block;
+  }
+
+  .ref-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+    font-size: 12px;
+    color: #554663;
+    font-weight: 500;
+  }
+
+  .ref-head .sort-tip {
+    font-weight: 400;
+    margin-left: auto;
+  }
+
+  textarea#refUrls {
+    width: 100%;
+    height: 92px;
+    padding: 9px 10px;
+    border: 1px solid #dcd4e5;
+    border-radius: 6px;
+    font-family: monospace;
+    font-size: 12px;
+    color: #39313f;
+    background: #fff;
+    resize: vertical;
+    outline: none;
+  }
+
+  textarea#refUrls:focus {
+    border-color: #8b6aad;
+  }
+
+  .match-report {
+    margin-top: 8px;
+    font-size: 12px;
+    line-height: 1.6;
+    color: #65576f;
+  }
+
+  .match-report .mr-sum {
+    color: #654385;
+    font-weight: 500;
+  }
+
+  .match-report .mr-warn {
+    color: #b05b4a;
+  }
+
+  .match-report details {
+    margin-top: 4px;
+  }
+
+  .match-report summary {
+    cursor: pointer;
+    color: #76529a;
+    font-size: 11.5px;
+  }
+
+  .match-report ul {
+    margin: 5px 0 0 18px;
+    font-family: monospace;
+    font-size: 11.5px;
+    color: #8a7c95;
+  }
+
+  .group-match-tag {
+    font-size: 10.5px;
+    padding: 1px 6px;
+    border-radius: 9px;
+    background: #f2ebf9;
+    color: #76529a;
+    white-space: nowrap;
+    font-weight: 500;
+  }
+
+  .group-match-tag.miss {
+    background: #f5f3f7;
+    color: #9c92a5;
+  }
+
   /* 控制区域 */
   .input-box {
     background: #fff;
@@ -597,9 +750,25 @@
     <div class="input-head">
       <div>
         <h1>图片工具 预览+分组</h1>
-        <div class="input-sub">按输入 URL 顺序自动分组，组号 01、02、03… 与粘贴顺序一致</div>
+        <div class="input-sub">按输入 URL 自动分组 · 可选「按参考 URL 排序」用文章清单决定组号顺序</div>
       </div>
       <span class="stats" id="statsText">暂无图片</span>
+    </div>
+    <div class="sort-bar">
+      <span>排序方式</span>
+      <select id="sortMode" onchange="onSortModeChange()">
+        <option value="input">按输入顺序（默认）</option>
+        <option value="ref">按参考 URL 清单排序</option>
+      </select>
+      <span class="sort-tip" id="sortTip">组号 01、02、03… 与粘贴顺序一致</span>
+    </div>
+    <div class="ref-box" id="refBox">
+      <div class="ref-head">
+        <span>参考 URL 清单</span>
+        <span class="sort-tip">每行一条，自动取末段（如 how-to-create-new-year-video）去匹配分组并按此顺序排；未命中的组排在后面</span>
+      </div>
+      <textarea id="refUrls" oninput="onRefInput()" placeholder="https://edimakor.hitpaw.de/holiday-tips/how-to-create-new-year-video.html&#10;https://edimakor.hitpaw.de/video-generation-tips/seedance-2-6-vs-seedance-2-5.html"></textarea>
+      <div class="match-report" id="matchReport"></div>
     </div>
     <textarea id="urlInput" oninput="updateInputHint()" placeholder="在此粘贴你的图片链接（支持多行、空格或逗号分隔）&#10;示例命名：&#10;ai-photo-prompts-for-brother-and-sister-1.jpg&#10;ai-photo-prompts-for-brother-and-sister-1.webp"></textarea>
     <div class="input-foot">
@@ -623,6 +792,7 @@
   let stateKey = "";
   const NAV_FOLD_LIMIT = 8;
   const STATE_PREFIX = "imggroup_state_";
+  const SORT_KEY = "imggroup_sort_opt";
 
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? "" : s)
@@ -638,9 +808,125 @@
 
   function updateInputHint() {
     const n = parseUrls($('urlInput').value).length;
+    const byRef = $('sortMode').value === 'ref';
     $('inputHint').textContent = n
-      ? `已识别 ${n} 个链接 · 点「生成分组预览」按输入顺序分组`
+      ? (byRef
+          ? `已识别 ${n} 个链接 · 将按参考 URL 清单排序（未命中排后）`
+          : `已识别 ${n} 个链接 · 点「生成分组预览」按输入顺序分组`)
       : '支持多行、空格或逗号分隔 · 需以 http:// 或 https:// 开头';
+  }
+
+  function saveSortOpt() {
+    try {
+      localStorage.setItem(SORT_KEY, JSON.stringify({ mode: $('sortMode').value, ref: $('refUrls').value }));
+    } catch {}
+  }
+
+  function onSortModeChange() {
+    const byRef = $('sortMode').value === 'ref';
+    $('refBox').classList.toggle('on', byRef);
+    $('sortTip').textContent = byRef
+      ? '用参考 URL 的末段匹配分组，按清单顺序编号'
+      : '组号 01、02、03… 与粘贴顺序一致';
+    saveSortOpt();
+    updateInputHint();
+    if (groupList.length) renderImages();
+    else renderMatchReport(null);
+  }
+
+  let refDebounce = null;
+  function onRefInput() {
+    saveSortOpt();
+    clearTimeout(refDebounce);
+    refDebounce = setTimeout(() => {
+      if (groupList.length) renderImages();
+      else renderMatchReport(null);
+    }, 350);
+  }
+
+  function initSortOpt() {
+    try {
+      const o = JSON.parse(localStorage.getItem(SORT_KEY) || "null");
+      if (o && (o.mode === 'input' || o.mode === 'ref')) $('sortMode').value = o.mode;
+      if (o && typeof o.ref === 'string') $('refUrls').value = o.ref;
+    } catch {}
+    $('refBox').classList.toggle('on', $('sortMode').value === 'ref');
+    $('sortTip').textContent = $('sortMode').value === 'ref'
+      ? '用参考 URL 的末段匹配分组，按清单顺序编号'
+      : '组号 01、02、03… 与粘贴顺序一致';
+    updateInputHint();
+    renderMatchReport(null);
+  }
+
+  // 取参考 URL 末段 slug：去掉查询串与扩展名，如 .../how-to-create-new-year-video.html -> how-to-create-new-year-video
+  function refSlug(raw) {
+    let s = String(raw || '').trim();
+    if (!s) return '';
+    if (/^https?:\/\//i.test(s)) {
+      try { s = new URL(s).pathname; }
+      catch { s = s.split(/[?#]/)[0]; }
+    }
+    s = s.split(/[?#]/)[0];
+    s = s.substring(s.lastIndexOf('/') + 1);
+    s = s.replace(/\.(html?|php|aspx?|jsp|md|txt)$/i, '');
+    return s.trim();
+  }
+
+  function normalizeKey(s) {
+    return String(s || '').toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '');
+  }
+
+  function parseRefKeys(raw) {
+    const out = [];
+    String(raw || '').split(/[\n,]+/).forEach(line => {
+      const slug = refSlug(line);
+      if (!slug) return;
+      const key = normalizeKey(slug);
+      if (key && !out.some(x => x.key === key)) out.push({ raw: line.trim(), slug, key });
+    });
+    return out;
+  }
+
+  // 分组名与参考片段匹配：优先精确，其次包含，最后容忍参考片段末尾 -数字
+  function groupMatchesRef(gName, key) {
+    const g = normalizeKey(gName).replace(/-\d+$/, '');
+    const k = normalizeKey(key);
+    if (!g || !k) return false;
+    if (g === k) return true;
+    const k2 = k.replace(/-\d+$/, '');
+    if (g === k2) return true;
+    const short = Math.min(g.length, k.length, k2.length);
+    if (short >= 5 && (g.includes(k) || g.includes(k2) || k.includes(g) || k2.includes(g))) return true;
+    return false;
+  }
+
+  function renderMatchReport(info) {
+    const el = $('matchReport');
+    if ($('sortMode').value !== 'ref') { el.innerHTML = ''; return; }
+    if (!info) {
+      el.innerHTML = '<span class="sort-tip">粘贴参考 URL 后点「生成分组预览」，这里会显示命中情况</span>';
+      return;
+    }
+    const { refs, hitRefs, missRefs, missGroups } = info;
+    if (!refs.length) {
+      el.innerHTML = '<span class="mr-warn">未填写参考 URL，当前按输入顺序排</span>';
+      return;
+    }
+    const hitGroups = groupList.filter(g => g.refIdx > 0).length;
+    let html = `<div class="mr-sum">参考 ${refs.length} 条 · 命中 ${hitRefs.length} 条 / ${hitGroups} 组 · 未命中参考 ${missRefs.length} 条 · 未匹配分组 ${missGroups.length} 组</div>`;
+    if (missRefs.length || missGroups.length) {
+      html += '<details><summary>查看未命中明细</summary>';
+      if (missRefs.length) {
+        html += `<div style="margin-top:4px;color:#8a7c95">未命中的参考 URL（清单里没有对应图片分组）：</div><ul>` +
+          missRefs.map(r => `<li>${esc(r.slug)}</li>`).join('') + '</ul>';
+      }
+      if (missGroups.length) {
+        html += `<div style="margin-top:4px;color:#8a7c95">未匹配的分组（按原输入顺序排在后面）：</div><ul>` +
+          missGroups.map(g => `<li>${esc(g.name)}（${g.urls.length} 张）</li>`).join('') + '</ul>';
+      }
+      html += '</details>';
+    }
+    el.innerHTML = html;
   }
 
   function makeFingerprint(urls) {
@@ -704,14 +990,18 @@
       set.add(activeIdx);
       shown = [...set].sort((a, b) => a - b);
     }
+    const byRef = $('sortMode').value === 'ref' && groupList.some(g => g.refIdx > 0);
     groupList.forEach((g, i) => {
       if (!shown.includes(i)) return;
       const chip = document.createElement('span');
-      chip.className = 'nav-chip' + (i === activeIdx ? ' active' : (isSeen(g.name) ? ' seen' : ''));
+      chip.className = 'nav-chip' + (i === activeIdx ? ' active' : (isSeen(g.name) ? ' seen' : '')) + (byRef && !g.refIdx ? ' unmatched' : '');
       const done = isCopied(g.name) ? '✓' : (isSeen(g.name) ? '·' : '');
+      const matchTag = byRef
+        ? (g.refIdx ? `<span class="chip-match">#${g.refIdx}</span>` : '<span class="chip-miss">未匹配</span>')
+        : '';
       const label = g.name.length > 18 ? g.name.slice(0, 18) + '…' : g.name;
-      chip.innerHTML = `<span class="chip-no">${String(i + 1).padStart(2, '0')}</span>${esc(label)} (${g.urls.length})<span class="chip-done">${done}</span>`;
-      chip.title = `${String(i + 1).padStart(2, '0')} ${g.name}（${g.urls.length} 张）`;
+      chip.innerHTML = `<span class="chip-no">${String(i + 1).padStart(2, '0')}</span>${matchTag}${esc(label)} (${g.urls.length})<span class="chip-done">${done}</span>`;
+      chip.title = `${String(i + 1).padStart(2, '0')} ${g.name}（${g.urls.length} 张）` + (byRef ? (g.refIdx ? ` · 命中参考 #${g.refIdx}` : ' · 未匹配，按输入顺序排后') : '');
       chip.onclick = () => openGroup(i);
       chipWrap.appendChild(chip);
     });
@@ -789,11 +1079,37 @@
       groupMap.get(groupKey).push(url);
     });
 
+    const origGroups = [];
     groupMap.forEach((arr, gName) => {
-      const gid = `g-${groupList.length}`;
+      const gid = `g-${origGroups.length}`;
       groupIdMap.set(gName, gid);
-      groupList.push({ name: gName, gid, urls: arr });
+      origGroups.push({ name: gName, gid, urls: arr, refIdx: 0 });
     });
+
+    // 按参考 URL 清单排序：命中的组按清单顺序，未命中的组保持输入顺序排在后面
+    const byRef = $('sortMode').value === 'ref';
+    const refs = byRef ? parseRefKeys($('refUrls').value) : [];
+    const hitRefs = [];
+    const missRefs = [];
+    const used = new Set();
+    const ordered = [];
+    if (byRef && refs.length) {
+      refs.forEach((rk, idx) => {
+        const hits = origGroups.filter(g => !used.has(g.name) && groupMatchesRef(g.name, rk.key));
+        if (hits.length) {
+          hits.forEach(g => { g.refIdx = idx + 1; used.add(g.name); ordered.push(g); });
+          hitRefs.push(rk);
+        } else {
+          missRefs.push(rk);
+        }
+      });
+      origGroups.forEach(g => { if (!used.has(g.name)) ordered.push(g); });
+    } else {
+      origGroups.forEach(g => ordered.push(g));
+    }
+    groupList = ordered;
+    const missGroups = groupList.filter(g => !g.refIdx);
+    renderMatchReport({ refs, hitRefs, missRefs, missGroups });
 
     navWrap.style.display = 'block';
 
@@ -815,6 +1131,7 @@
               <path d="M3 7v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-6l-2-2H5a2 2 0 0 0-2 2z"></path>
             </svg>
             分组：${esc(groupName)}（${groupUrlArr.length}张）
+            ${g.refIdx ? `<span class="group-match-tag">参考 #${g.refIdx} 命中</span>` : (byRef && refs.length ? '<span class="group-match-tag miss">未匹配 · 按输入顺序</span>' : '')}
             <span class="group-badge" data-badge="${gid}" hidden></span>
           </div>
           <div class="group-header-actions">
@@ -1058,6 +1375,8 @@
     groupIdMap.clear();
     groupState = { seen: [], copied: [] };
   }
+
+  initSortOpt();
 </script>
 
 </body>
