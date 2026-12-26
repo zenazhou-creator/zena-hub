@@ -199,13 +199,17 @@
     color: #69488b;
   }
 
-  /* 排序设置 */
+  /* 排序设置与输入字段 */
   .sort-bar {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     flex-wrap: wrap;
-    margin-bottom: 10px;
+    padding: 8px 12px;
+    margin-bottom: 12px;
+    border: 1px solid #ebe3f2;
+    background: #faf7fd;
+    border-radius: 7px;
     font-size: 12px;
     color: #65576f;
   }
@@ -214,7 +218,7 @@
     padding: 4px 10px;
     border: 1px solid #dcd4e5;
     border-radius: 6px;
-    background: #fdfcff;
+    background: #fff;
     color: #40324f;
     font-size: 12px;
     outline: none;
@@ -228,14 +232,89 @@
   .sort-tip {
     font-size: 11.5px;
     color: #958a9d;
+    margin-left: auto;
+  }
+
+  .field {
+    margin-bottom: 12px;
+  }
+
+  .field-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: #40324f;
+  }
+
+  .field-no {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #76529a;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 500;
+  }
+
+  .field-sub {
+    font-size: 11.5px;
+    color: #958a9d;
+    font-weight: 400;
+  }
+
+  .field-count {
+    margin-left: auto;
+    font-size: 11.5px;
+    color: #76529a;
+    background: #f5eff9;
+    border-radius: 10px;
+    padding: 1px 8px;
+    font-weight: 400;
+  }
+
+  textarea#urlInput,
+  textarea#refUrls {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #dcd4e5;
+    border-radius: 7px;
+    font-size: 13px;
+    resize: vertical;
+    outline: none;
+    transition: all 0.2s ease;
+    color: #39313f;
+    background: #fdfcff;
+  }
+
+  textarea#urlInput {
+    height: 100px;
+  }
+
+  textarea#refUrls {
+    height: 78px;
+    font-family: monospace;
+    font-size: 12px;
+    background: #fbf8fe;
+    border-color: #e3d7ee;
+  }
+
+  textarea#urlInput:focus,
+  textarea#refUrls:focus {
+    border-color: #8b6aad;
+    box-shadow: 0 0 0 3px rgba(139, 106, 173, 0.10);
   }
 
   .ref-box {
     display: none;
-    margin-bottom: 12px;
     padding: 10px 12px;
-    border: 1px solid #e7dcf0;
-    background: #fbf8fe;
+    border: 1px dashed #d9c9e8;
+    background: #fcfaff;
     border-radius: 8px;
   }
 
@@ -243,42 +322,8 @@
     display: block;
   }
 
-  .ref-head {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin-bottom: 6px;
-    font-size: 12px;
-    color: #554663;
-    font-weight: 500;
-  }
-
-  .ref-head .sort-tip {
-    font-weight: 400;
-    margin-left: auto;
-  }
-
-  textarea#refUrls {
-    width: 100%;
-    height: 92px;
-    padding: 9px 10px;
-    border: 1px solid #dcd4e5;
-    border-radius: 6px;
-    font-family: monospace;
-    font-size: 12px;
-    color: #39313f;
-    background: #fff;
-    resize: vertical;
-    outline: none;
-  }
-
-  textarea#refUrls:focus {
-    border-color: #8b6aad;
-  }
-
   .match-report {
-    margin-top: 8px;
+    margin-top: 7px;
     font-size: 12px;
     line-height: 1.6;
     color: #65576f;
@@ -378,25 +423,6 @@
     font-size: 12px;
     color: #958a9d;
     margin-left: auto;
-  }
-
-  textarea#urlInput {
-    width: 100%;
-    height: 110px;
-    padding: 12px;
-    border: 1px solid #dcd4e5;
-    border-radius: 7px;
-    font-size: 14px;
-    resize: vertical;
-    outline: none;
-    transition: all 0.2s ease;
-    color: #39313f;
-    background: #fdfcff;
-  }
-
-  textarea#urlInput:focus {
-    border-color: #8b6aad;
-    box-shadow: 0 0 0 3px rgba(139, 106, 173, 0.10);
   }
 
   .btn-group {
@@ -762,15 +788,25 @@
       </select>
       <span class="sort-tip" id="sortTip">组号 01、02、03… 与粘贴顺序一致</span>
     </div>
+    <div class="field">
+      <div class="field-head">
+        <span class="field-no">1</span>
+        <span>图片链接</span>
+        <span class="field-sub">支持多行、空格或逗号分隔 · 需以 http:// 或 https:// 开头</span>
+        <span class="field-count" id="imgCount">0 条</span>
+      </div>
+      <textarea id="urlInput" oninput="updateInputHint()" placeholder="在此粘贴你的图片链接（支持多行、空格或逗号分隔）&#10;示例命名：&#10;ai-photo-prompts-for-brother-and-sister-1.jpg&#10;ai-photo-prompts-for-brother-and-sister-1.webp"></textarea>
+    </div>
     <div class="ref-box" id="refBox">
-      <div class="ref-head">
+      <div class="field-head">
+        <span class="field-no">2</span>
         <span>参考 URL 清单</span>
-        <span class="sort-tip">每行一条，自动取末段（如 how-to-create-new-year-video）去匹配分组并按此顺序排；未命中的组排在后面</span>
+        <span class="field-sub">每行一条，取末段匹配分组并按此顺序编号；未命中的组排在后面</span>
+        <span class="field-count" id="refCount">0 条</span>
       </div>
       <textarea id="refUrls" oninput="onRefInput()" placeholder="https://edimakor.hitpaw.de/holiday-tips/how-to-create-new-year-video.html&#10;https://edimakor.hitpaw.de/video-generation-tips/seedance-2-6-vs-seedance-2-5.html"></textarea>
       <div class="match-report" id="matchReport"></div>
     </div>
-    <textarea id="urlInput" oninput="updateInputHint()" placeholder="在此粘贴你的图片链接（支持多行、空格或逗号分隔）&#10;示例命名：&#10;ai-photo-prompts-for-brother-and-sister-1.jpg&#10;ai-photo-prompts-for-brother-and-sister-1.webp"></textarea>
     <div class="input-foot">
       <button class="btn-primary" onclick="renderImages()">生成分组预览</button>
       <button class="btn-secondary" onclick="clearAll()">清空输入</button>
@@ -808,12 +844,15 @@
 
   function updateInputHint() {
     const n = parseUrls($('urlInput').value).length;
+    const refs = parseRefKeys($('refUrls').value).length;
     const byRef = $('sortMode').value === 'ref';
+    $('imgCount').textContent = `${n} 条`;
+    $('refCount').textContent = `${refs} 条`;
     $('inputHint').textContent = n
       ? (byRef
-          ? `已识别 ${n} 个链接 · 将按参考 URL 清单排序（未命中排后）`
-          : `已识别 ${n} 个链接 · 点「生成分组预览」按输入顺序分组`)
-      : '支持多行、空格或逗号分隔 · 需以 http:// 或 https:// 开头';
+          ? `将按参考 URL 清单排序（未命中排后）`
+          : `按输入顺序分组`)
+      : '';
   }
 
   function saveSortOpt() {
@@ -837,6 +876,7 @@
   let refDebounce = null;
   function onRefInput() {
     saveSortOpt();
+    updateInputHint();
     clearTimeout(refDebounce);
     refDebounce = setTimeout(() => {
       if (groupList.length) renderImages();
@@ -997,11 +1037,11 @@
       chip.className = 'nav-chip' + (i === activeIdx ? ' active' : (isSeen(g.name) ? ' seen' : '')) + (byRef && !g.refIdx ? ' unmatched' : '');
       const done = isCopied(g.name) ? '✓' : (isSeen(g.name) ? '·' : '');
       const matchTag = byRef
-        ? (g.refIdx ? `<span class="chip-match">#${g.refIdx}</span>` : '<span class="chip-miss">未匹配</span>')
+        ? (g.refIdx ? '<span class="chip-match">命中</span>' : '<span class="chip-miss">未匹配</span>')
         : '';
       const label = g.name.length > 18 ? g.name.slice(0, 18) + '…' : g.name;
       chip.innerHTML = `<span class="chip-no">${String(i + 1).padStart(2, '0')}</span>${matchTag}${esc(label)} (${g.urls.length})<span class="chip-done">${done}</span>`;
-      chip.title = `${String(i + 1).padStart(2, '0')} ${g.name}（${g.urls.length} 张）` + (byRef ? (g.refIdx ? ` · 命中参考 #${g.refIdx}` : ' · 未匹配，按输入顺序排后') : '');
+      chip.title = `${String(i + 1).padStart(2, '0')} ${g.name}（${g.urls.length} 张）` + (byRef ? (g.refIdx ? ' · 命中参考清单' : ' · 未匹配，按输入顺序排后') : '');
       chip.onclick = () => openGroup(i);
       chipWrap.appendChild(chip);
     });
@@ -1131,11 +1171,11 @@
               <path d="M3 7v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-6l-2-2H5a2 2 0 0 0-2 2z"></path>
             </svg>
             分组：${esc(groupName)}（${groupUrlArr.length}张）
-            ${g.refIdx ? `<span class="group-match-tag">参考 #${g.refIdx} 命中</span>` : (byRef && refs.length ? '<span class="group-match-tag miss">未匹配 · 按输入顺序</span>' : '')}
+            ${g.refIdx ? '<span class="group-match-tag">命中参考</span>' : (byRef && refs.length ? '<span class="group-match-tag miss">未匹配 · 按输入顺序</span>' : '')}
             <span class="group-badge" data-badge="${gid}" hidden></span>
           </div>
           <div class="group-header-actions">
-            <span class="group-pos">第 ${i + 1} / ${groupList.length} 组</span>
+            <span class="group-pos">共 ${groupList.length} 组</span>
           </div>
         </div>
         <div class="group-body">
@@ -1158,7 +1198,7 @@
             <div class="sticky-nav">
               <span class="group-keyword" onclick="copyGroupKeyword('${gid}', this)" title="点击复制该组关键词">${esc(groupName)}</span>
               <span class="keyword-feedback" data-feedback="${gid}"></span>
-              <span class="sticky-info">第 ${i + 1} / ${groupList.length} 组 · 本组 ${groupUrlArr.length} 条链接</span>
+              <span class="sticky-info">本组 ${groupUrlArr.length} 条链接</span>
               <button class="nav-btn step-prev" onclick="stepGroup(-1)">← 上一组</button>
               <button class="nav-btn step-next" onclick="stepGroup(1)">下一组 →</button>
             </div>
@@ -1174,7 +1214,7 @@
         const ext = getExtensionFromUrl(url);
         const tr = document.createElement('tr');
         tr.innerHTML = `
-          <td>#${idx + 1}</td>
+          <td>${idx + 1}</td>
           <td>
             <img src="${esc(url)}" class="preview-img" alt="加载中..." onerror="handleImageError(this)" loading="lazy" onclick="window.open('${url.replace(/'/g, "\\'")}', '_blank')">
           </td>
