@@ -39,7 +39,7 @@
     left: 0;
     width: 100%;
     background: rgba(255, 255, 255, 0.96);
-    padding: 12px 20px;
+    padding: 8px 20px;
     box-shadow: 0 2px 12px rgba(76, 54, 96, 0.08);
     border-bottom: 1px solid #eee8f3;
     z-index: 99;
@@ -55,7 +55,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
     flex-wrap: wrap;
   }
 
@@ -111,20 +111,25 @@
 
   .nav-chip-wrap {
     display: flex;
-    gap: 7px;
+    gap: 6px;
     flex-wrap: wrap;
     align-items: center;
   }
 
   .nav-chip {
-    padding: 4px 10px;
+    padding: 3px 9px;
     background: #f3edf8;
     color: #76529a;
     border: 1px solid transparent;
     border-radius: 16px;
-    font-size: 12px;
+    font-size: 11.5px;
     cursor: pointer;
+    display: inline-block;
+    vertical-align: middle;
     white-space: nowrap;
+    max-width: 150px;
+    overflow: hidden;
+    text-overflow: ellipsis;
     transition: all 0.2s ease;
   }
 
@@ -306,8 +311,8 @@
     border-radius: 10px;
     border: 1px solid #eee8f3;
     box-shadow: 0 3px 14px rgba(76, 54, 96, 0.06);
-    padding: 16px;
-    margin-bottom: 20px;
+    padding: 14px;
+    margin-bottom: 14px;
     scroll-margin-top: 96px;
   }
 
@@ -315,7 +320,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
     gap: 12px;
     flex-wrap: wrap;
   }
@@ -323,7 +328,8 @@
   .group-title {
     font-weight: 600;
     color: #40324f;
-    font-size: 14px;
+    font-size: 13.5px;
+    line-height: 1.4;
     word-break: break-all;
     cursor: pointer;
     display: flex;
@@ -385,12 +391,12 @@
     bottom: 0;
     z-index: 8;
     width: 100%;
-    padding: 10px 12px;
+    padding: 8px 10px;
     border: 1px solid #e3d7ee;
     border-radius: 8px;
     background: #fff;
     box-shadow: 0 -2px 10px rgba(76, 54, 96, 0.08);
-    margin-top: 14px;
+    margin-top: 10px;
     cursor: pointer;
     transition: border-color 0.2s ease, background 0.2s ease;
   }
@@ -400,28 +406,43 @@
     background: #fdfbff;
   }
 
-  .link-tip {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 11px;
-    color: #958a9d;
-    margin-bottom: 6px;
+  .group-keyword {
+    font-size: 12px;
+    padding: 3px 9px;
+    border-radius: 6px;
+    background: #f3edf8;
+    color: #76529a;
+    border: 1px solid #e3d7ee;
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+    max-width: 42vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: all 0.2s ease;
   }
 
-  .link-feedback {
-    margin-left: auto;
+  .group-keyword:hover {
+    background: #76529a;
+    border-color: #76529a;
+    color: #fff;
+  }
+
+  .keyword-feedback {
+    font-size: 11px;
     color: #628a6b;
     min-height: 14px;
+    white-space: nowrap;
   }
 
   .group-link-pre {
     font-family: monospace;
-    font-size: 13px;
+    font-size: 12px;
+    line-height: 1.7;
     color: #51465a;
     white-space: pre-wrap;
     user-select: text;
-    max-height: 26vh;
+    max-height: 15vh;
     overflow-y: auto;
   }
 
@@ -430,19 +451,21 @@
     align-items: center;
     gap: 8px;
     flex-wrap: wrap;
-    margin-top: 8px;
-    padding-top: 8px;
+    margin-top: 7px;
+    padding-top: 7px;
     border-top: 1px solid #eee8f3;
     cursor: default;
   }
 
   .sticky-nav .sticky-info {
-    font-size: 12px;
+    font-size: 11px;
     color: #8a7c95;
+    margin-left: auto;
   }
 
   .sticky-nav .nav-btn {
-    padding: 4px 10px;
+    padding: 3px 9px;
+    font-size: 11.5px;
   }
 
   .group-body {
@@ -468,7 +491,7 @@
 
   th,
   td {
-    padding: 10px 14px;
+    padding: 7px 12px;
     border-bottom: 1px solid #eeeaf1;
     vertical-align: middle;
   }
@@ -485,8 +508,8 @@
   }
 
   .preview-img {
-    width: 70px;
-    height: 70px;
+    width: 80px;
+    height: 80px;
     object-fit: contain;
     border-radius: 5px;
     background: #faf9fb;
@@ -499,7 +522,7 @@
   }
 
   .preview-img:hover {
-    transform: scale(1.8);
+    transform: scale(1.6);
     box-shadow: 0 6px 18px rgba(65, 48, 78, 0.18);
     z-index: 10;
   }
@@ -804,7 +827,7 @@
               <thead>
                 <tr>
                   <th width="50">序号</th>
-                  <th width="90">预览图</th>
+                  <th width="96">预览图</th>
                   <th>完整链接 (点击复制)</th>
                   <th width="180">图片名称 (点击复制)</th>
                   <th width="140">尺寸 / 格式</th>
@@ -814,12 +837,10 @@
             </table>
           </div>
           <div class="group-link-block" data-gid="${gid}">
-            <div class="link-tip">
-              <span>点击复制本组 · 拖动可选中文本</span>
-              <span class="link-feedback" data-feedback="${gid}"></span>
-            </div>
             <pre class="group-link-pre">${esc(linkTextRaw)}</pre>
             <div class="sticky-nav">
+              <span class="group-keyword" onclick="copyGroupKeyword('${gid}', this)" title="点击复制该组关键词">${esc(groupName)}</span>
+              <span class="keyword-feedback" data-feedback="${gid}"></span>
               <span class="sticky-info">第 ${i + 1} / ${groupList.length} 组 · 本组 ${groupUrlArr.length} 条链接</span>
               <button class="nav-btn step-prev" onclick="stepGroup(-1)">← 上一组</button>
               <button class="nav-btn step-next" onclick="stepGroup(1)">下一组 →</button>
@@ -910,6 +931,17 @@
   function stickyFeedback(gid, msg) {
     const el = document.querySelector(`[data-feedback="${gid}"]`);
     if (el) el.textContent = msg;
+  }
+
+  // 点击吸顶条左侧的组关键词（如 ai-ad-video-prompts），只复制该关键词
+  function copyGroupKeyword(gid) {
+    const g = groupList.find(x => x.gid === gid);
+    if (!g) return;
+    navigator.clipboard.writeText(g.name).then(() => {
+      markCopied(g.name);
+      stickyFeedback(gid, '已复制 ✓');
+      setTimeout(() => stickyFeedback(gid, ''), 1600);
+    }).catch(() => alert('复制失败，请手动选择复制'));
   }
 
   // 组链接块：点击复制本组；按住拖动选文本时不触发复制
