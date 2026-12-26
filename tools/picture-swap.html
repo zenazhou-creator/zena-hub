@@ -288,10 +288,9 @@
   }
 
   async function autoPaste(el) {
-    if (el.value.trim()) return;
     try {
       const txt = await navigator.clipboard.readText();
-      if (txt) {
+      if (txt && txt !== el.value) {
         el.value = txt;
         swapNow();
       }
