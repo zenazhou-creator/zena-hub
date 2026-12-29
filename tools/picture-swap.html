@@ -62,7 +62,7 @@
   .peach textarea { background: #fffcfb; cursor: pointer; }
   #orderInput { height: 70px; }
   #linkInput, #htmlInput, #out { height: 172px; }
-  #groupLinks { height: 104px; }
+  #groupLinks { height: 104px; cursor: default; }
 
   .nav {
     background: var(--mint); border: 1px solid var(--mint-b);
@@ -182,11 +182,11 @@
   <div class="row two">
     <section class="col sky">
       <div class="head"><span class="dot"></span><span>Group links</span><span class="count" id="selStat"></span></div>
-      <div class="kw" id="kwRow" onclick="copyKeyword()">
+      <div class="kw" id="kwRow">
         <span id="kwText"></span>
       </div>
-      <textarea id="groupLinks" onclick="pasteGroup(this)" placeholder="...-1.jpg?w=800&amp;h=472&#10;...-1.webp?w=800&amp;h=472" spellcheck="false"></textarea>
-      <div class="meta"><span>click to paste jpg + webp</span></div>
+      <textarea id="groupLinks" readonly placeholder="pick a group" spellcheck="false"></textarea>
+      <div class="meta"><span>auto-filled from selected group · click keyword to copy</span></div>
     </section>
 
     <section class="col sky">
@@ -501,34 +501,25 @@
     timer = setTimeout(rebuild, 120);
   }
 
-  async function pasteInto(el, unit, after) {
+  async function pasteLines(el) {
     let txt = '';
     try { txt = await navigator.clipboard.readText(); }
     catch { toast('Clipboard blocked · use Ctrl+V', 'warn'); return; }
     if (!txt || !txt.trim()) { toast('Empty clipboard', 'warn'); return; }
     if (txt === el.value) { toast('Same clipboard', 'muted'); return; }
     el.value = txt;
-    if (after) after();
-    const n = unit === 'pairs'
-      ? groupLinks(txt).length
-      : txt.split(/\r?\n/).filter(Boolean).length;
-    toast('Pasted ✓ · ' + n + ' ' + unit, 'ok');
+    rebuild();
+    const n = txt.split(/\r?\n/).filter(Boolean).length;
+    toast('Pasted ✓ · ' + n + ' lines', 'ok');
   }
 
-  function pasteLines(el) { pasteInto(el, 'lines', rebuild); }
-
-  function pasteGroup(el) {
-    if (!groupList[activeIdx]) { toast('Pick a group first', 'warn'); return; }
-    pasteInto(el, 'pairs', applyGroupLinks);
-  }
-
-  function applyGroupLinks() {
-    const g = groupList[activeIdx];
-    if (!g) return;
-    g.urls = extractUrls($('groupLinks').value);
-    $('selStat').textContent = String(activeIdx + 1).padStart(2, '0') + (g.refIdx ? ' hit' : ' miss') + ' · ' + g.urls.length + ' links';
-    renderPreview();
+  function selectGroup(i) {
+    activeIdx = i;
+    $('htmlInput').value = '';
+    renderNav();
+    renderSelected();
     renderSwap();
+    saveOpt();
   }
 
   function renderOrder(info) {
@@ -555,13 +546,7 @@
       s.className = 'chip' + (g.refIdx ? '' : ' miss') + (i === activeIdx ? ' on' : '');
       s.textContent = view + (label ? ' · ' + label : '');
       s.title = g.name + ' · ' + g.urls.length + ' links';
-      s.onclick = () => {
-        activeIdx = i;
-        renderNav();
-        renderSelected();
-        renderSwap();
-        saveOpt();
-      };
+      s.onclick = () => selectGroup(i);
       bar.insertBefore(s, $('navHint'));
     });
     if (groupList.length > limit) {
@@ -667,7 +652,6 @@
   }
 
   $('kwRow').addEventListener('click', copyKeyword);
-  $('groupLinks').addEventListener('input', applyGroupLinks);
   bindCopy($('out'), () => $('out').value, 'result');
   ['orderInput', 'linkInput', 'htmlInput'].forEach(id => $(id).addEventListener('input', schedule));
   $('syncSize').addEventListener('change', renderSwap);
