@@ -44,6 +44,7 @@
   .order .head { cursor: pointer; color: var(--mint-a); }
   .order .arrow { font-size: 10px; width: 10px; }
   .order .collapse { font-size: 11px; font-weight: 400; margin-left: 8px; }
+  .order-body { display: flex; flex-direction: column; flex: 1; }
   .order-body[hidden] { display: none; }
   .order-miss { font-size: 11px; color: var(--warn); margin-top: 6px; line-height: 1.5; }
   .order-miss .sep { color: var(--muted); margin: 0 6px; }
@@ -60,9 +61,10 @@
   .mint textarea { background: #f9fdfb; }
   .sky textarea { background: #f9fcff; }
   .peach textarea { background: #fffcfb; cursor: pointer; }
-  #orderInput { height: 70px; }
-  #linkInput, #htmlInput, #out { height: 172px; }
-  #groupLinks { height: 82px; cursor: default; }
+  textarea { flex: 1; height: auto; }
+  #orderInput { min-height: 76px; }
+  #linkInput, #htmlInput, #out { min-height: 150px; }
+  #groupLinks { min-height: 78px; cursor: default; }
 
   .nav {
     background: var(--mint); border: 1px solid var(--mint-b);
@@ -150,9 +152,11 @@
     body { padding: 12px 12px 28px; }
     .row { gap: 8px; margin-bottom: 8px; }
     .col { padding: 8px; }
-    #linkInput, #htmlInput, #out { height: 148px; }
-    .grid { grid-template-columns: repeat(auto-fill, minmax(122px, 1fr)); gap: 7px; }
-    .thumb img, .thumb .fail { height: 90px; }
+    #orderInput { min-height: 68px; }
+    #linkInput, #htmlInput, #out { min-height: 140px; }
+    #groupLinks { min-height: 74px; }
+    .grid { grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 7px; }
+    .thumb img, .thumb .fail { height: 108px; }
   }
   @media (max-width: 640px) {
     .row.one, .row.two, .row.three { grid-template-columns: 1fr; }
