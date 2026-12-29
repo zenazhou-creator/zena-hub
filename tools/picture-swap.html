@@ -133,20 +133,34 @@
   .thumb.pulse { border-color: var(--mint-a); box-shadow: 0 0 0 2px rgba(114,169,140,.18); }
   .empty { font-size: 11px; color: var(--muted); padding: 8px 0 2px; }
 
+  .undo-btn {
+    margin-left: auto; background: #f1edf6; color: var(--ink);
+    border-radius: 10px; padding: 3px 10px; font-size: 11px;
+    cursor: pointer; user-select: none;
+  }
+  .undo-btn[hidden] { display: none; }
+  .undo-btn:hover { background: #e7e0f0; }
+
   .toast-wrap {
-    position: fixed; right: 18px; bottom: 18px; z-index: 99;
-    display: flex; flex-direction: column; gap: 6px; pointer-events: none;
+    position: fixed; left: 50%; top: 14px; transform: translateX(-50%);
+    z-index: 99; display: flex; flex-direction: column; gap: 6px;
+    pointer-events: none;
   }
   .toast {
-    background: #fff; border: 1px solid var(--mint-b); color: var(--ink);
-    border-radius: 8px; padding: 7px 12px; font-size: 12px;
-    box-shadow: 0 4px 14px rgba(74,65,84,.10);
+    pointer-events: auto; display: flex; align-items: center; gap: 14px;
+    border: 1px solid var(--mint-b); color: var(--ink);
+    border-radius: 9px; padding: 9px 14px; font-size: 13px;
+    box-shadow: 0 6px 20px rgba(74,65,84,.16);
     animation: toastIn .18s ease-out;
   }
-  .toast.ok { border-color: var(--mint-b); }
-  .toast.warn { border-color: #e8cbb9; color: var(--warn); }
-  .toast.muted { border-color: #e5e0ea; color: var(--muted); }
-  @keyframes toastIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .toast.ok { background: #f4fbf7; }
+  .toast.warn { background: #fff7f2; border-color: #e8cbb9; color: var(--warn); }
+  .toast.muted { background: #fff; border-color: #e5e0ea; color: var(--muted); }
+  .toast-undo {
+    color: var(--sky-a); font-weight: 500; cursor: pointer;
+    text-decoration: underline; white-space: nowrap;
+  }
+  @keyframes toastIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 
   @media (max-width: 1100px) {
     body { padding: 12px 12px 28px; }
@@ -169,6 +183,7 @@
   <div class="title-row">
     <h1>Order &amp; Swap</h1>
     <span class="badge">one batch → pick group → paste HTML</span>
+    <span class="undo-btn" id="undoBtn" onclick="undoLast()" title="Ctrl+Z" hidden>↶ undo</span>
   </div>
 
   <div class="row one">
@@ -443,13 +458,46 @@
     return { result, groups, records, pictureCount: i };
   }
 
-  // ---- Toast: single feedback channel for copy / paste ----
+  // ---- Toast + undo stack: single feedback channel for copy / paste ----
   let toastTimer = null;
-  function toast(msg, kind) {
+  const undoStack = [];
+  function toast(msg, kind, undoable) {
     const box = $('toastBox');
-    box.innerHTML = '<div class="toast ' + (kind || 'ok') + '">' + esc(msg) + '</div>';
+    box.innerHTML = '<div class="toast ' + (kind || 'ok') + '">' + esc(msg)
+      + (undoable ? '<span class="toast-undo" onclick="undoLast()">Undo</span>' : '')
+      + '</div>';
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { box.innerHTML = ''; }, 1700);
+    toastTimer = setTimeout(() => { box.innerHTML = ''; }, 2800);
+  }
+
+  function updateUndoUI() {
+    $('undoBtn').hidden = undoStack.length === 0;
+    $('undoBtn').textContent = '↶ undo' + (undoStack.length ? ' (' + undoStack.length + ')' : '');
+  }
+
+  function snapshot(id) {
+    undoStack.push({
+      id,
+      value: $(id).value,
+      active: groupList[activeIdx] ? groupList[activeIdx].name : ''
+    });
+    if (undoStack.length > 30) undoStack.shift();
+    updateUndoUI();
+  }
+
+  function undoLast() {
+    const s = undoStack.pop();
+    updateUndoUI();
+    if (!s) { toast('Nothing to undo', 'muted'); return false; }
+    $(s.id).value = s.value;
+    rebuild();
+    if (s.active) {
+      const i = groupList.findIndex(g => g.name === s.active);
+      if (i >= 0) { activeIdx = i; renderNav(); renderSelected(); renderSwap(); }
+    }
+    saveOpt();
+    toast('Reverted ✓ · ' + s.id.replace('Input', ''), 'ok');
+    return true;
   }
 
   async function copyText(text, label, pulseEl) {
@@ -526,10 +574,11 @@
     catch { toast('Clipboard blocked · use Ctrl+V', 'warn'); return; }
     if (!txt || !txt.trim()) { toast('Empty clipboard', 'warn'); return; }
     if (txt === el.value) { toast('Same clipboard', 'muted'); return; }
+    snapshot(el.id);
     el.value = txt;
     rebuild();
     const n = txt.split(/\r?\n/).filter(Boolean).length;
-    toast('Pasted ✓ · ' + n + ' lines', 'ok');
+    toast('Pasted ✓ · ' + n + ' lines', 'ok', true);
   }
 
   function selectGroup(i, announce) {
@@ -551,6 +600,10 @@
   }
 
   document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') {
+      if (undoStack.length) { e.preventDefault(); undoLast(); }
+      return;
+    }
     if (e.code !== 'Space' || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
     const a = document.activeElement;
     if (a && (a.tagName === 'INPUT' || (a.tagName === 'TEXTAREA' && !a.readOnly))) return;
