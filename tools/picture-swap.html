@@ -146,9 +146,17 @@
   .toast.muted { border-color: #e5e0ea; color: var(--muted); }
   @keyframes toastIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
-  @media (max-width: 980px) {
+  @media (max-width: 1100px) {
+    body { padding: 12px 12px 28px; }
+    .row { gap: 8px; margin-bottom: 8px; }
+    .col { padding: 8px; }
+    #linkInput, #htmlInput, #out { height: 148px; }
+    .grid { grid-template-columns: repeat(auto-fill, minmax(122px, 1fr)); gap: 7px; }
+    .thumb img, .thumb .fail { height: 90px; }
+  }
+  @media (max-width: 640px) {
     .row.one, .row.two, .row.three { grid-template-columns: 1fr; }
-    textarea { height: 150px; }
+    textarea { height: 120px; }
   }
 </style>
 </head>
@@ -334,17 +342,15 @@
   }
 
   function groupLinks(raw) {
-    const urls = extractUrls(raw);
-    const groups = [];
-    urls.forEach(url => {
+    const map = new Map();
+    extractUrls(raw).forEach(url => {
       const { base, ext } = baseAndExt(url);
-      const prev = groups[groups.length - 1];
-      let g = (prev && prev.base === base) ? prev : null;
-      if (!g) { g = { base, jpg: '', webp: '' }; groups.push(g); }
-      if (ext === 'webp') g.webp = url;
-      else if (['jpg', 'jpeg', 'png', 'gif', 'avif'].includes(ext)) g.jpg = url;
+      let g = map.get(base);
+      if (!g) { g = { base, jpg: '', webp: '' }; map.set(base, g); }
+      if (ext === 'webp') { if (!g.webp) g.webp = url; }
+      else if (['jpg', 'jpeg', 'png', 'gif', 'avif'].includes(ext)) { if (!g.jpg) g.jpg = url; }
     });
-    return groups;
+    return Array.from(map.values());
   }
 
   function altFromUrl(url) {
