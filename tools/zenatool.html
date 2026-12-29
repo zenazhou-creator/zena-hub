@@ -431,6 +431,41 @@ tr:last-child td{ border-bottom:0; }
   gap:10px;
 }
 
+/* H-TITLE PREVIEW（卡片，同 Mobile Bottom Ad 点击复制） */
+.h-title-preview{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  padding:12px 10px;
+  border-radius:6px;
+  color:#fff;
+  background:linear-gradient(135deg,#241d3a,#6544d4);
+  font-size:12px;
+  font-weight:600;
+  line-height:1.4;
+}
+
+.h-title-preview .ht-grad{
+  background:linear-gradient(90deg,#ffd27a,#ff8ac4);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+
+.h-title-preview .ht-light{ color:#fff; }
+
+.h-title-preview .ht-video{
+  padding:5px 9px;
+  border:1px solid rgba(255,255,255,.35);
+  border-radius:5px;
+  background:rgba(255,255,255,.12);
+  font-size:10px;
+  font-weight:500;
+  white-space:nowrap;
+}
+
 .ad-brand{
   display:flex;
   align-items:center;
@@ -989,6 +1024,38 @@ https://edimakor.hitpaw.de/video-editing-tips/example.html    Video-Tipps"></tex
 
     </section>
 
+    <!-- ④ H-TITLE VIDEO BLOCK -->
+
+    <section class="card ad-card ad-mobile" id="hTitleCard">
+
+      <div class="card-head">
+        <div>
+          <div class="card-title">
+            <div class="card-number">④</div>
+            <h2 id="hTitleTitle">H-Title Video Block</h2>
+          </div>
+          <p class="card-desc" id="hTitleDesc">Klicken zum Kopieren des HTML-Codes</p>
+        </div>
+      </div>
+
+      <!-- The preview itself is the copy button. -->
+      <div class="preview">
+        <div class="mobile-preview-frame click-preview" id="hTitlePreviewClick">
+          <div class="mobile-preview-inner">
+            <div class="h-title-preview">
+              <span class="ht-grad">Sie</span>
+              <span class="ht-video">▶ video-1</span>
+              <span class="ht-light">+ Edimakor - Ideen</span>
+              <span class="ht-grad">in dynamische Videos</span>
+              <span class="ht-video">▶ video-2</span>
+              <span class="ht-light">verwandeln</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
   </div>
 
 </div>
@@ -1003,7 +1070,7 @@ https://edimakor.hitpaw.de/video-editing-tips/example.html    Video-Tipps"></tex
   <div class="card-head">
     <div>
       <div class="card-title">
-        <div class="card-number">④</div>
+        <div class="card-number">⑤</div>
         <h2 id="replaceTitle">HTML Code Batch Replacer</h2>
       </div>
       <p class="card-desc" id="replaceDesc">Vollständigen HTML-Code einfügen · nur definierte Links werden ersetzt</p>
@@ -1016,7 +1083,6 @@ https://edimakor.hitpaw.de/video-editing-tips/example.html    Video-Tipps"></tex
 
   <div class="actions">
     <button type="button" class="btn btn-primary" id="replaceButton">Links ersetzen</button>
-    <button type="button" class="btn btn-soft" id="hTitleBtn">📋 H-Title Video</button>
     <button type="button" class="btn btn-soft" id="replaceClearButton">Leeren</button>
   </div>
 
@@ -1241,7 +1307,8 @@ https://edimakor.hitpaw.de/video-editing-tips/example.html    Video-Tipps`,
     replaceDesc:"Vollständigen HTML-Code einfügen · nur definierte Links werden ersetzt",
     replacePlaceholder:"Hier den vollständigen HTML-Code einfügen...",
     replaceButton:"Links ersetzen",
-    hTitleBtn:"📋 H-Title kopieren",
+    hTitleTitle:"H-Title Video Block",
+    hTitleDesc:"Klicken zum Kopieren des HTML-Codes",
     replaceClear:"Leeren",
     replaceEmptyResult:"Noch kein Ergebnis.",
     replaceEmptyOutput:"Der ersetzte HTML-Code wird hier angezeigt.",
@@ -1322,7 +1389,8 @@ https://edimakor.hitpaw.es/video-editing-tips/example.html    Consejos de edici�
     replaceDesc:"Pega el código HTML completo · solo se reemplazarán los enlaces definidos",
     replacePlaceholder:"Pega aquí el código HTML completo...",
     replaceButton:"Reemplazar enlaces",
-    hTitleBtn:"📋 Copiar H-Title",
+    hTitleTitle:"Bloque de vídeo H-Title",
+    hTitleDesc:"Haz clic para copiar el código HTML",
     replaceClear:"Limpiar",
     replaceEmptyResult:"Aún no hay resultados.",
     replaceEmptyOutput:"El código HTML reemplazado aparecerá aquí.",
@@ -1862,7 +1930,8 @@ function renderReplaceUI(){
   document.getElementById("replaceDesc").textContent = config.replaceDesc;
   document.getElementById("htmlReplaceInput").placeholder = config.replacePlaceholder;
   document.getElementById("replaceButton").textContent = config.replaceButton;
-  document.getElementById("hTitleBtn").textContent = config.hTitleBtn;
+  document.getElementById("hTitleTitle").textContent = config.hTitleTitle;
+  document.getElementById("hTitleDesc").textContent = config.hTitleDesc;
   document.getElementById("replaceClearButton").textContent = config.replaceClear;
 
   renderRules();
@@ -2182,6 +2251,8 @@ function copyHTitleHtml(){
 
   copyText(H_TITLE_HTML);
 
+  cycleClick(document.getElementById("hTitlePreviewClick"));
+
 }
 
 
@@ -2401,6 +2472,7 @@ function setLanguage(lang){
 
   /* 切换语言后，复制出的代码不同 → Mobile / PC 颜色重置 */
   resetClick(document.getElementById("mobilePreviewClick"));
+  resetClick(document.getElementById("hTitlePreviewClick"));
 
   pcClicks = 0;
 
@@ -2502,6 +2574,10 @@ document.getElementById("mobilePreviewClick").addEventListener("click", () => {
 
 });
 
+/* H-Title preview = COPY（点击整块复制原始 HTML 模板） */
+
+document.getElementById("hTitlePreviewClick").addEventListener("click", copyHTitleHtml);
+
 /* PC */
 
 document.getElementById("pcGenerateBtn").addEventListener("click", generatePcCode);
@@ -2524,7 +2600,6 @@ document.getElementById("pcTrendInput").addEventListener("input", () => {
 /* Replacer */
 
 document.getElementById("replaceButton").addEventListener("click", replaceHtmlLinks);
-document.getElementById("hTitleBtn").addEventListener("click", copyHTitleHtml);
 document.getElementById("replaceClearButton").addEventListener("click", clearHtmlReplacer);
 
 /* 规则：解锁 / 编辑 / 恢复默认 */
