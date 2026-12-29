@@ -8,7 +8,6 @@
   :root {
     --ink: #4a4154;
     --muted: #8f8499;
-    --lav: #f6f1fb;  --lav-b: #e6d9f2;  --lav-a: #9b7cbd;
     --mint: #eef8f3; --mint-b: #d6eade; --mint-a: #72a98c;
     --peach: #fdf3ee;--peach-b: #f3ded3;--peach-a: #d1977e;
     --butter: #fdf9ec;--butter-b: #efe5c8;--butter-a: #bba46e;
@@ -18,58 +17,36 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: #faf8fc;
-    color: var(--ink);
-    padding: 18px 18px 36px;
+    background: #faf8fc; color: var(--ink); padding: 18px 18px 36px;
   }
   .container { max-width: 1440px; margin: 0 auto; }
   .title-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
-  h1 { font-size: 15px; font-weight: 500; color: var(--ink); letter-spacing: .2px; }
-  .badge {
-    font-size: 11px; color: var(--muted); background: #f1edf6;
-    padding: 2px 8px; border-radius: 10px;
-  }
+  h1 { font-size: 15px; font-weight: 500; letter-spacing: .2px; }
+  .badge { font-size: 11px; color: var(--muted); background: #f1edf6; padding: 2px 8px; border-radius: 10px; }
 
-  .card {
-    background: #fff; border: 1px solid #efe9f4;
-    border-radius: 12px; padding: 10px;
-  }
   .dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
-  .head {
-    display: flex; align-items: center; gap: 6px;
-    font-size: 12px; font-weight: 500; user-select: none;
-  }
+  .head { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; user-select: none; }
   .count { margin-left: auto; font-size: 11px; font-weight: 400; color: var(--muted); }
-  .ok, .good { color: var(--mint-a); }
+  .ok { color: var(--mint-a); }
   .warn { color: var(--warn); }
 
-  /* Order */
-  .order { background: var(--mint); border-color: var(--mint-b); margin-bottom: 10px; }
+  .row { display: grid; gap: 10px; margin-bottom: 10px; }
+  .row.one { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .row.two { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+  .row.three { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .col { background: #fff; border: 1px solid #efe9f4; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; }
+  .mint { background: var(--mint); border-color: var(--mint-b); }
+  .sky  { background: var(--sky);  border-color: var(--sky-b); }
+  .peach{ background: var(--peach);border-color: var(--peach-b); }
+  .mint .dot { background: var(--mint-a); }
+  .sky .dot  { background: var(--sky-a); }
+  .peach .dot{ background: var(--peach-a); }
   .order .head { cursor: pointer; color: var(--mint-a); }
   .order .arrow { font-size: 10px; width: 10px; }
   .order .collapse { font-size: 11px; font-weight: 400; margin-left: 8px; }
   .order-body[hidden] { display: none; }
   .order-miss { font-size: 11px; color: var(--warn); margin-top: 6px; line-height: 1.5; }
   .order-miss .sep { color: var(--muted); margin: 0 6px; }
-
-  /* Row 1: Links + Group */
-  .row { display: grid; gap: 10px; margin-bottom: 10px; }
-  .row.top { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
-  .row.bottom { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .col {
-    border-radius: 10px; padding: 10px; border: 1px solid;
-    display: flex; flex-direction: column;
-  }
-  .mint { background: var(--mint); border-color: var(--mint-b); }
-  .lav  { background: var(--lav);  border-color: var(--lav-b); }
-  .peach{ background: var(--peach);border-color: var(--peach-b); }
-  .sky  { background: var(--sky);  border-color: var(--sky-b); }
-  .butter{background: var(--butter);border-color: var(--butter-b); }
-  .mint .dot { background: var(--mint-a); }
-  .lav .dot  { background: var(--lav-a); }
-  .peach .dot{ background: var(--peach-a); }
-  .sky .dot  { background: var(--sky-a); }
-  .butter .dot{background: var(--butter-a); }
 
   textarea {
     width: 100%; padding: 9px 10px; margin-top: 6px;
@@ -79,23 +56,20 @@
     transition: border-color .2s, box-shadow .2s;
   }
   textarea::placeholder { color: #b5aaba; }
-  textarea:focus { border-color: var(--lav-a); box-shadow: 0 0 0 2px rgba(155, 124, 189, .10); }
-  .mint textarea:focus { border-color: var(--mint-a); box-shadow: 0 0 0 2px rgba(114, 169, 140, .10); }
-  .order textarea, .mint textarea { background: #f9fdfb; }
-  .lav textarea { background: #fcfaff; }
-  .peach textarea, .sky textarea { background: #fffcfb; cursor: pointer; }
-  #orderInput { height: 76px; }
-  #linkInput, #htmlInput, #out { height: 190px; }
-  #groupLinks { height: 112px; }
+  textarea:focus { border-color: var(--mint-a); box-shadow: 0 0 0 2px rgba(114, 169, 140, .10); }
+  .mint textarea { background: #f9fdfb; }
+  .sky textarea { background: #f9fcff; }
+  .peach textarea { background: #fffcfb; cursor: pointer; }
+  #orderInput { height: 70px; }
+  #linkInput, #htmlInput, #out { height: 172px; }
+  #groupLinks { height: 104px; }
 
-  /* Group navigation */
   .nav {
     background: var(--mint); border: 1px solid var(--mint-b);
-    border-radius: 10px; padding: 8px 10px; margin-bottom: 10px;
-    display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
-    font-size: 11px;
+    border-radius: 10px; padding: 7px 10px; margin-bottom: 10px;
+    display: flex; align-items: center; gap: 5px; flex-wrap: wrap; font-size: 11px;
   }
-  .nav-label { color: var(--mint-a); font-size: 12px; font-weight: 500; margin-right: 4px; }
+  .nav-label { color: var(--mint-a); font-size: 12px; font-weight: 500; margin-right: 3px; }
   .chip {
     background: #f9fdfb; border: 1px solid var(--mint-b); border-radius: 6px;
     padding: 2px 7px; color: var(--mint-a); cursor: pointer; white-space: nowrap;
@@ -106,12 +80,11 @@
   .nav-hint { margin-left: auto; color: var(--muted); }
 
   .kw {
-    margin-top: 7px; background: #f9fdfb; border: 1px dashed var(--sky-b);
+    margin-top: 7px; background: #f9fcff; border: 1px dashed var(--sky-b);
     border-radius: 6px; padding: 5px 7px;
     display: flex; align-items: center; gap: 6px;
     font-family: Consolas, Monaco, monospace; font-size: 11px;
-    color: var(--sky-a); cursor: pointer; user-select: none;
-    min-height: 26px;
+    color: var(--sky-a); cursor: pointer; user-select: none; min-height: 26px;
   }
   .kw .copied { margin-left: auto; font-family: inherit; color: var(--mint-a); }
   .meta {
@@ -124,30 +97,23 @@
   .detail { font-size: 11px; color: var(--muted); margin-top: 4px; line-height: 1.5; }
   .detail:empty { display: none; }
 
-  /* Preview of selected group */
-  .preview { margin-top: 10px; background: var(--butter); border-color: var(--butter-b); }
-  .preview-head {
-    display: flex; align-items: center; gap: 6px; cursor: pointer;
-    font-size: 12px; font-weight: 500; user-select: none;
-  }
-  .preview-head .arrow { font-size: 10px; color: var(--butter-a); width: 10px; }
-  .preview-head .warn { font-size: 11px; font-weight: 400; color: var(--warn); margin-left: 8px; }
+  .preview-head { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); margin-top: 8px; }
+  .preview-head .copied { margin-left: auto; color: var(--mint-a); }
   .grid {
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
-    gap: 8px; margin-top: 10px;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+    gap: 8px; margin-top: 8px;
   }
-  .grid[hidden] { display: none; }
   .thumb {
-    position: relative; background: var(--sky); border: 1px solid var(--sky-b);
-    border-radius: 8px; padding: 5px; overflow: hidden;
+    position: relative; background: var(--butter); border: 1px solid var(--butter-b);
+    border-radius: 8px; padding: 5px; overflow: hidden; cursor: pointer;
   }
   .thumb img {
-    width: 100%; height: 78px; object-fit: cover; border-radius: 5px; display: block;
-    background: #f4f7fb; cursor: zoom-in;
+    width: 100%; height: 72px; object-fit: cover; border-radius: 5px; display: block;
+    background: #f4f7fb;
   }
   .thumb .no {
     position: absolute; top: 8px; left: 8px; font-size: 10px;
-    background: rgba(255,255,255,.9); color: var(--ink);
+    background: rgba(255,255,255,.92); color: var(--ink);
     border-radius: 5px; padding: 1px 5px;
   }
   .thumb .name {
@@ -155,13 +121,18 @@
     margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .thumb .fail {
-    height: 78px; border-radius: 5px; display: none; align-items: center; justify-content: center;
+    height: 72px; border-radius: 5px; display: none; align-items: center; justify-content: center;
     font-size: 11px; color: var(--muted); background: #f4f7fb;
   }
-  .empty { font-size: 11px; color: var(--muted); padding: 6px 0 2px; }
+  .thumb .copied {
+    position: absolute; top: 8px; right: 8px; font-size: 10px;
+    background: rgba(255,255,255,.94); color: var(--mint-a);
+    border-radius: 5px; padding: 1px 5px;
+  }
+  .empty { font-size: 11px; color: var(--muted); padding: 8px 0 2px; }
 
   @media (max-width: 980px) {
-    .row.top, .row.bottom { grid-template-columns: 1fr; }
+    .row.one, .row.two, .row.three { grid-template-columns: 1fr; }
     textarea { height: 150px; }
   }
 </style>
@@ -170,35 +141,27 @@
 <div class="container">
   <div class="title-row">
     <h1>Order &amp; Swap</h1>
-    <span class="badge">batch → group → HTML</span>
+    <span class="badge">one batch → pick group → paste HTML</span>
   </div>
 
-  <section class="card order">
-    <div class="head" onclick="toggleOrder()">
-      <span class="arrow" id="orderArrow">▾</span><span class="dot"></span><span>Order</span>
-      <span class="count" id="orderStat"></span>
-      <span class="collapse" id="orderToggle">▴ collapse</span>
-    </div>
-    <div class="order-body" id="orderBody">
-      <textarea id="orderInput" onclick="autoPaste(this)" placeholder="https://.../how-to-create-new-year-video.html" spellcheck="false"></textarea>
-      <div class="order-miss" id="orderMiss"></div>
-    </div>
-  </section>
-
-  <div class="row top">
-    <section class="col mint">
-      <div class="head"><span class="dot"></span><span>1 Links</span><span class="count" id="linkCount"></span></div>
-      <textarea id="linkInput" onclick="autoPaste(this)" placeholder="...-1.jpg&#10;...-1.webp&#10;...-2.jpg" spellcheck="false"></textarea>
-      <div class="meta"><span class="tip">click to paste all image links</span></div>
+  <div class="row one">
+    <section class="col mint order">
+      <div class="head" onclick="toggleOrder()">
+        <span class="arrow" id="orderArrow">▾</span><span class="dot"></span><span>Order</span>
+        <span class="count" id="orderStat"></span>
+        <span class="collapse" id="orderToggle">▴ collapse</span>
+      </div>
+      <div class="order-body" id="orderBody">
+        <textarea id="orderInput" onclick="autoPaste(this)" placeholder="https://.../how-to-create-new-year-video.html" spellcheck="false"></textarea>
+        <div class="order-miss" id="orderMiss"></div>
+      </div>
+      <div class="meta"><span>click to paste reference URLs</span></div>
     </section>
 
-    <section class="col sky">
-      <div class="head"><span class="dot"></span><span>2 Group Links</span><span class="count" id="selStat"></span></div>
-      <div class="kw" id="kwRow" onclick="copyKeyword()">
-        <span id="kwText"></span><span class="copied" id="kwCopied"></span>
-      </div>
-      <textarea id="groupLinks" readonly placeholder="pick a group above" spellcheck="false"></textarea>
-      <div class="meta"><span class="tip" id="groupTip">click to copy group links</span><span class="copied" id="groupCopied"></span></div>
+    <section class="col mint">
+      <div class="head"><span class="dot"></span><span>image links</span><span class="count" id="linkCount"></span></div>
+      <textarea id="linkInput" onclick="autoPaste(this)" placeholder="...-1.jpg?w=800&amp;h=472&#10;...-1.webp?w=800&amp;h=472" spellcheck="false"></textarea>
+      <div class="meta"><span>click to paste · auto group &amp; sort</span></div>
     </section>
   </div>
 
@@ -207,9 +170,27 @@
     <span class="nav-hint" id="navHint"></span>
   </div>
 
-  <div class="row bottom">
-    <section class="col lav">
-      <div class="head"><span class="dot"></span><span>3 HTML</span><span class="count" id="picCount"></span></div>
+  <div class="row two">
+    <section class="col sky">
+      <div class="head"><span class="dot"></span><span>Group links</span><span class="count" id="selStat"></span></div>
+      <div class="kw" id="kwRow" onclick="copyKeyword()">
+        <span id="kwText"></span><span class="copied" id="kwCopied"></span>
+      </div>
+      <textarea id="groupLinks" onclick="autoPasteGroup(this)" placeholder="...-1.jpg?w=800&amp;h=472&#10;...-1.webp?w=800&amp;h=472" spellcheck="false"></textarea>
+      <div class="meta"><span>click to paste jpg + webp</span><span class="copied" id="groupCopied"></span></div>
+    </section>
+
+    <section class="col sky">
+      <div class="head"><span class="dot"></span><span>Group preview</span><span class="count" id="previewCount"></span></div>
+      <div class="preview-head"><span>webp shown · click image to copy &lt;picture&gt;</span><span class="copied" id="previewCopied"></span></div>
+      <div class="grid" id="grid"></div>
+      <div class="empty" id="empty">0 pictures</div>
+    </section>
+  </div>
+
+  <div class="row three">
+    <section class="col peach">
+      <div class="head"><span class="dot"></span><span>HTML</span><span class="count" id="picCount"></span></div>
       <textarea id="htmlInput" onclick="autoPaste(this)" placeholder="&lt;picture&gt;...&lt;/picture&gt;" spellcheck="false"></textarea>
       <div class="meta">
         <label><input type="checkbox" id="syncSize" checked> Sync size</label>
@@ -218,36 +199,22 @@
     </section>
 
     <section class="col peach">
-      <div class="head"><span class="dot"></span><span>4 Result</span><span class="count ok" id="status"></span></div>
+      <div class="head"><span class="dot"></span><span>Result</span><span class="count ok" id="status"></span></div>
       <textarea id="out" readonly placeholder="ready" spellcheck="false"></textarea>
-      <div class="meta">
-        <span class="tip" id="resultStatus">click to copy</span>
-        <span class="copied" id="copied"></span>
-      </div>
+      <div class="meta"><span id="resultStatus">click to copy</span><span class="copied" id="copied"></span></div>
       <div class="detail" id="resultDetail"></div>
     </section>
   </div>
-
-  <section class="card preview">
-    <div class="preview-head" onclick="togglePreview()">
-      <span class="arrow" id="arrow">▾</span><span class="dot"></span><span>Preview</span>
-      <span class="count" id="previewCount"></span>
-      <span class="warn" id="warn"></span>
-    </div>
-    <div class="grid" id="grid"></div>
-    <div class="empty" id="empty">0 images</div>
-  </section>
 </div>
 
 <script>
   const $ = id => document.getElementById(id);
+  const LOADING = 'https://images.hitpaw.com/images/common/loading.svg';
   let down = null;
-  let previewOpen = true;
   let orderOpen = true;
   let navExpanded = false;
   let groupList = [];
   let activeIdx = 0;
-  let lastRefs = [];
 
   function extractUrls(text) {
     return String(text || '').match(/https?:\/\/[^\s"'<>\u0000-\u001f]+/g) || [];
@@ -258,7 +225,17 @@
     return clean.slice(clean.lastIndexOf('/') + 1);
   }
 
-  // ---- Order: reference URL slug matching (same as imggroup) ----
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function escAttr(url) {
+    return String(url || '').replace(/&amp;/g, '&').replace(/&/g, '&amp;');
+  }
+
+  // ---- Order: reference URL slug matching ----
   function refSlug(raw) {
     let s = String(raw || '').trim();
     if (!s) return '';
@@ -313,23 +290,20 @@
     map.forEach((arr, name) => orig.push({ name, urls: arr, refIdx: 0 }));
 
     const refs = parseRefKeys(rawRefs);
-    let hitRefs = [], missRefs = [];
-    if (refs.length) {
-      const used = new Set(), ordered = [];
-      refs.forEach((rk, idx) => {
-        const hits = orig.filter(g => !used.has(g.name) && groupMatchesRef(g.name, rk.key));
-        if (hits.length) {
-          hits.forEach(g => { g.refIdx = idx + 1; used.add(g.name); ordered.push(g); });
-          hitRefs.push(rk);
-        } else missRefs.push(rk);
-      });
-      orig.forEach(g => { if (!used.has(g.name)) ordered.push(g); });
-      return { ordered, refs, hitRefs, missRefs, missGroups: ordered.filter(g => !g.refIdx) };
-    }
-    return { ordered: orig, refs, hitRefs, missRefs, missGroups: [] };
+    if (!refs.length) return { ordered: orig, refs, hitRefs: [], missRefs: [], missGroups: [] };
+    const used = new Set(), ordered = [], hitRefs = [], missRefs = [];
+    refs.forEach((rk, idx) => {
+      const hits = orig.filter(g => !used.has(g.name) && groupMatchesRef(g.name, rk.key));
+      if (hits.length) {
+        hits.forEach(g => { g.refIdx = idx + 1; used.add(g.name); ordered.push(g); });
+        hitRefs.push(rk);
+      } else missRefs.push(rk);
+    });
+    orig.forEach(g => { if (!used.has(g.name)) ordered.push(g); });
+    return { ordered, refs, hitRefs, missRefs, missGroups: ordered.filter(g => !g.refIdx) };
   }
 
-  // ---- Picture swap (verified rules) ----
+  // ---- jpg + webp pair ----
   function baseAndExt(url) {
     const clean = url.split(/[?#]/)[0];
     const i = clean.lastIndexOf('/');
@@ -354,6 +328,26 @@
     return groups;
   }
 
+  function altFromUrl(url) {
+    let file = fileNameOf(url).replace(/\.(jpg|jpeg|png|webp|gif|avif)$/i, '');
+    return file.split(/[-_]+/).filter(Boolean).map(w => {
+      if (/^\d+$/.test(w)) return w;
+      if (w.toLowerCase() === 'ai') return 'AI';
+      return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
+    }).join(' ');
+  }
+
+  function pictureSnippet(g) {
+    const webp = escAttr(g.webp || g.jpg);
+    const jpg = escAttr(g.jpg || g.webp);
+    const alt = esc(altFromUrl(g.jpg || g.webp));
+    return '<picture>\n'
+      + '<source type="image/webp" class="lozad img-fluid" srcset="' + LOADING + '" data-srcset="' + webp + '">\n'
+      + '<img class="lozad img-fluid pic-normal" src="' + LOADING + '" data-src="' + jpg + '" alt="' + alt + '">\n'
+      + '</picture>';
+  }
+
+  // ---- HTML replace (keep alt, class, loading.svg, text) ----
   function dimsFromUrl(url) {
     try {
       const q = new URL(url).searchParams;
@@ -364,7 +358,7 @@
 
   function replaceAttr(tag, attr, val) {
     const re = new RegExp('(\\b' + attr + '\\s*=\\s*")([^"]*)(")', 'i');
-    return re.test(tag) ? tag.replace(re, (m, p1, p2, p3) => p1 + val + p3) : tag;
+    return re.test(tag) ? tag.replace(re, (m, p1, p2, p3) => p1 + escAttr(val) + p3) : tag;
   }
 
   function hasAttr(tag, attr) {
@@ -378,7 +372,7 @@
       out = out.replace(/<source\b[^>]*>/gi, tag => {
         if (hasAttr(tag, 'data-srcset')) return replaceAttr(tag, 'data-srcset', group.webp);
         if (hasAttr(tag, 'srcset')) return replaceAttr(tag, 'srcset', group.webp);
-        return tag.replace(/\/?>$/, ' data-srcset="' + group.webp + '">');
+        return tag.replace(/\/?>$/, ' data-srcset="' + escAttr(group.webp) + '">');
       });
     } else notes.push('no webp');
 
@@ -387,7 +381,7 @@
         let t = tag;
         if (hasAttr(t, 'data-src')) t = replaceAttr(t, 'data-src', group.jpg);
         else if (/\bsrc\s*=\s*"[^"]*"/i.test(t)) t = replaceAttr(t, 'src', group.jpg);
-        else t = t.replace(/\/?>$/, ' data-src="' + group.jpg + '">');
+        else t = t.replace(/\/?>$/, ' data-src="' + escAttr(group.jpg) + '">');
         const d = dimsFromUrl(group.jpg) || dimsFromUrl(group.webp);
         if (opt.syncSize && d) {
           if (hasAttr(t, 'width')) t = replaceAttr(t, 'width', d.w);
@@ -420,17 +414,6 @@
     return { result, groups, records, pictureCount: i };
   }
 
-  function shortName(url) {
-    if (!url) return '—';
-    return fileNameOf(url) || '—';
-  }
-
-  function esc(s) {
-    return String(s == null ? '' : s)
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-  }
-
   function flash(el, msg) {
     el.textContent = msg;
     clearTimeout(el._t);
@@ -443,10 +426,9 @@
     catch { flash(el, 'Copy failed'); }
   }
 
-  function copyChip(el) {
-    flash(el, 'Copied ✓');
-    if (el._restore) clearTimeout(el._restore);
-    el._restore = setTimeout(() => { el.textContent = el.dataset.view; }, 1200);
+  function copyKeyword() {
+    const g = groupList[activeIdx];
+    if (g) copyText(g.name, $('kwCopied'));
   }
 
   function bindCopy(el, getText, feedbackEl) {
@@ -469,12 +451,6 @@
     $('orderBody').hidden = !orderOpen;
     $('orderArrow').textContent = orderOpen ? '▾' : '▸';
     $('orderToggle').textContent = orderOpen ? '▴ collapse' : '';
-  }
-
-  function togglePreview() {
-    previewOpen = !previewOpen;
-    $('grid').hidden = !previewOpen;
-    $('arrow').textContent = previewOpen ? '▾' : '▸';
   }
 
   function saveOpt() {
@@ -505,13 +481,29 @@
     } catch {}
   }
 
+  async function autoPasteGroup(el) {
+    if (!groupList[activeIdx]) return;
+    try {
+      const txt = await navigator.clipboard.readText();
+      if (txt && txt !== el.value) {
+        el.value = txt;
+        applyGroupLinks();
+      }
+    } catch {}
+  }
+
+  function applyGroupLinks() {
+    const g = groupList[activeIdx];
+    if (!g) return;
+    g.urls = extractUrls($('groupLinks').value);
+    $('selStat').textContent = String(activeIdx + 1).padStart(2, '0') + (g.refIdx ? ' hit' : ' miss') + ' · ' + g.urls.length + ' links';
+    renderPreview();
+    renderSwap();
+  }
+
   function renderOrder(info) {
     const { refs, hitRefs, missRefs, missGroups } = info;
-    if (!refs.length) {
-      $('orderStat').textContent = '';
-      $('orderMiss').textContent = '';
-      return;
-    }
+    if (!refs.length) { $('orderStat').textContent = ''; $('orderMiss').textContent = ''; return; }
     $('orderStat').textContent = refs.length + ' URLs · ' + hitRefs.length + ' hit · ' + missRefs.length + ' miss';
     const parts = [];
     if (missRefs.length) parts.push('miss: ' + missRefs.map(r => r.slug).join(' · '));
@@ -522,47 +514,32 @@
   function renderNav() {
     const bar = $('navBar');
     bar.querySelectorAll('.chip').forEach(el => el.remove());
-    if (!groupList.length) {
-      $('navHint').textContent = '';
-      return;
-    }
+    $('navHint').textContent = groupList.length ? groupList.length + ' groups · selected ' + String(activeIdx + 1).padStart(2, '0') : '';
+    if (!groupList.length) return;
     const limit = 8;
     groupList.forEach((g, i) => {
       if (!navExpanded && i >= limit) return;
       const s = document.createElement('span');
       const view = String(i + 1).padStart(2, '0') + (g.refIdx ? ' hit' : ' miss');
       s.className = 'chip' + (g.refIdx ? '' : ' miss') + (i === activeIdx ? ' on' : '');
-      s.dataset.view = view;
-      s.dataset.key = g.name;
       s.textContent = view;
       s.title = g.name + ' · ' + g.urls.length + ' links';
       s.onclick = () => {
-        if (s.textContent === 'Copied ✓') { copyChip(s); return; }
         activeIdx = i;
         renderNav();
         renderSelected();
         renderSwap();
         saveOpt();
       };
-      s.ondblclick = () => copyText(g.name, s);
       bar.insertBefore(s, $('navHint'));
     });
-    if (groupList.length > limit && !navExpanded) {
+    if (groupList.length > limit) {
       const more = document.createElement('span');
       more.className = 'chip expand';
-      more.textContent = '+' + (groupList.length - limit) + ' more ▸';
-      more.onclick = () => { navExpanded = true; renderNav(); };
+      more.textContent = navExpanded ? '▴ fold' : '+' + (groupList.length - limit) + ' more ▸';
+      more.onclick = () => { navExpanded = !navExpanded; renderNav(); };
       bar.insertBefore(more, $('navHint'));
     }
-    if (navExpanded && groupList.length > limit) {
-      const less = document.createElement('span');
-      less.className = 'chip expand';
-      less.textContent = '▴ fold';
-      less.onclick = () => { navExpanded = false; renderNav(); };
-      bar.insertBefore(less, $('navHint'));
-    }
-    const g = groupList[activeIdx];
-    $('navHint').textContent = groupList.length + ' groups · selected ' + String(activeIdx + 1).padStart(2, '0');
   }
 
   function renderSelected() {
@@ -572,10 +549,9 @@
       $('kwText').textContent = '';
       $('groupLinks').value = '';
       $('previewCount').textContent = '';
-      $('warn').textContent = '';
       $('grid').innerHTML = '';
       $('empty').hidden = false;
-      $('empty').textContent = '0 images';
+      $('empty').textContent = '0 pictures';
       return;
     }
     const no = String(activeIdx + 1).padStart(2, '0') + (g.refIdx ? ' hit' : ' miss');
@@ -584,28 +560,31 @@
     $('kwCopied').textContent = '';
     $('groupLinks').value = g.urls.join('\n');
     $('groupCopied').textContent = '';
-    renderPreview(g.urls);
+    $('previewCopied').textContent = '';
+    renderPreview();
   }
 
-  function renderPreview(urls) {
+  function renderPreview() {
+    const g = groupList[activeIdx];
+    const pairs = g ? groupLinks(g.urls.join('\n')) : [];
     const grid = $('grid');
     grid.innerHTML = '';
-    $('previewCount').textContent = urls.length ? urls.length + ' · in group order' : '';
-    $('empty').hidden = urls.length > 0;
-    if (!urls.length) { $('empty').textContent = '0 images'; return; }
-    urls.forEach((url, i) => {
-      const name = shortName(url);
+    $('previewCount').textContent = pairs.length ? pairs.length + ' pictures' : '';
+    $('empty').hidden = pairs.length > 0;
+    if (!pairs.length) { $('empty').textContent = '0 pictures'; return; }
+    pairs.forEach((pair, i) => {
+      const url = pair.webp || pair.jpg;
+      const name = fileNameOf(url);
       const d = document.createElement('div');
       d.className = 'thumb';
       d.innerHTML = '<span class="no">' + String(i + 1).padStart(2, '0') + '</span>'
         + '<img loading="lazy" src="' + esc(url) + '" alt="' + esc(name) + '">'
         + '<div class="fail">—</div>'
-        + '<div class="name">' + esc(name) + '</div>';
+        + '<div class="name">' + esc(name) + '</div>'
+        + '<span class="copied" hidden>Copied ✓</span>';
       const img = d.querySelector('img');
-      if (img) {
-        img.onerror = () => { img.style.display = 'none'; d.querySelector('.fail').style.display = 'flex'; };
-        img.onclick = () => window.open(url, '_blank');
-      }
+      if (img) img.onerror = () => { img.style.display = 'none'; d.querySelector('.fail').style.display = 'flex'; };
+      d.onclick = () => copyText(pictureSnippet(pair), d.querySelector('.copied'));
       grid.appendChild(d);
     });
   }
@@ -617,12 +596,11 @@
     const picN = (String(html).match(/<picture\b/gi) || []).length;
     const pairs = groupLinks(links);
     $('picCount').textContent = picN ? picN + ' pics' : '';
-    $('linkCount').textContent = groupList.length ? extractUrls($('linkInput').value).length + ' links · ' + groupList.length + ' groups' : '';
+    $('linkCount').textContent = extractUrls($('linkInput').value).length + ' links';
 
     const opt = { syncSize: $('syncSize').checked, dropComment: $('dropComment').checked };
     const { result, records } = swapHtml(html, links, opt);
     $('out').value = (picN && pairs.length) ? result : '';
-    saveOpt();
 
     const ok = records.filter(r => !r.notes.length).length;
     $('status').textContent = (picN || pairs.length) ? ok + ' / ' + picN : '';
@@ -633,9 +611,8 @@
     const missingNums = records.filter(r => r.notes.includes('no link')).map(r => r.idx + 1);
     if (missingNums.length) warns.push('#' + String(missingNums[0]).padStart(2, '0') + ' incomplete');
     $('resultStatus').textContent = warns.length ? warns.join(' · ') : 'click to copy';
-    $('resultStatus').className = 'tip' + (warns.length ? ' warn' : '');
+    $('resultStatus').className = warns.length ? 'warn' : '';
     $('copied').textContent = '';
-    $('warn').textContent = warns.join(' · ');
 
     const details = [];
     if (pairs.length > picN) {
@@ -648,12 +625,12 @@
     $('resultDetail').textContent = (picN || pairs.length)
       ? pairs.length + ' pairs, ' + picN + ' <picture>' + (details.length ? ' · ' + details.join(' · ') : '')
       : '';
+    saveOpt();
   }
 
   function rebuild() {
     const prevName = groupList[activeIdx] ? groupList[activeIdx].name : '';
     const info = buildGroups($('linkInput').value, $('orderInput').value);
-    lastRefs = info.refs;
     groupList = info.ordered;
     const idx = prevName ? groupList.findIndex(g => g.name === prevName) : -1;
     activeIdx = idx >= 0 ? idx : 0;
@@ -661,14 +638,10 @@
     renderNav();
     renderSelected();
     renderSwap();
-    saveOpt();
   }
 
-  $('kwRow').addEventListener('click', () => {
-    const g = groupList[activeIdx];
-    if (g) copyText(g.name, $('kwCopied'));
-  });
-  bindCopy($('groupLinks'), () => $('groupLinks').value, $('groupCopied'));
+  $('kwRow').addEventListener('click', copyKeyword);
+  $('groupLinks').addEventListener('input', applyGroupLinks);
   bindCopy($('out'), () => $('out').value, $('copied'));
   ['orderInput', 'linkInput', 'htmlInput'].forEach(id => $(id).addEventListener('input', schedule));
   $('syncSize').addEventListener('change', renderSwap);
@@ -683,10 +656,7 @@
     const prev = localStorage.getItem('os_active') || '';
     rebuild();
     const idx = groupList.findIndex(g => g.name === prev);
-    if (idx >= 0) {
-      activeIdx = idx;
-      renderNav(); renderSelected(); renderSwap();
-    }
+    if (idx >= 0) { activeIdx = idx; renderNav(); renderSelected(); renderSwap(); }
   } catch { rebuild(); }
 </script>
 </body>
