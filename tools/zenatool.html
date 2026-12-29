@@ -1331,7 +1331,7 @@ https://edimakor.hitpaw.de/video-editing-tips/example.html    Video-Tipps`,
     resLinkMany:"Links",
 
     replaceRules:[
-      ['https://edimakor.hitpaw.com','https://edimakor.hitpaw.de'],
+      ['href="https://edimakor.hitpaw.com','href="https://edimakor.hitpaw.de'],
       ['href="https://app.edimakor.ai/en','href="https://app.edimakor.ai/de'],
       ['href="https://www.edimakor.ai/','href="https://www.edimakor.ai/de'],
       ['hitpaw-edimakor-full_8656','hitpaw-edimakor-full_8670'],
@@ -1413,7 +1413,7 @@ https://edimakor.hitpaw.es/video-editing-tips/example.html    Consejos de edici�
     resLinkMany:"enlaces",
 
     replaceRules:[
-      ['https://edimakor.hitpaw.com','https://edimakor.hitpaw.es'],
+      ['href="https://edimakor.hitpaw.com','href="https://edimakor.hitpaw.es'],
       ['href="https://app.edimakor.ai/en','href="https://app.edimakor.ai/es'],
       ['href="https://www.edimakor.ai/','href="https://www.edimakor.ai/es'],
       ['hitpaw-edimakor-full_8656','hitpaw-edimakor-full_8670'],
@@ -1431,7 +1431,8 @@ https://edimakor.hitpaw.es/video-editing-tips/example.html    Consejos de edici�
 /* 替换规则的当前值（可编辑），每种语言各保存一份 */
 
 const BUILTIN_RULE_COUNT = 5;   /* 前 5 条为内置规则，后 3 条为始终可填的自定义规则 */
-const RULES_KEY = "zenatool_rules_v1";
+const RULES_KEY = "zenatool_rules_v2";
+const RULES_LEGACY_KEY = "zenatool_rules_v1";
 
 const ruleState = {
   de:UI.de.replaceRules.map(rule => [rule[0],rule[1]]),
@@ -1445,17 +1446,37 @@ function saveRules(){
 function loadRules(){
   try{
     const saved = JSON.parse(localStorage.getItem(RULES_KEY) || "null");
-    if(!saved) return;
+    if(!saved) return false;
     for(const lang of ["de","es"]){
       const arr = saved[lang];
       if(Array.isArray(arr) && arr.length === UI[lang].replaceRules.length){
         ruleState[lang] = arr.map(r => [String(r && r[0] || ""), String(r && r[1] || "")]);
       }
     }
+    return true;
+  }catch{ return false; }
+}
+
+/* 旧版缓存可能含被放宽的内置规则；仅迁移 3 条自定义，内置以本版默认值为准 */
+function migrateLegacyCustomRules(){
+  try{
+    if(localStorage.getItem(RULES_KEY)) return;
+    const old = JSON.parse(localStorage.getItem(RULES_LEGACY_KEY) || "null");
+    if(!old) return;
+    for(const lang of ["de","es"]){
+      const arr = old[lang];
+      if(!Array.isArray(arr)) continue;
+      for(let i = BUILTIN_RULE_COUNT; i < Math.min(arr.length, ruleState[lang].length); i++){
+        ruleState[lang][i] = [String(arr[i] && arr[i][0] || ""), String(arr[i] && arr[i][1] || "")];
+      }
+    }
+    saveRules();
+    localStorage.removeItem(RULES_LEGACY_KEY);
   }catch{}
 }
 
 loadRules();
+migrateLegacyCustomRules();
 
 let rulesUnlocked = false;
 
