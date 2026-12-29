@@ -6,163 +6,220 @@
 <title>批量获取与导出 · YouTube / X / 文章</title>
 <style>
 :root{
-  --bg:#faf8ff; --card:#fff; --ink:#2f2349; --muted:#7e709c;
-  --purple:#7850d4; --purple-soft:#f1eaff; --purple-line:#e5daf8;
-  --pink:#e46ba7; --pink-soft:#fdeef6; --mint:#27a888; --mint-soft:#e6f7f1;
-  --amber:#9a5b00; --amber-soft:#fff4d9; --red:#cf4d68;
+  --bg:#f7f6fb; --card:#fff; --ink:#2f2349; --muted:#7e709c; --faint:#a49ab8;
+  --line:#e6e0f2; --line-soft:#f0ecf8;
+  --purple:#7150d1; --purple-dark:#5e3ebc; --purple-soft:#f2ecff; --purple-line:#d8caf6;
+  --pink:#d95c9c; --pink-soft:#fdeef6; --mint:#1f9c7d; --mint-soft:#e7f6f0;
+  --amber:#9a5b00; --amber-soft:#fff4d9; --red:#cf4d68; --red-soft:#fdeef1;
+  --r:12px; --rs:8px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-body{max-width:1080px;margin:0 auto;padding:22px 20px 60px;font:14px/1.6 system-ui,"微软雅黑",sans-serif;color:var(--ink);background:var(--bg)}
-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--purple-line)}
-h1{font-size:20px;font-weight:600;display:flex;align-items:center;gap:9px}
-.dot{width:9px;height:9px;border-radius:50%;display:inline-block}
-.dot.a{background:var(--purple)}.dot.b{background:var(--pink)}.dot.c{background:var(--mint)}
+body{max-width:1040px;margin:0 auto;padding:28px 20px 190px;font:13px/1.6 system-ui,"微软雅黑",sans-serif;color:var(--ink);background:var(--bg)}
+.page-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+h1{font-size:20px;font-weight:600;letter-spacing:-.2px;display:flex;align-items:center;gap:10px}
+.dots{display:inline-flex;gap:3px;align-items:center}
+.dots i{width:7px;height:7px;border-radius:50%;display:block}
+.dots i:nth-child(1){background:var(--purple)}.dots i:nth-child(2){background:var(--pink)}.dots i:nth-child(3){background:var(--mint)}
+.sub{margin-top:4px;font-size:12px;color:var(--muted)}
+.head-acts{display:flex;align-items:center;gap:10px}
 #status{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
-.card{background:var(--card);border:1px solid var(--purple-line);border-radius:14px;padding:14px 16px;margin-bottom:12px;box-shadow:0 4px 16px rgba(110,70,190,.05)}
-label{font-size:12px;color:var(--muted)}
-textarea,select,input[type=text]{font:inherit;color:var(--ink);background:#fdfcff;border:1px solid var(--purple-line);border-radius:9px;padding:8px 10px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin-bottom:14px;overflow:hidden}
+.step-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 16px;border-bottom:1px solid var(--line-soft)}
+.step-no{width:22px;height:22px;border-radius:6px;background:var(--purple-soft);color:var(--purple);font-size:11px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.step-title{font-size:14px;font-weight:600}
+.step-side{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.step-body{padding:14px 16px}
+.segment{display:inline-flex;gap:2px;padding:2px;background:#f4f0fb;border:1px solid var(--line);border-radius:9px}
+.segment button{border:0;border-radius:7px;padding:5px 12px;font-size:12px;background:transparent;color:var(--muted)}
+.segment button:hover{background:#e9dffa;color:var(--purple)}
+.segment button.on{background:var(--card);color:var(--purple);font-weight:600;box-shadow:0 1px 2px rgba(60,40,120,.08)}
+#modeHint{font-size:12px;color:var(--muted)}
+.field-label{display:block;font-size:12px;color:var(--muted);margin-bottom:8px}
+textarea,select,input[type=text]{font:inherit;color:var(--ink);background:#fdfcff;border:1px solid var(--line);border-radius:var(--rs);padding:8px 10px}
+textarea:focus,select:focus,input[type=text]:focus{outline:none;border-color:var(--purple)}
 textarea{width:100%;resize:vertical}
-#input{height:132px;font-size:13px;line-height:1.6}
+#input{height:126px;font-size:13px;line-height:1.6}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
-button{font:inherit;font-size:13px;cursor:pointer;border:1px solid var(--purple-line);border-radius:9px;padding:6px 14px;background:var(--purple-soft);color:var(--purple);transition:background .15s,transform .1s}
-button:hover{background:#e7dcff}
+button{font:inherit;font-size:12.5px;cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:6px 13px;background:var(--card);color:var(--ink);transition:background .15s,border-color .15s}
+button:hover{background:var(--purple-soft);border-color:var(--purple-line)}
 button:active{transform:translateY(1px)}
-button.primary{background:var(--purple);border-color:var(--purple);color:#fff}
-button.primary:hover{background:#6742c4}
-button.mini{padding:3px 10px;font-size:12px}
-button.icon{padding:2px 8px;font-size:15px;line-height:1.2;background:transparent;border-color:transparent;color:var(--muted)}
-button.icon:hover{background:var(--pink-soft);color:var(--pink)}
+button.primary{background:var(--purple);border-color:var(--purple);color:#fff;font-weight:500;padding:6px 18px}
+button.primary:hover{background:var(--purple-dark);border-color:var(--purple-dark)}
+button.mini{padding:3px 10px;font-size:11.5px;border-radius:6px;background:var(--purple-soft);color:var(--purple);border-color:transparent}
+button.mini:hover{background:#e5d9ff;border-color:transparent}
+button.icon{padding:2px 7px;font-size:15px;line-height:1.2;background:transparent;border-color:transparent;color:var(--faint)}
+button.icon:hover{background:var(--red-soft);color:var(--red)}
 button:disabled{opacity:.45;cursor:not-allowed}
-.modebar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
-.modebar button{border-radius:8px;background:#fff}
-.modebar button.on{background:var(--purple);border-color:var(--purple);color:#fff}
-#modeHint{margin-left:auto;font-size:12px;color:var(--muted)}
-.opts{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-bottom:12px;padding:6px 10px;font-size:12px;color:var(--muted);background:#fff;border:1px solid var(--purple-line);border-radius:12px}
-.opt-group{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding-right:12px;border-right:1px dashed var(--purple-line)}
+#meta{font-size:12px;color:var(--muted);margin-left:auto;font-variant-numeric:tabular-nums}
+.settings{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+.settings>summary{cursor:pointer;font-size:12px;color:var(--purple);list-style:none;display:flex;align-items:center;gap:6px;user-select:none}
+.settings>summary::-webkit-details-marker{display:none}
+.settings>summary::before{content:"▸";font-size:11px;transition:transform .15s}
+.settings[open]>summary::before{transform:rotate(90deg)}
+#settingsHint{margin-left:auto;font-size:11.5px;color:var(--faint)}
+.opts{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:10px;padding:10px 12px;background:#faf8ff;border:1px solid var(--line);border-radius:var(--rs)}
+.opt-group{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-right:12px;border-right:1px solid var(--line)}
 .opt-group b{color:var(--ink);font-weight:600;font-size:12px}
-.opts label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.opts label{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);cursor:pointer}
 .opts select{padding:3px 8px;font-size:12px}
-.opts input[type=text]{padding:3px 8px;font-size:12px;width:260px}
-#inputWorker{flex:1;min-width:240px}
-#meta{font-size:12px;color:var(--muted);margin-left:auto}
-#failPanel{margin-top:10px;padding:8px 10px;border-radius:9px;background:var(--pink-soft);border:1px solid #f6d8e7;font-size:12px;color:var(--red)}
-#failPanel summary{cursor:pointer}
-#failPanel ul{margin:6px 0 0 18px;word-break:break-all;max-height:120px;overflow:auto}
-.result-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:12px;color:var(--muted);margin-bottom:10px}
-.result-head b{color:var(--purple);font-weight:600}
+.opts input[type=text]{padding:3px 8px;font-size:12px;width:250px}
+#failPanel{margin-top:12px;border:1px solid #f3d4df;border-radius:var(--rs);background:var(--red-soft);font-size:12px;color:var(--red)}
+#failPanel summary{cursor:pointer;padding:7px 10px;font-weight:500}
+#failPanel ul{margin:0;padding:0 12px 8px 26px;word-break:break-all;max-height:140px;overflow:auto}
 .block{margin-bottom:14px}
-.block-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;font-weight:600;color:var(--purple);padding:6px 4px 8px;border-bottom:1px dashed var(--purple-line);margin-bottom:8px}
+.block:last-child{margin-bottom:0}
+.block-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;font-weight:600;padding:7px 12px;border:1px solid var(--line);border-bottom:0;border-radius:var(--rs) var(--rs) 0 0;background:#faf8ff}
+.block-head .platform{color:var(--purple)}
 .block-head .spec{font-size:11px;font-weight:400;color:var(--muted)}
 .block-head .badge{padding:1px 8px;border-radius:99px;font-size:11px;font-weight:600;background:var(--purple-soft);color:var(--purple)}
-.block-head .右{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:11px;font-weight:400;color:var(--muted)}
-.group-tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.block-head .右{margin-left:auto;font-size:11px;font-weight:400;color:var(--faint)}
+.group-tabs{display:flex;gap:6px;flex-wrap:wrap;padding:8px 12px;background:#fdfcff;border:1px solid var(--line);border-bottom:0;margin-bottom:-1px}
 .group-tabs button.on{background:var(--purple);border-color:var(--purple);color:#fff}
-.item{margin-bottom:10px;border:1px solid var(--purple-line);border-radius:11px;overflow:hidden}
+.item{margin-bottom:8px;border:1px solid var(--line);border-radius:var(--rs);overflow:hidden;background:var(--card)}
 .item:last-child{margin-bottom:0}
-.item-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--purple-soft);padding:7px 12px;border-bottom:1px solid var(--purple-line)}
-.item-head .idx{font-weight:600;color:var(--purple);font-size:13px}
-.item-head .slug,.item-head .id{font-family:Consolas,monospace;font-size:12px;color:var(--muted)}
-.tag{padding:1px 8px;border-radius:99px;font-size:11px;font-weight:600}
+.item-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#faf8ff;padding:7px 12px;border-bottom:1px solid var(--line-soft)}
+.item-head .idx{font-weight:600;color:var(--purple);font-size:12px;min-width:20px}
+.item-head .slug,.item-head .id{font-family:Consolas,monospace;font-size:11.5px;color:var(--muted)}
+.tag{padding:1px 8px;border-radius:99px;font-size:11px;font-weight:500}
 .tag.shorts{background:var(--pink-soft);color:var(--pink)}
 .tag.long{background:var(--mint-soft);color:var(--mint)}
 .item-head .dur{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
 .item-head .acts{margin-left:auto;display:flex;gap:4px;align-items:center}
-.item-body{padding:10px 12px;font-family:Consolas,"微软雅黑",monospace;font-size:12.5px;line-height:1.65;white-space:pre-wrap;word-break:break-word}
+.item-body{padding:10px 12px;font-family:Consolas,"微软雅黑",monospace;font-size:12px;line-height:1.65;white-space:pre-wrap;word-break:break-word}
 .item-body .mark{color:var(--purple);font-weight:600}
 .item-body .promo{background:var(--amber-soft);color:var(--amber);border-left:3px solid #e8a94a;padding:1px 6px;border-radius:0 4px 4px 0;display:block}
-.item-main{padding:12px;display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;line-height:1.65;word-break:break-word}
-.item-main img{width:220px;height:130px;object-fit:cover;border-radius:8px;border:1px solid var(--purple-line);flex:none;background:#f6f3fd}
+.item-main{padding:11px 12px;display:flex;gap:14px;flex-wrap:wrap;font-size:12px;line-height:1.65;word-break:break-word}
+.item-main img{width:200px;height:120px;object-fit:cover;border-radius:var(--rs);border:1px solid var(--line);flex:none;background:#f6f3fd}
 .item-main .col{flex:1;min-width:240px}
 .item-main .row{margin-bottom:6px}
+.item-main .mark{color:var(--purple);font-weight:600}
+.item-main .h1{font-weight:600;color:var(--ink)}
 .item-main .desc{white-space:pre-wrap}
 .item-main a{color:var(--purple);text-decoration:none;word-break:break-all}
 .item-main a:hover{text-decoration:underline}
-#exportCard{position:sticky;bottom:12px;z-index:5;box-shadow:0 -4px 18px rgba(110,70,190,.09)}
-#exportStatus{font-size:12px;color:var(--mint);margin-left:auto}
-details.preview[open]{max-height:46vh;overflow:auto}
+#exportCard{position:sticky;bottom:12px;z-index:10;border-color:var(--purple-line);padding:12px 16px;box-shadow:0 -6px 24px rgba(80,50,150,.08)}
+#exportCard .step-head{padding:0 0 9px;margin-bottom:10px}
+.dock-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.dock-tabs button{padding:4px 11px;font-size:11.5px}
+.dock-tabs button.on{background:var(--purple);border-color:var(--purple);color:#fff}
+#exportMeta{font-size:11.5px;color:var(--muted)}
+#exportStatus{font-size:11.5px;color:var(--mint);margin-left:auto}
+details.preview{margin-top:8px;border-top:1px dashed var(--line-soft);padding-top:6px}
+details.preview[open]{max-height:38vh;overflow:auto}
 details.preview summary{cursor:pointer;font-size:12px;color:var(--purple)}
 input[type=checkbox]{accent-color:var(--purple);width:14px;height:14px}
 #exportTable{width:100%;border-collapse:collapse;margin-top:8px;table-layout:fixed}
-#exportTable th,#exportTable td{border:1px solid var(--purple-line);padding:8px 10px;text-align:left;vertical-align:top;font-size:12px}
+#exportTable th,#exportTable td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;font-size:12px}
 #exportTable th{background:var(--purple-soft);color:#4a2a8a;font-weight:600}
 #exportTable td{white-space:pre-wrap;word-break:break-word;font-family:Consolas,"微软雅黑",monospace;line-height:1.6}
 #exportTable td.empty-col{background:#fcfbff;color:var(--muted)}
 #exportTable tr.prompt-row td{background:var(--amber-soft);color:var(--amber);font-family:system-ui,"微软雅黑",sans-serif}
-.empty{text-align:center;color:var(--muted);padding:26px 10px;font-family:system-ui,"微软雅黑",sans-serif}
+.empty{text-align:center;color:var(--muted);padding:28px 12px;font-size:12.5px;background:#faf8ff;border:1px dashed var(--line);border-radius:var(--rs)}
 .toast-wrap{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:99;pointer-events:none;display:flex;justify-content:center}
 .toast{padding:8px 16px;border-radius:10px;font-size:13px;background:var(--mint-soft);border:1px solid #bfe7d8;color:#146b55;box-shadow:0 6px 20px rgba(74,65,84,.12);animation:toastIn .18s ease-out}
 .toast.warn{background:var(--amber-soft);border-color:#eecf9b;color:var(--amber)}
-.toast.muted{background:#fff;border-color:var(--purple-line);color:var(--muted)}
+.toast.muted{background:#fff;border-color:var(--line);color:var(--muted)}
 @keyframes toastIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 [hidden]{display:none!important}
-@media(max-width:760px){.opt-group{border-right:0;padding-right:0}.opts input[type=text]{width:180px}#modeHint{margin-left:0}}
+@media(max-width:760px){
+  body{padding:18px 12px 210px}
+  .step-side{margin-left:0;width:100%}
+  .segment{width:100%}
+  .segment button{flex:1;padding:5px 8px}
+  #modeHint,#meta{margin-left:0}
+  .opt-group{border-right:0;padding-right:0}
+  .opts input[type=text]{width:100%}
+  #settingsHint{margin-left:0}
+  #exportStatus{margin-left:0}
+}
 </style>
 </head>
 <body>
-<header>
-  <h1><span class="dot a"></span><span class="dot b"></span><span class="dot c"></span>批量获取与导出</h1>
-  <span id="status">0 条</span>
+<header class="page-head">
+  <div>
+    <h1><span class="dots"><i></i><i></i><i></i></span>批量获取与导出</h1>
+    <div class="sub">粘贴 YouTube / X / 文章链接，自动分流抓取，一次导出多 sheet Excel</div>
+  </div>
+  <div class="head-acts">
+    <span id="status">0 条</span>
+    <button id="testBtn" class="mini">测试连接</button>
+  </div>
 </header>
 
-<div class="modebar" id="modeBar">
-  <button data-mode="auto" class="on">Auto 自动分流</button>
-  <button data-mode="youtube">YouTube</button>
-  <button data-mode="x">X 推文</button>
-  <button data-mode="article">文章</button>
-  <span id="modeHint">按域名自动归类，一次提取分别处理</span>
-</div>
-
-<section class="card">
-  <label for="input" id="inputLabel">粘贴链接，每行一条（YouTube / X / 文章可混贴）</label>
-  <textarea id="input" spellcheck="false" placeholder="https://www.youtube.com/watch?v=...&#10;https://x.com/HitpawEdimakor/status/...&#10;https://edimakor.hitpaw.de/..."></textarea>
-  <div class="bar">
-    <button id="runBtn" class="primary">提取</button>
-    <button id="demoBtn">示例</button>
-    <button id="clearBtn">清空</button>
-    <button id="testBtn" class="mini">测试连接</button>
-    <span id="meta"></span>
+<section class="step">
+  <div class="step-head">
+    <span class="step-no">1</span><span class="step-title">输入链接</span>
+    <div class="step-side">
+      <div class="modebar segment" id="modeBar">
+        <button data-mode="auto" class="on">Auto</button>
+        <button data-mode="youtube">YouTube</button>
+        <button data-mode="x">X 推文</button>
+        <button data-mode="article">文章</button>
+      </div>
+    </div>
   </div>
-  <details id="failPanel" hidden>
-    <summary id="failTitle"></summary>
-    <ul id="failList"></ul>
-  </details>
+  <div class="step-body">
+    <label for="input" id="inputLabel">粘贴链接，每行一条（YouTube / X / 文章可混贴）</label>
+    <textarea id="input" spellcheck="false" placeholder="https://www.youtube.com/watch?v=...&#10;https://x.com/HitpawEdimakor/status/...&#10;https://edimakor.hitpaw.de/..."></textarea>
+    <div class="bar">
+      <button id="runBtn" class="primary">提取</button>
+      <button id="demoBtn">示例</button>
+      <button id="clearBtn">清空</button>
+      <span id="meta"></span>
+    </div>
+    <details class="settings" id="settings">
+      <summary>提取设置<span id="settingsHint"></span></summary>
+      <div class="opts" id="opts">
+        <div class="opt-group" data-for="youtube">
+          <b>YouTube</b>
+          <label>展示 / 导出
+            <select id="groupMode">
+              <option value="split">分开（长视频 / Shorts）</option>
+              <option value="together">一起（长视频在前）</option>
+            </select>
+          </label>
+          <label>链接占位
+            <select id="placeholder">
+              <option value="link">[link]</option>
+              <option value="numbered">[link1] / [link2]</option>
+              <option value="empty">留空</option>
+            </select>
+          </label>
+          <label><input type="checkbox" id="highlight" checked>促销高亮</label>
+        </div>
+        <div class="opt-group" data-for="web">
+          <b>X / 文章</b>
+          <label>Worker <input type="text" id="inputWorker" spellcheck="false"></label>
+        </div>
+        <label><input type="checkbox" id="instruction" checked>附本地化指令</label>
+      </div>
+    </details>
+  </div>
 </section>
 
-<div class="opts" id="opts">
-  <div class="opt-group" data-for="youtube">
-    <b>YouTube</b>
-    <label>展示 / 导出
-      <select id="groupMode">
-        <option value="split">分开（长视频 / Shorts）</option>
-        <option value="together">一起（长视频在前）</option>
-      </select>
-    </label>
-    <label>链接占位
-      <select id="placeholder">
-        <option value="link">[link]</option>
-        <option value="numbered">[link1] / [link2]</option>
-        <option value="empty">留空</option>
-      </select>
-    </label>
-    <label><input type="checkbox" id="highlight" checked>促销高亮</label>
+<section class="step" id="resultCard">
+  <div class="step-head">
+    <span class="step-no">2</span><span class="step-title">结果与修订</span>
+    <div class="step-side"><span id="modeHint">按域名自动归类，一次提取分别处理</span></div>
   </div>
-  <div class="opt-group" data-for="web">
-    <b>X / 文章</b>
-    <label>Worker <input type="text" id="inputWorker" spellcheck="false"></label>
+  <div class="step-body">
+    <div id="list"><div class="empty">粘贴链接后点「提取」，或点「示例」快速试用</div></div>
+    <details id="failPanel" hidden>
+      <summary id="failTitle"></summary>
+      <ul id="failList"></ul>
+    </details>
   </div>
-  <label><input type="checkbox" id="instruction" checked>附本地化指令</label>
-</div>
-
-<section class="card" id="resultCard">
-  <div id="list"><div class="empty">粘贴链接后点「提取」，或点「示例」快速试用</div></div>
 </section>
 
-<section class="card" id="exportCard">
-  <div class="group-tabs" id="platformTabs" hidden></div>
+<section class="step" id="exportCard">
+  <div class="step-head">
+    <span class="step-no">3</span><span class="step-title">导出</span>
+    <div class="step-side"><div class="group-tabs dock-tabs" id="platformTabs" hidden></div></div>
+  </div>
   <div class="bar" style="margin-top:0">
     <button id="xlsxBtn" class="primary" disabled>Excel (.xlsx)</button>
-    <button id="copyAllBtn" disabled>全部复制（表格）</button>
-    <button id="csvBtn" disabled>CSV</button>
+    <button id="copyAllBtn" disabled>复制当前表</button>
+    <button id="csvBtn" disabled>CSV 当前表</button>
     <span id="exportMeta"></span>
     <span id="exportStatus"></span>
   </div>
@@ -811,6 +868,13 @@ function syncUi() {
   $("highlight").checked = OPT.highlight;
   $("instruction").checked = OPT.instruction;
   $("inputWorker").value = OPT.worker;
+  const parts = [];
+  if (MODE === "auto" || MODE === "youtube") {
+    parts.push(OPT.groupMode === "split" ? "长/Shorts 分开" : "长/Shorts 一起");
+    parts.push(OPT.placeholder === "link" ? "[link]" : OPT.placeholder === "numbered" ? "[linkN]" : "链接留空");
+  }
+  if (OPT.instruction) parts.push("附指令");
+  $("settingsHint").textContent = parts.join(" · ");
 }
 function setMode(m) {
   if (MODE === m) return;
@@ -860,13 +924,11 @@ function renderAll() {
   let total = 0;
   for (const p of active) {
     const arr = RESULTS[p], ad = ADAPTERS[p];
+    if (MODE === "auto" && !arr.length) continue;
     const block = el("div", "block");
     const head = el("div", "block-head");
-    head.append(el("span", "", ad.label), el("span", "badge", arr.length + " " + ad.unit),
+    head.append(el("span", "platform", ad.label), el("span", "badge", arr.length + " " + ad.unit),
       el("span", "spec", ad.spec + " · " + ad.fetchInfo));
-    const right = el("span", "右");
-    right.textContent = arr.length ? "复制 / 重试 / ×" : "";
-    head.append(right);
     block.append(head);
     if (p === "youtube" && arr.length) {
       const tabs = el("div", "group-tabs");
@@ -884,6 +946,8 @@ function renderAll() {
     list.append(block);
     total += arr.length;
   }
+  if (!list.childNodes.length) list.append(el("div", "empty",
+    MODE === "auto" ? "粘贴链接后点「提取」，或点「示例」快速试用" : "暂无结果，点「提取」开始"));
   const shown = active.reduce((s,p) => s + RESULTS[p].filter(r => !r.error).length, 0);
   $("status").textContent = `${total} 条 · 成功 ${shown}`;
   showFailures();
@@ -902,7 +966,7 @@ function refreshExport() {
   if (!avail.includes(ACTIVE_EXPORT)) ACTIVE_EXPORT = avail[0] || "youtube";
   const tabs = $("platformTabs");
   const multi = avail.length > 1 && MODE === "auto";
-  tabs.hidden = !multi;
+  tabs.hidden = !ok;
   tabs.replaceChildren();
   if (multi) avail.forEach(p => {
     const b = el("button", "mini" + (ACTIVE_EXPORT === p ? " on" : ""),
@@ -923,7 +987,7 @@ function refreshExport() {
   const s = sheets[0];
   const n = s.rows.filter(r => !r.prompt && !r.head).length;
   const scope = multi ? ADAPTERS[ACTIVE_EXPORT].label + " · " : "";
-  $("exportMeta").textContent = `${scope}${n} 行 × ${s.widths.length} 列${OPT.instruction ? " · 含指令行" : ""}${multi ? " · Excel 含 " + avail.length + " 个 sheet" : ""}`;
+  $("exportMeta").textContent = `${scope}${n} 行 × ${s.widths.length} 列${OPT.instruction ? " · 含指令行" : ""}${multi ? " · Excel " + avail.length + " sheet / 复制与 CSV 为当前表" : ""}`;
   $("previewSummary").textContent = `预览 ${s.name}（${s.widths.length} 列）`;
   const tbl = $("exportTable");
   tbl.replaceChildren();
