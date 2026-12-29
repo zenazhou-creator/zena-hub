@@ -73,6 +73,7 @@
   .chip {
     background: #f9fdfb; border: 1px solid var(--mint-b); border-radius: 6px;
     padding: 2px 7px; color: var(--mint-a); cursor: pointer; white-space: nowrap;
+    max-width: 260px; overflow: hidden; text-overflow: ellipsis;
   }
   .chip.miss { color: var(--muted); border-color: #e5e0ea; }
   .chip.on { background: var(--mint-a); border-color: var(--mint-a); color: #fff; }
@@ -86,19 +87,16 @@
     font-family: Consolas, Monaco, monospace; font-size: 11px;
     color: var(--sky-a); cursor: pointer; user-select: none; min-height: 26px;
   }
-  .kw .copied { margin-left: auto; font-family: inherit; color: var(--mint-a); }
   .meta {
     display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
     font-size: 11px; color: var(--muted); margin-top: 6px; min-height: 16px;
   }
   .meta label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
   .meta input { accent-color: var(--mint-a); }
-  .meta .copied { margin-left: auto; color: var(--mint-a); }
   .detail { font-size: 11px; color: var(--muted); margin-top: 4px; line-height: 1.5; }
   .detail:empty { display: none; }
 
   .preview-head { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); margin-top: 8px; }
-  .preview-head .copied { margin-left: auto; color: var(--mint-a); }
   .grid {
     display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
     gap: 8px; margin-top: 8px;
@@ -124,12 +122,23 @@
     height: 72px; border-radius: 5px; display: none; align-items: center; justify-content: center;
     font-size: 11px; color: var(--muted); background: #f4f7fb;
   }
-  .thumb .copied {
-    position: absolute; top: 8px; right: 8px; font-size: 10px;
-    background: rgba(255,255,255,.94); color: var(--mint-a);
-    border-radius: 5px; padding: 1px 5px;
-  }
+  .thumb.pulse { border-color: var(--mint-a); box-shadow: 0 0 0 2px rgba(114,169,140,.18); }
   .empty { font-size: 11px; color: var(--muted); padding: 8px 0 2px; }
+
+  .toast-wrap {
+    position: fixed; right: 18px; bottom: 18px; z-index: 99;
+    display: flex; flex-direction: column; gap: 6px; pointer-events: none;
+  }
+  .toast {
+    background: #fff; border: 1px solid var(--mint-b); color: var(--ink);
+    border-radius: 8px; padding: 7px 12px; font-size: 12px;
+    box-shadow: 0 4px 14px rgba(74,65,84,.10);
+    animation: toastIn .18s ease-out;
+  }
+  .toast.ok { border-color: var(--mint-b); }
+  .toast.warn { border-color: #e8cbb9; color: var(--warn); }
+  .toast.muted { border-color: #e5e0ea; color: var(--muted); }
+  @keyframes toastIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
   @media (max-width: 980px) {
     .row.one, .row.two, .row.three { grid-template-columns: 1fr; }
@@ -152,7 +161,7 @@
         <span class="collapse" id="orderToggle">▴ collapse</span>
       </div>
       <div class="order-body" id="orderBody">
-        <textarea id="orderInput" onclick="autoPaste(this)" placeholder="https://.../how-to-create-new-year-video.html" spellcheck="false"></textarea>
+        <textarea id="orderInput" onclick="pasteLines(this)" placeholder="https://.../how-to-create-new-year-video.html" spellcheck="false"></textarea>
         <div class="order-miss" id="orderMiss"></div>
       </div>
       <div class="meta"><span>click to paste reference URLs</span></div>
@@ -160,7 +169,7 @@
 
     <section class="col mint">
       <div class="head"><span class="dot"></span><span>image links</span><span class="count" id="linkCount"></span></div>
-      <textarea id="linkInput" onclick="autoPaste(this)" placeholder="...-1.jpg?w=800&amp;h=472&#10;...-1.webp?w=800&amp;h=472" spellcheck="false"></textarea>
+      <textarea id="linkInput" onclick="pasteLines(this)" placeholder="...-1.jpg?w=800&amp;h=472&#10;...-1.webp?w=800&amp;h=472" spellcheck="false"></textarea>
       <div class="meta"><span>click to paste · auto group &amp; sort</span></div>
     </section>
   </div>
@@ -174,15 +183,15 @@
     <section class="col sky">
       <div class="head"><span class="dot"></span><span>Group links</span><span class="count" id="selStat"></span></div>
       <div class="kw" id="kwRow" onclick="copyKeyword()">
-        <span id="kwText"></span><span class="copied" id="kwCopied"></span>
+        <span id="kwText"></span>
       </div>
-      <textarea id="groupLinks" onclick="autoPasteGroup(this)" placeholder="...-1.jpg?w=800&amp;h=472&#10;...-1.webp?w=800&amp;h=472" spellcheck="false"></textarea>
-      <div class="meta"><span>click to paste jpg + webp</span><span class="copied" id="groupCopied"></span></div>
+      <textarea id="groupLinks" onclick="pasteGroup(this)" placeholder="...-1.jpg?w=800&amp;h=472&#10;...-1.webp?w=800&amp;h=472" spellcheck="false"></textarea>
+      <div class="meta"><span>click to paste jpg + webp</span></div>
     </section>
 
     <section class="col sky">
       <div class="head"><span class="dot"></span><span>Group preview</span><span class="count" id="previewCount"></span></div>
-      <div class="preview-head"><span>webp shown · click image to copy &lt;picture&gt;</span><span class="copied" id="previewCopied"></span></div>
+      <div class="preview-head"><span>webp shown · click image to copy &lt;picture&gt;</span></div>
       <div class="grid" id="grid"></div>
       <div class="empty" id="empty">0 pictures</div>
     </section>
@@ -191,7 +200,7 @@
   <div class="row three">
     <section class="col peach">
       <div class="head"><span class="dot"></span><span>HTML</span><span class="count" id="picCount"></span></div>
-      <textarea id="htmlInput" onclick="autoPaste(this)" placeholder="&lt;picture&gt;...&lt;/picture&gt;" spellcheck="false"></textarea>
+      <textarea id="htmlInput" onclick="pasteLines(this)" placeholder="&lt;picture&gt;...&lt;/picture&gt;" spellcheck="false"></textarea>
       <div class="meta">
         <label><input type="checkbox" id="syncSize" checked> Sync size</label>
         <label><input type="checkbox" id="dropComment"> Drop note</label>
@@ -201,11 +210,12 @@
     <section class="col peach">
       <div class="head"><span class="dot"></span><span>Result</span><span class="count ok" id="status"></span></div>
       <textarea id="out" readonly placeholder="ready" spellcheck="false"></textarea>
-      <div class="meta"><span id="resultStatus">click to copy</span><span class="copied" id="copied"></span></div>
+      <div class="meta"><span id="resultStatus">click to copy</span></div>
       <div class="detail" id="resultDetail"></div>
     </section>
   </div>
 </div>
+<div class="toast-wrap" id="toastBox"></div>
 
 <script>
   const $ = id => document.getElementById(id);
@@ -414,24 +424,44 @@
     return { result, groups, records, pictureCount: i };
   }
 
-  function flash(el, msg) {
-    el.textContent = msg;
-    clearTimeout(el._t);
-    el._t = setTimeout(() => { el.textContent = ''; }, 1200);
+  // ---- Toast: single feedback channel for copy / paste ----
+  let toastTimer = null;
+  function toast(msg, kind) {
+    const box = $('toastBox');
+    box.innerHTML = '<div class="toast ' + (kind || 'ok') + '">' + esc(msg) + '</div>';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { box.innerHTML = ''; }, 1700);
   }
 
-  async function copyText(text, el) {
+  async function copyText(text, label, pulseEl) {
     if (!text) return;
-    try { await navigator.clipboard.writeText(text); flash(el, 'Copied ✓'); }
-    catch { flash(el, 'Copy failed'); }
+    let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; } catch {}
+    if (!ok) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        ok = document.execCommand('copy');
+        ta.remove();
+      } catch {}
+    }
+    if (pulseEl) {
+      pulseEl.classList.add('pulse');
+      setTimeout(() => pulseEl.classList.remove('pulse'), 700);
+    }
+    toast(ok ? 'Copied ✓' + (label ? ' · ' + label : '') : 'Copy failed · use Ctrl+C', ok ? 'ok' : 'warn');
   }
 
   function copyKeyword() {
     const g = groupList[activeIdx];
-    if (g) copyText(g.name, $('kwCopied'));
+    if (g) copyText(g.name, 'keyword');
   }
 
-  function bindCopy(el, getText, feedbackEl) {
+  function bindCopy(el, getText, label) {
     el.addEventListener('pointerdown', e => {
       down = { el, x: e.clientX, y: e.clientY, s: el.selectionStart, e: el.selectionEnd };
     });
@@ -442,7 +472,7 @@
       const txt = getText();
       down = null;
       if (moved || selected || !txt) return;
-      await copyText(txt, feedbackEl);
+      await copyText(txt, label);
     });
   }
 
@@ -471,25 +501,25 @@
     timer = setTimeout(rebuild, 120);
   }
 
-  async function autoPaste(el) {
-    try {
-      const txt = await navigator.clipboard.readText();
-      if (txt && txt !== el.value) {
-        el.value = txt;
-        rebuild();
-      }
-    } catch {}
+  async function pasteInto(el, unit, after) {
+    let txt = '';
+    try { txt = await navigator.clipboard.readText(); }
+    catch { toast('Clipboard blocked · use Ctrl+V', 'warn'); return; }
+    if (!txt || !txt.trim()) { toast('Empty clipboard', 'warn'); return; }
+    if (txt === el.value) { toast('Same clipboard', 'muted'); return; }
+    el.value = txt;
+    if (after) after();
+    const n = unit === 'pairs'
+      ? groupLinks(txt).length
+      : txt.split(/\r?\n/).filter(Boolean).length;
+    toast('Pasted ✓ · ' + n + ' ' + unit, 'ok');
   }
 
-  async function autoPasteGroup(el) {
-    if (!groupList[activeIdx]) return;
-    try {
-      const txt = await navigator.clipboard.readText();
-      if (txt && txt !== el.value) {
-        el.value = txt;
-        applyGroupLinks();
-      }
-    } catch {}
+  function pasteLines(el) { pasteInto(el, 'lines', rebuild); }
+
+  function pasteGroup(el) {
+    if (!groupList[activeIdx]) { toast('Pick a group first', 'warn'); return; }
+    pasteInto(el, 'pairs', applyGroupLinks);
   }
 
   function applyGroupLinks() {
@@ -521,8 +551,9 @@
       if (!navExpanded && i >= limit) return;
       const s = document.createElement('span');
       const view = String(i + 1).padStart(2, '0') + (g.refIdx ? ' hit' : ' miss');
+      const label = g.name.length > 28 ? g.name.slice(0, 27) + '…' : g.name;
       s.className = 'chip' + (g.refIdx ? '' : ' miss') + (i === activeIdx ? ' on' : '');
-      s.textContent = view;
+      s.textContent = view + (label ? ' · ' + label : '');
       s.title = g.name + ' · ' + g.urls.length + ' links';
       s.onclick = () => {
         activeIdx = i;
@@ -557,10 +588,7 @@
     const no = String(activeIdx + 1).padStart(2, '0') + (g.refIdx ? ' hit' : ' miss');
     $('selStat').textContent = no + ' · ' + g.urls.length + ' links';
     $('kwText').textContent = g.name;
-    $('kwCopied').textContent = '';
     $('groupLinks').value = g.urls.join('\n');
-    $('groupCopied').textContent = '';
-    $('previewCopied').textContent = '';
     renderPreview();
   }
 
@@ -580,11 +608,10 @@
       d.innerHTML = '<span class="no">' + String(i + 1).padStart(2, '0') + '</span>'
         + '<img loading="lazy" src="' + esc(url) + '" alt="' + esc(name) + '">'
         + '<div class="fail">—</div>'
-        + '<div class="name">' + esc(name) + '</div>'
-        + '<span class="copied" hidden>Copied ✓</span>';
+        + '<div class="name">' + esc(name) + '</div>';
       const img = d.querySelector('img');
       if (img) img.onerror = () => { img.style.display = 'none'; d.querySelector('.fail').style.display = 'flex'; };
-      d.onclick = () => copyText(pictureSnippet(pair), d.querySelector('.copied'));
+      d.onclick = () => copyText(pictureSnippet(pair), 'picture ' + String(i + 1).padStart(2, '0'), d);
       grid.appendChild(d);
     });
   }
@@ -612,7 +639,6 @@
     if (missingNums.length) warns.push('#' + String(missingNums[0]).padStart(2, '0') + ' incomplete');
     $('resultStatus').textContent = warns.length ? warns.join(' · ') : 'click to copy';
     $('resultStatus').className = warns.length ? 'warn' : '';
-    $('copied').textContent = '';
 
     const details = [];
     if (pairs.length > picN) {
@@ -642,7 +668,7 @@
 
   $('kwRow').addEventListener('click', copyKeyword);
   $('groupLinks').addEventListener('input', applyGroupLinks);
-  bindCopy($('out'), () => $('out').value, $('copied'));
+  bindCopy($('out'), () => $('out').value, 'result');
   ['orderInput', 'linkInput', 'htmlInput'].forEach(id => $(id).addEventListener('input', schedule));
   $('syncSize').addEventListener('change', renderSwap);
   $('dropComment').addEventListener('change', renderSwap);
