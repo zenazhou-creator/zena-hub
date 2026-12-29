@@ -725,6 +725,18 @@ tr:last-child td{ border-bottom:0; }
   cursor:default;
 }
 
+.replace-rule.custom{
+  background:#f6f1ff;
+  border-color:#dccbfb;
+}
+
+.rules-hint{
+  margin-top:6px;
+  font-size:7.5px;
+  color:var(--muted);
+  line-height:1.4;
+}
+
 .result-row{
   display:flex;
   flex-wrap:wrap;
@@ -1004,6 +1016,7 @@ https://edimakor.hitpaw.de/video-editing-tips/example.html    Video-Tipps"></tex
 
   <div class="actions">
     <button type="button" class="btn btn-primary" id="replaceButton">Links ersetzen</button>
+    <button type="button" class="btn btn-soft" id="hTitleBtn">📋 H-Title Video</button>
     <button type="button" class="btn btn-soft" id="replaceClearButton">Leeren</button>
   </div>
 
@@ -1027,6 +1040,7 @@ https://edimakor.hitpaw.de/video-editing-tips/example.html    Video-Tipps"></tex
     </div>
 
     <div class="replace-rules" id="replaceRules"></div>
+    <div class="rules-hint" id="rulesHint"></div>
 
   </div>
 
@@ -1227,6 +1241,7 @@ https://edimakor.hitpaw.de/video-editing-tips/example.html    Video-Tipps`,
     replaceDesc:"Vollständigen HTML-Code einfügen · nur definierte Links werden ersetzt",
     replacePlaceholder:"Hier den vollständigen HTML-Code einfügen...",
     replaceButton:"Links ersetzen",
+    hTitleBtn:"📋 H-Title einfügen & kopieren",
     replaceClear:"Leeren",
     replaceEmptyResult:"Noch kein Ergebnis.",
     replaceEmptyOutput:"Der ersetzte HTML-Code wird hier angezeigt.",
@@ -1239,6 +1254,7 @@ https://edimakor.hitpaw.de/video-editing-tips/example.html    Video-Tipps`,
     rulesLock:"🔓 Sperren",
     rulesReset:"↺ Standard",
     rulesResetDone:"Regeln zurückgesetzt",
+    rulesCustomHint:"Die letzten 3 Regeln sind immer frei ausfüllbar · Änderungen werden im Browser gespeichert",
     ruleFrom:"Suchen",
     ruleTo:"Ersetzen durch",
     resReplaced:"ersetzt",
@@ -1248,9 +1264,14 @@ https://edimakor.hitpaw.de/video-editing-tips/example.html    Video-Tipps`,
     resLinkMany:"Links",
 
     replaceRules:[
-      ['href="https://edimakor.hitpaw.com','href="https://edimakor.hitpaw.de'],
+      ['https://edimakor.hitpaw.com','https://edimakor.hitpaw.de'],
       ['href="https://app.edimakor.ai/en','href="https://app.edimakor.ai/de'],
-      ['href="https://www.edimakor.ai/','href="https://www.edimakor.ai/de']
+      ['href="https://www.edimakor.ai/','href="https://www.edimakor.ai/de'],
+      ['hitpaw-edimakor-full_8656','hitpaw-edimakor-full_8670'],
+      ['hitpaw-edimakor-mac-full_8657','hitpaw-edimakor-mac-full_8671'],
+      ['',''],
+      ['',''],
+      ['','']
     ]
 
   },
@@ -1301,6 +1322,7 @@ https://edimakor.hitpaw.es/video-editing-tips/example.html    Consejos de edici�
     replaceDesc:"Pega el código HTML completo · solo se reemplazarán los enlaces definidos",
     replacePlaceholder:"Pega aquí el código HTML completo...",
     replaceButton:"Reemplazar enlaces",
+    hTitleBtn:"📋 Insertar y copiar H-Title",
     replaceClear:"Limpiar",
     replaceEmptyResult:"Aún no hay resultados.",
     replaceEmptyOutput:"El código HTML reemplazado aparecerá aquí.",
@@ -1313,6 +1335,7 @@ https://edimakor.hitpaw.es/video-editing-tips/example.html    Consejos de edici�
     rulesLock:"🔓 Bloquear",
     rulesReset:"↺ Predeterminado",
     rulesResetDone:"Reglas restablecidas",
+    rulesCustomHint:"Las últimas 3 reglas siempre son libres · los cambios se guardan en el navegador",
     ruleFrom:"Buscar",
     ruleTo:"Reemplazar por",
     resReplaced:"reemplazados",
@@ -1322,9 +1345,14 @@ https://edimakor.hitpaw.es/video-editing-tips/example.html    Consejos de edici�
     resLinkMany:"enlaces",
 
     replaceRules:[
-      ['href="https://edimakor.hitpaw.com','href="https://edimakor.hitpaw.es'],
+      ['https://edimakor.hitpaw.com','https://edimakor.hitpaw.es'],
       ['href="https://app.edimakor.ai/en','href="https://app.edimakor.ai/es'],
-      ['href="https://www.edimakor.ai/','href="https://www.edimakor.ai/es']
+      ['href="https://www.edimakor.ai/','href="https://www.edimakor.ai/es'],
+      ['hitpaw-edimakor-full_8656','hitpaw-edimakor-full_8670'],
+      ['hitpaw-edimakor-mac-full_8657','hitpaw-edimakor-mac-full_8671'],
+      ['',''],
+      ['',''],
+      ['','']
     ]
 
   }
@@ -1334,10 +1362,32 @@ https://edimakor.hitpaw.es/video-editing-tips/example.html    Consejos de edici�
 
 /* 替换规则的当前值（可编辑），每种语言各保存一份 */
 
+const BUILTIN_RULE_COUNT = 5;   /* 前 5 条为内置规则，后 3 条为始终可填的自定义规则 */
+const RULES_KEY = "zenatool_rules_v1";
+
 const ruleState = {
   de:UI.de.replaceRules.map(rule => [rule[0],rule[1]]),
   es:UI.es.replaceRules.map(rule => [rule[0],rule[1]])
 };
+
+function saveRules(){
+  try{ localStorage.setItem(RULES_KEY, JSON.stringify(ruleState)); }catch{}
+}
+
+function loadRules(){
+  try{
+    const saved = JSON.parse(localStorage.getItem(RULES_KEY) || "null");
+    if(!saved) return;
+    for(const lang of ["de","es"]){
+      const arr = saved[lang];
+      if(Array.isArray(arr) && arr.length === UI[lang].replaceRules.length){
+        ruleState[lang] = arr.map(r => [String(r && r[0] || ""), String(r && r[1] || "")]);
+      }
+    }
+  }catch{}
+}
+
+loadRules();
 
 let rulesUnlocked = false;
 
@@ -1812,6 +1862,7 @@ function renderReplaceUI(){
   document.getElementById("replaceDesc").textContent = config.replaceDesc;
   document.getElementById("htmlReplaceInput").placeholder = config.replacePlaceholder;
   document.getElementById("replaceButton").textContent = config.replaceButton;
+  document.getElementById("hTitleBtn").textContent = config.hTitleBtn;
   document.getElementById("replaceClearButton").textContent = config.replaceClear;
 
   renderRules();
@@ -1839,14 +1890,18 @@ function renderRules(){
   lockBtn.classList.toggle("unlocked", rulesUnlocked);
 
   document.getElementById("rulesResetBtn").textContent = config.rulesReset;
+  document.getElementById("rulesHint").textContent = config.rulesCustomHint;
 
   document.getElementById("replaceRules").innerHTML =
     getRules()
-      .map((rule,index) => `
+      .map((rule,index) => {
+        const isCustom = index >= BUILTIN_RULE_COUNT;
+        const ro = (!rulesUnlocked && !isCustom) ? "readonly" : "";
+        return `
 
-        <div class="replace-rule">
+        <div class="replace-rule${isCustom ? " custom" : ""}">
 
-          <div class="rule-label">${config.ruleFrom} ${index + 1}</div>
+          <div class="rule-label">${config.ruleFrom} ${index + 1}${isCustom ? " ✎" : ""}</div>
 
           <input
             class="rule-input"
@@ -1855,7 +1910,8 @@ function renderRules(){
             data-rule="${index}"
             data-side="0"
             value="${escapeAttribute(rule[0])}"
-            ${rulesUnlocked ? "" : "readonly"}>
+            placeholder="—"
+            ${ro}>
 
           <span class="replace-arrow">↓</span>
 
@@ -1868,11 +1924,13 @@ function renderRules(){
             data-rule="${index}"
             data-side="1"
             value="${escapeAttribute(rule[1])}"
-            ${rulesUnlocked ? "" : "readonly"}>
+            placeholder="—"
+            ${ro}>
 
         </div>
 
-      `)
+      `;
+      })
       .join("");
 
 }
@@ -1892,6 +1950,7 @@ function resetRules(){
   ruleState[currentLang] =
     UI[currentLang].replaceRules.map(rule => [rule[0],rule[1]]);
 
+  saveRules();
   renderRules();
 
   showToast(UI[currentLang].rulesResetDone);
@@ -1973,7 +2032,7 @@ function replaceHtmlLinks(){
 
   }
 
-  const rules = getRules();
+  const rules = getRules().filter(rule => rule[0]);
 
   let output = input;
 
@@ -2099,6 +2158,33 @@ function copyReplacedHtml(){
   copyText(output);
 
   cycleClick(outputBox);
+
+}
+
+
+/* H-Title 视频标题块：一键填入 → 按当前规则替换 → 自动复制结果 */
+const H_TITLE_HTML = `<div class="h-title d-flex flex-wrap align-items-center justify-content-center mx-auto">
+<span class="text-gradient">Sie</span>
+<div class="video-box position-relative">
+<video class="video-1" poster="https://edimakor.hitpaw.com/images/home/video-1-poster.png"
+src="https://edimakor.hitpaw.com/video/home/h-title-video-1.mp4" muted autoplay loop webkit-playsinline
+playsinline data-loaded="true"></video>
+</div>
+<span class="text-light">+ Edimakor - Ideen</span>
+<span class="text-gradient">in dynamische Videos</span>
+<video class="video-2 mx-3 my-3 my-lg-4" poster="https://edimakor.hitpaw.com/images/home/video-2-poster.png"
+src="https://edimakor.hitpaw.com/video/home/h-title-video-2.mp4" muted autoplay loop webkit-playsinline
+playsinline data-loaded="true"></video>
+<span class="text-light">verwandeln</span>
+</div>`;
+
+function applyHTitleTemplate(){
+
+  document.getElementById("htmlReplaceInput").value = H_TITLE_HTML;
+
+  replaceHtmlLinks();
+
+  copyReplacedHtml();
 
 }
 
@@ -2442,6 +2528,7 @@ document.getElementById("pcTrendInput").addEventListener("input", () => {
 /* Replacer */
 
 document.getElementById("replaceButton").addEventListener("click", replaceHtmlLinks);
+document.getElementById("hTitleBtn").addEventListener("click", applyHTitleTemplate);
 document.getElementById("replaceClearButton").addEventListener("click", clearHtmlReplacer);
 
 /* 规则：解锁 / 编辑 / 恢复默认 */
@@ -2459,6 +2546,7 @@ document.getElementById("replaceRules").addEventListener("input", event => {
 
   if(rule){
     rule[parseInt(target.dataset.side,10)] = target.value;
+    saveRules();
   }
 
 });
