@@ -1,0 +1,1077 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>批量获取与导出 · YouTube / X / 文章</title>
+<style>
+:root{
+  --bg:#faf8ff; --card:#fff; --ink:#2f2349; --muted:#7e709c;
+  --purple:#7850d4; --purple-soft:#f1eaff; --purple-line:#e5daf8;
+  --pink:#e46ba7; --pink-soft:#fdeef6; --mint:#27a888; --mint-soft:#e6f7f1;
+  --amber:#9a5b00; --amber-soft:#fff4d9; --red:#cf4d68;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{max-width:1080px;margin:0 auto;padding:22px 20px 60px;font:14px/1.6 system-ui,"微软雅黑",sans-serif;color:var(--ink);background:var(--bg)}
+header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--purple-line)}
+h1{font-size:20px;font-weight:600;display:flex;align-items:center;gap:9px}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.dot.a{background:var(--purple)}.dot.b{background:var(--pink)}.dot.c{background:var(--mint)}
+#status{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.card{background:var(--card);border:1px solid var(--purple-line);border-radius:14px;padding:14px 16px;margin-bottom:12px;box-shadow:0 4px 16px rgba(110,70,190,.05)}
+label{font-size:12px;color:var(--muted)}
+textarea,select,input[type=text]{font:inherit;color:var(--ink);background:#fdfcff;border:1px solid var(--purple-line);border-radius:9px;padding:8px 10px}
+textarea{width:100%;resize:vertical}
+#input{height:132px;font-size:13px;line-height:1.6}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+button{font:inherit;font-size:13px;cursor:pointer;border:1px solid var(--purple-line);border-radius:9px;padding:6px 14px;background:var(--purple-soft);color:var(--purple);transition:background .15s,transform .1s}
+button:hover{background:#e7dcff}
+button:active{transform:translateY(1px)}
+button.primary{background:var(--purple);border-color:var(--purple);color:#fff}
+button.primary:hover{background:#6742c4}
+button.mini{padding:3px 10px;font-size:12px}
+button.icon{padding:2px 8px;font-size:15px;line-height:1.2;background:transparent;border-color:transparent;color:var(--muted)}
+button.icon:hover{background:var(--pink-soft);color:var(--pink)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.modebar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.modebar button{border-radius:8px;background:#fff}
+.modebar button.on{background:var(--purple);border-color:var(--purple);color:#fff}
+#modeHint{margin-left:auto;font-size:12px;color:var(--muted)}
+.opts{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-bottom:12px;padding:6px 10px;font-size:12px;color:var(--muted);background:#fff;border:1px solid var(--purple-line);border-radius:12px}
+.opt-group{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding-right:12px;border-right:1px dashed var(--purple-line)}
+.opt-group b{color:var(--ink);font-weight:600;font-size:12px}
+.opts label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.opts select{padding:3px 8px;font-size:12px}
+.opts input[type=text]{padding:3px 8px;font-size:12px;width:260px}
+#inputWorker{flex:1;min-width:240px}
+#meta{font-size:12px;color:var(--muted);margin-left:auto}
+#failPanel{margin-top:10px;padding:8px 10px;border-radius:9px;background:var(--pink-soft);border:1px solid #f6d8e7;font-size:12px;color:var(--red)}
+#failPanel summary{cursor:pointer}
+#failPanel ul{margin:6px 0 0 18px;word-break:break-all;max-height:120px;overflow:auto}
+.result-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:12px;color:var(--muted);margin-bottom:10px}
+.result-head b{color:var(--purple);font-weight:600}
+.block{margin-bottom:14px}
+.block-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;font-weight:600;color:var(--purple);padding:6px 4px 8px;border-bottom:1px dashed var(--purple-line);margin-bottom:8px}
+.block-head .spec{font-size:11px;font-weight:400;color:var(--muted)}
+.block-head .badge{padding:1px 8px;border-radius:99px;font-size:11px;font-weight:600;background:var(--purple-soft);color:var(--purple)}
+.block-head .右{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:11px;font-weight:400;color:var(--muted)}
+.group-tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.group-tabs button.on{background:var(--purple);border-color:var(--purple);color:#fff}
+.item{margin-bottom:10px;border:1px solid var(--purple-line);border-radius:11px;overflow:hidden}
+.item:last-child{margin-bottom:0}
+.item-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--purple-soft);padding:7px 12px;border-bottom:1px solid var(--purple-line)}
+.item-head .idx{font-weight:600;color:var(--purple);font-size:13px}
+.item-head .slug,.item-head .id{font-family:Consolas,monospace;font-size:12px;color:var(--muted)}
+.tag{padding:1px 8px;border-radius:99px;font-size:11px;font-weight:600}
+.tag.shorts{background:var(--pink-soft);color:var(--pink)}
+.tag.long{background:var(--mint-soft);color:var(--mint)}
+.item-head .dur{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.item-head .acts{margin-left:auto;display:flex;gap:4px;align-items:center}
+.item-body{padding:10px 12px;font-family:Consolas,"微软雅黑",monospace;font-size:12.5px;line-height:1.65;white-space:pre-wrap;word-break:break-word}
+.item-body .mark{color:var(--purple);font-weight:600}
+.item-body .promo{background:var(--amber-soft);color:var(--amber);border-left:3px solid #e8a94a;padding:1px 6px;border-radius:0 4px 4px 0;display:block}
+.item-main{padding:12px;display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;line-height:1.65;word-break:break-word}
+.item-main img{width:220px;height:130px;object-fit:cover;border-radius:8px;border:1px solid var(--purple-line);flex:none;background:#f6f3fd}
+.item-main .col{flex:1;min-width:240px}
+.item-main .row{margin-bottom:6px}
+.item-main .desc{white-space:pre-wrap}
+.item-main a{color:var(--purple);text-decoration:none;word-break:break-all}
+.item-main a:hover{text-decoration:underline}
+#exportCard{position:sticky;bottom:12px;z-index:5;box-shadow:0 -4px 18px rgba(110,70,190,.09)}
+#exportStatus{font-size:12px;color:var(--mint);margin-left:auto}
+details.preview[open]{max-height:46vh;overflow:auto}
+details.preview summary{cursor:pointer;font-size:12px;color:var(--purple)}
+input[type=checkbox]{accent-color:var(--purple);width:14px;height:14px}
+#exportTable{width:100%;border-collapse:collapse;margin-top:8px;table-layout:fixed}
+#exportTable th,#exportTable td{border:1px solid var(--purple-line);padding:8px 10px;text-align:left;vertical-align:top;font-size:12px}
+#exportTable th{background:var(--purple-soft);color:#4a2a8a;font-weight:600}
+#exportTable td{white-space:pre-wrap;word-break:break-word;font-family:Consolas,"微软雅黑",monospace;line-height:1.6}
+#exportTable td.empty-col{background:#fcfbff;color:var(--muted)}
+#exportTable tr.prompt-row td{background:var(--amber-soft);color:var(--amber);font-family:system-ui,"微软雅黑",sans-serif}
+.empty{text-align:center;color:var(--muted);padding:26px 10px;font-family:system-ui,"微软雅黑",sans-serif}
+.toast-wrap{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:99;pointer-events:none;display:flex;justify-content:center}
+.toast{padding:8px 16px;border-radius:10px;font-size:13px;background:var(--mint-soft);border:1px solid #bfe7d8;color:#146b55;box-shadow:0 6px 20px rgba(74,65,84,.12);animation:toastIn .18s ease-out}
+.toast.warn{background:var(--amber-soft);border-color:#eecf9b;color:var(--amber)}
+.toast.muted{background:#fff;border-color:var(--purple-line);color:var(--muted)}
+@keyframes toastIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+[hidden]{display:none!important}
+@media(max-width:760px){.opt-group{border-right:0;padding-right:0}.opts input[type=text]{width:180px}#modeHint{margin-left:0}}
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="dot a"></span><span class="dot b"></span><span class="dot c"></span>批量获取与导出</h1>
+  <span id="status">0 条</span>
+</header>
+
+<div class="modebar" id="modeBar">
+  <button data-mode="auto" class="on">Auto 自动分流</button>
+  <button data-mode="youtube">YouTube</button>
+  <button data-mode="x">X 推文</button>
+  <button data-mode="article">文章</button>
+  <span id="modeHint">按域名自动归类，一次提取分别处理</span>
+</div>
+
+<section class="card">
+  <label for="input" id="inputLabel">粘贴链接，每行一条（YouTube / X / 文章可混贴）</label>
+  <textarea id="input" spellcheck="false" placeholder="https://www.youtube.com/watch?v=...&#10;https://x.com/HitpawEdimakor/status/...&#10;https://edimakor.hitpaw.de/..."></textarea>
+  <div class="bar">
+    <button id="runBtn" class="primary">提取</button>
+    <button id="demoBtn">示例</button>
+    <button id="clearBtn">清空</button>
+    <button id="testBtn" class="mini">测试连接</button>
+    <span id="meta"></span>
+  </div>
+  <details id="failPanel" hidden>
+    <summary id="failTitle"></summary>
+    <ul id="failList"></ul>
+  </details>
+</section>
+
+<div class="opts" id="opts">
+  <div class="opt-group" data-for="youtube">
+    <b>YouTube</b>
+    <label>展示 / 导出
+      <select id="groupMode">
+        <option value="split">分开（长视频 / Shorts）</option>
+        <option value="together">一起（长视频在前）</option>
+      </select>
+    </label>
+    <label>链接占位
+      <select id="placeholder">
+        <option value="link">[link]</option>
+        <option value="numbered">[link1] / [link2]</option>
+        <option value="empty">留空</option>
+      </select>
+    </label>
+    <label><input type="checkbox" id="highlight" checked>促销高亮</label>
+  </div>
+  <div class="opt-group" data-for="web">
+    <b>X / 文章</b>
+    <label>Worker <input type="text" id="inputWorker" spellcheck="false"></label>
+  </div>
+  <label><input type="checkbox" id="instruction" checked>附本地化指令</label>
+</div>
+
+<section class="card" id="resultCard">
+  <div id="list"><div class="empty">粘贴链接后点「提取」，或点「示例」快速试用</div></div>
+</section>
+
+<section class="card" id="exportCard">
+  <div class="group-tabs" id="platformTabs" hidden></div>
+  <div class="bar" style="margin-top:0">
+    <button id="xlsxBtn" class="primary" disabled>Excel (.xlsx)</button>
+    <button id="copyAllBtn" disabled>全部复制（表格）</button>
+    <button id="csvBtn" disabled>CSV</button>
+    <span id="exportMeta"></span>
+    <span id="exportStatus"></span>
+  </div>
+  <details class="preview"><summary id="previewSummary">预览表格</summary><table id="exportTable"></table></details>
+</section>
+
+<div id="toastBox" class="toast-wrap"></div>
+
+<script>
+/* ============================ CORE ============================ */
+const $ = id => document.getElementById(id);
+const PLATFORMS = ["youtube", "x", "article"];
+const DEFAULT_WORKER = "https://zena-link-meta.zenazhouedimakor.workers.dev/";
+const PROMO_RULE = (verb, localized, market) =>
+  "- Holiday / seasonal / event / campaign copy and selling points (e.g. Christmas, Black Friday, New Year, Easter, Halloween, Back to School, sale, discount, giveaway, limited-time offer, free credits, or any date-bound promotion): BEFORE " + verb +
+  ", ASK me to confirm whether to KEEP the original holiday/event/selling point" + (localized ? " (localized into German)" : "") +
+  " or REPLACE it with a new holiday/campaign/selling point" + (market ? " " + market : "") +
+  ", and WAIT for my answer. Never decide, drop or substitute it on your own.";
+
+const OPT = {
+  mode: "auto", worker: DEFAULT_WORKER, instruction: true,
+  groupMode: "split", placeholder: "link", highlight: true
+};
+let MODE = "auto";
+let ACTIVE_GROUP = "long";
+let ACTIVE_EXPORT = "youtube";
+let RESULTS = { youtube: [], x: [], article: [] };
+let FAILS = { youtube: { bad: [], missing: [], err: "" }, x: { errors: [] }, article: { errors: [] } };
+let DRAFTS = {};
+let toastTimer = null;
+
+function toast(msg, kind) {
+  const box = $("toastBox");
+  box.innerHTML = '<div class="toast ' + (kind || "") + '">' + esc(msg) + '</div>';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { box.innerHTML = ""; }, 2800);
+}
+function esc(s) {
+  return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text !== undefined) n.textContent = text;
+  return n;
+}
+function slugOf(u) {
+  try { return decodeURIComponent(new URL(u).pathname.split("/").filter(Boolean).pop() || "").replace(/\.html?$/i, ""); }
+  catch { return ""; }
+}
+function authorOf(r) {
+  return [r.author, r.handle ? "(@" + r.handle + ")" : ""].filter(Boolean).join(" ") || "（无作者）";
+}
+
+function exportTsv(rows) {
+  return rows.map(r => r.cells.map(v => String(v ?? "").replace(/\t/g," ")).join("\t")).join("\r\n");
+}
+function csvCell(v) { return '"' + String(v ?? "").replace(/"/g,'""') + '"'; }
+function exportCsv(rows) {
+  return "\ufeff" + rows.map(r => r.cells.map(csvCell).join(",")).join("\r\n");
+}
+
+/* 零依赖多 sheet XLSX 生成：STORE 打包 + inlineStr */
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) { let c = i; for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); t[i] = c >>> 0; }
+  return t;
+})();
+function crc32(bytes) {
+  let c = 0xFFFFFFFF;
+  for (const b of bytes) c = CRC_TABLE[(c ^ b) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+function zipStore(files) {
+  const enc = new TextEncoder(), parts = [], central = [];
+  let off = 0;
+  for (const f of files) {
+    const name = enc.encode(f.name), data = enc.encode(f.text), crc = crc32(data);
+    const lh = new Uint8Array(30 + name.length), dv = new DataView(lh.buffer);
+    dv.setUint32(0,0x04034b50,true); dv.setUint16(4,20,true); dv.setUint16(6,0x0800,true);
+    dv.setUint32(14,crc,true); dv.setUint32(18,data.length,true); dv.setUint32(22,data.length,true);
+    dv.setUint16(26,name.length,true); lh.set(name,30);
+    parts.push(lh, data);
+    const ch = new Uint8Array(46 + name.length), cv = new DataView(ch.buffer);
+    cv.setUint32(0,0x02014b50,true); cv.setUint16(4,20,true); cv.setUint16(6,20,true);
+    cv.setUint16(8,0x0800,true); cv.setUint32(16,crc,true);
+    cv.setUint32(20,data.length,true); cv.setUint32(24,data.length,true);
+    cv.setUint16(28,name.length,true); cv.setUint32(42,off,true); ch.set(name,46);
+    central.push(ch);
+    off += lh.length + data.length;
+  }
+  const cdSize = central.reduce((s,a) => s + a.length, 0);
+  const eocd = new Uint8Array(22), ev = new DataView(eocd.buffer);
+  ev.setUint32(0,0x06054b50,true); ev.setUint16(8,files.length,true); ev.setUint16(10,files.length,true);
+  ev.setUint32(12,cdSize,true); ev.setUint32(16,off,true);
+  return new Blob([...parts, ...central, eocd], {type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+}
+function xesc(s) {
+  return String(s ?? "").replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, "")
+    .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;").replace(/'/g,"&apos;");
+}
+const XLSX_STYLES = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+<fonts count="3">
+<font><sz val="11"/><name val="Calibri"/></font>
+<font><b/><sz val="11"/><color rgb="FF4A2A8A"/><name val="Calibri"/></font>
+<font><sz val="10"/><color rgb="FF7A4A00"/><name val="Calibri"/></font>
+</fonts>
+<fills count="4">
+<fill><patternFill patternType="none"/></fill>
+<fill><patternFill patternType="gray125"/></fill>
+<fill><patternFill patternType="solid"><fgColor rgb="FFF1EAFF"/><bgColor indexed="64"/></patternFill></fill>
+<fill><patternFill patternType="solid"><fgColor rgb="FFFFF4D9"/><bgColor indexed="64"/></patternFill></fill>
+</fills>
+<borders count="2">
+<border><left/><right/><top/><bottom/><diagonal/></border>
+<border><left style="thin"><color rgb="FFE5DAF8"/></left><right style="thin"><color rgb="FFE5DAF8"/></right><top style="thin"><color rgb="FFE5DAF8"/></top><bottom style="thin"><color rgb="FFE5DAF8"/></bottom><diagonal/></border>
+</borders>
+<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+<cellXfs count="4">
+<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+<xf numFmtId="0" fontId="2" fillId="3" borderId="1" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>
+<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>
+<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>
+</cellXfs>
+</styleSheet>`;
+function sheetXml(s) {
+  const letters = "ABCDE";
+  const colDef = s.widths.map((w,i) => `<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join("");
+  const sheetRows = s.rows.map((r, idx) => {
+    const n = idx + 1, style = r.prompt ? 1 : (r.head ? 2 : 3);
+    const height = r.prompt ? ` ht="${s.promptHeight}" customHeight="1"` : (r.head ? ' ht="24" customHeight="1"' : "");
+    const vals = r.prompt ? [...r.cells, ...Array(s.widths.length - r.cells.length).fill("")] : r.cells;
+    const cells = vals.map((v, ci) => v
+      ? `<c r="${letters[ci]}${n}" s="${style}" t="inlineStr"><is><t xml:space="preserve">${xesc(v)}</t></is></c>`
+      : `<c r="${letters[ci]}${n}" s="${style}"/>`).join("");
+    return `<row r="${n}"${height}>${cells}</row>`;
+  }).join("");
+  const merges = s.rows.some(r => r.prompt)
+    ? `<mergeCells count="1"><mergeCell ref="A1:${letters[s.widths.length-1]}1"/></mergeCells>` : "";
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+<cols>${colDef}</cols><sheetData>${sheetRows}</sheetData>${merges}
+</worksheet>`;
+}
+function buildXlsx(sheets) {
+  const files = [
+    {name:"[Content_Types].xml", text:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+<Default Extension="xml" ContentType="application/xml"/>
+<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+${sheets.map((_,i) => `<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")}
+<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
+</Types>`},
+    {name:"_rels/.rels", text:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>`},
+    {name:"xl/workbook.xml", text:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+<sheets>${sheets.map((s,i) => `<sheet name="${xesc(s.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join("")}</sheets>
+</workbook>`},
+    {name:"xl/_rels/workbook.xml.rels", text:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+${sheets.map((_,i) => `<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join("")}
+<Relationship Id="rId${sheets.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+</Relationships>`},
+    {name:"xl/styles.xml", text:XLSX_STYLES},
+    ...sheets.map((s,i) => ({name:`xl/worksheets/sheet${i+1}.xml`, text:sheetXml(s)}))
+  ];
+  return zipStore(files);
+}
+function downloadBlob(blob, name) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function download(text, name, type) {
+  downloadBlob(new Blob([text], {type:type + ";charset=utf-8"}), name);
+}
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch {
+    const t = document.createElement("textarea");
+    t.value = text; t.style.position = "fixed"; t.style.opacity = 0;
+    document.body.append(t); t.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch {}
+    t.remove();
+    return ok;
+  }
+}
+
+/* ============================ ADAPTERS ============================ */
+const YTB_API = "https://curly-hat-3b7c.zhouhongjian.workers.dev/?endpoint=videos&part=snippet,contentDetails,statistics&id=";
+const YTB_TOKEN = "zhj123xyz789secret";
+const YTB_BATCH = 50;
+const SHORT_MAX_SEC = 60;
+const PROMO = /sale|offer|discount|free credits|christmas|black friday|new year|promo|giveaway|25%|50%|70%|🎉|🎁/i;
+const YTB_URL_RE = /(?:youtube\.com\/(?:watch\?[^\s#]*?\bv=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/g;
+const HEAD_YTB = ["原视频链接", "EN 原文（待译）", "DE 本土化（留空）"];
+const HEAD_X = ["链接", "英语", "德语（留空）"];
+
+const PROMPT_YTB = [
+  "You are a senior German social media copywriter specializing in YouTube creator content and AI video tools (HitPaw Edimakor).",
+  "Localize the English source in Column B into natural, high-converting German and write ONLY the localized German text into Column C of the same row. Leave Columns A and B completely untouched.",
+  "",
+  "Localization standards:",
+  "- Native, idiomatic German social-media voice: punchy hooks, natural rhythm, concise and engaging. No literal or machine-translation phrasing. Use informal 'du' unless the source clearly addresses a business audience.",
+  "- Preserve the original tone, energy, emojis, line breaks, capitalization emphasis and promotional / social blocks. Keep every hashtag inside [DESCRIPTION] with its '#' prefix; localize the wording only if a German equivalent is clearly better, otherwise keep it as is.",
+  "- [TAGS]: comma-separated keywords with NO '#' prefix. Localize into natural German SEO keywords for the DACH market while keeping established English keywords for bilingual DE/EN search coverage (German term + standard English term where both matter). Keep the same number of tags. Never translate or alter brand, product or model names.",
+  "- Keep UNCHANGED: the header line '# N | ID | Type | Duration', the [TITLE] / [DESCRIPTION] / [TAGS] markers, timestamps (00:00), brand and product/model names (HitPaw Edimakor, Sora 2, ChatGPT, Seedream, Roblox, etc.), the original video URL in Column A, and the literal placeholder '[link]' (including brackets). Keep all template markers and instruction text verbatim.",
+  "- Never start any cell with '=' (not even '==' or '==='), otherwise Excel / Google Sheets will parse it as a formula and show #ERROR!.",
+  "- Never invent, guess or fill in URLs. Do not translate, remove or replace the original video URL in Column A, or '[link]', '[link1]', '[link2]' and any other [ ] placeholder inside [DESCRIPTION]; keep the brackets.",
+  PROMO_RULE("translating", true, "for the DACH market"),
+  "- Output ONLY the filled Column C. No commentary, no extra rows or columns, no reformatting of this file."
+].join("\n");
+
+const PROMPT_X = [
+  "You are a senior German social media copywriter for HitPaw Edimakor.",
+  "Each row contains one X post: 链接 (original X URL, for reference only) and 英语 (English source text, with t.co short links replaced by the literal placeholder [link], trailing pic.twitter.com media links kept as real URLs, and original line breaks / formatting preserved). Write ONLY the localized German post into the column 德语（留空） of the same row. Leave the 链接 and 英语 columns completely untouched.",
+  "",
+  "Length requirement (strict):",
+  "- Free-account single Post / Reply / Quote post: maximum 280 weighted characters.",
+  "- Weighted character counting rules:",
+  "  * Ordinary Latin letters and digits count as 1 character each.",
+  "  * Every URL counts as exactly 23 characters, no matter how long or short it actually is.",
+  "  * Emoji and CJK characters (Chinese / Japanese / Korean) count as 2 characters each.",
+  "",
+  "Localization standards:",
+  "- Native, idiomatic German social-media voice: punchy hook, natural rhythm, concise and engaging. Use informal 'du' unless the source clearly addresses a business audience.",
+  "- Preserve tone, energy, emojis, line breaks, paragraph breaks and hashtags exactly. Keep every '#' hashtag; localize wording only if a clearly better German equivalent exists.",
+  "- Keep UNCHANGED: brand, product and model names (HitPaw Edimakor, Sora 2, ChatGPT, etc.), the literal placeholder '[link]' / '[link1]' / '[link2]' (including brackets), and any pic.twitter.com media URL. Use the exact placeholder verbatim in the German post wherever a link belongs (it still counts as 23), and keep the trailing pic.twitter.com media URL verbatim; never invent, guess or fill in URLs, and do not copy the URL from the 链接 column into the post.",
+  PROMO_RULE("translating", true, ""),
+  "- Never start any cell with '=' (not even '==' or '==='), otherwise Excel / Google Sheets will parse it as a formula and show #ERROR!.",
+  "- Output ONLY the filled 德语 column. No commentary, no extra rows or columns, no reformatting of this file."
+].join("\n");
+
+const PROMPT_ARTICLE = [
+  "You are a senior social media copywriter for HitPaw Edimakor.",
+  "Each row in Column A contains the full source data of ONE article: [H1], [TITLE], [DESCRIPTION], [COVER] (cover image URL) and [URL] (original article URL). Write ONLY the X (Twitter) post into Column B of the same row. Leave Column A completely untouched.",
+  "",
+  "Length requirement (strict):",
+  "- Free-account single Post / Reply / Quote post: maximum 280 weighted characters.",
+  "- Weighted character counting rules:",
+  "  * Ordinary Latin letters and digits count as 1 character each.",
+  "  * Every URL counts as exactly 23 characters, no matter how long or short it actually is.",
+  "  * Emoji and CJK characters (Chinese / Japanese / Korean) count as 2 characters each.",
+  "",
+  "Writing standards:",
+  "- Write in the same language as the article source (German article -> German post), with a punchy hook and natural social-media voice. Be concise, specific and high-converting; no generic filler.",
+  "- Keep brand, product and model names (HitPaw Edimakor, Sora 2, ChatGPT, etc.) unchanged.",
+  "- Use the original article URL from [URL] verbatim when a link is needed (it still counts as 23); never invent, guess or alter URLs. [COVER] is only reference for the visual, not required inside the post.",
+  "- Keep all template markers [H1] / [TITLE] / [DESCRIPTION] / [COVER] / [URL] in Column A unchanged. Do not translate, clean or rewrite Column A.",
+  PROMO_RULE("writing the post", false, "appropriate for the target market"),
+  "- Never start any cell with '=' (not even '==' or '==='), otherwise Excel / Google Sheets will parse it as a formula and show #ERROR!.",
+  "- Output ONLY the filled Column B. No commentary, no extra rows or columns, no reformatting of this file."
+].join("\n");
+
+const looksLikeX = u => /^https?:\/\/(?:www\.)?(?:x\.com|twitter\.com)\//i.test(u);
+const looksLikeYtb = u => YTB_URL_RE.test(u);
+function normalizeUrl(s) { return /^https?:\/\//i.test(s) ? s : "https://" + s; }
+function ytbIdsOf(s) {
+  YTB_URL_RE.lastIndex = 0;
+  let found = [...s.matchAll(YTB_URL_RE)].map(m => m[1]);
+  if (!found.length && /^[A-Za-z0-9_-]{11}$/.test(s)) found = [s];
+  return found;
+}
+function secOf(iso) {
+  const m = (iso || "").match(/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/);
+  if (!m) return null;
+  return (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0);
+}
+function durOf(sec) {
+  if (sec === null) return "";
+  const h = Math.floor(sec / 3600), mi = Math.floor(sec % 3600 / 60), se = sec % 60;
+  return h ? `${h}:${String(mi).padStart(2,"0")}:${String(se).padStart(2,"0")}` : `${mi}:${String(se).padStart(2,"0")}`;
+}
+function maskUrls(text) {
+  let n = 0;
+  return (text || "").replace(/https?:\/\/[^\s"'<>)]+|\bwww\.[^\s"'<>)]+/gi, () => {
+    n++;
+    return OPT.placeholder === "empty" ? "" : (OPT.placeholder === "numbered" ? "[link" + n + "]" : "[link]");
+  });
+}
+function toTextYtb(r) {
+  return `[TITLE]\n${r.title}\n\n[DESCRIPTION]\n${r.description}\n\n[TAGS]\n${r.tags.join(", ")}`;
+}
+function rowTextYtb(r, i) { return `# ${i+1} | ${r.id} | ${r.type} | ${r.dur}\n${r.text}`; }
+function rowTextArticle(r) {
+  return ["[H1] " + (r.h1 || ""), "[TITLE] " + (r.title || ""), "[DESCRIPTION] " + (r.description || ""), "[COVER] " + (r.image || ""), "[URL] " + r.url].join("\n");
+}
+function groupSuffix() { return OPT.groupMode === "split" ? (ACTIVE_GROUP === "long" ? "-long" : "-shorts") : ""; }
+function orderedYtb(arr) { return [...arr.filter(r => r.type !== "Shorts"), ...arr.filter(r => r.type === "Shorts")]; }
+function ytbExportItems(arr) {
+  if (OPT.groupMode === "together") return orderedYtb(arr);
+  const wantLong = ACTIVE_GROUP === "long";
+  return arr.filter(r => (r.type === "Shorts") !== wantLong);
+}
+function renderBodyYtb(r) {
+  const box = el("div", "item-body");
+  for (const line of r.text.split("\n")) {
+    if (/^\[(TITLE|DESCRIPTION|TAGS)\]$/.test(line)) box.append(el("span", "mark", line), "\n");
+    else if (OPT.highlight && PROMO.test(line) && /link\d*/.test(line)) box.append(el("span", "promo", line), "\n");
+    else box.append(document.createTextNode(line + "\n"));
+  }
+  box.lastChild && box.lastChild.nodeType === 3 && (box.lastChild.textContent = box.lastChild.textContent.replace(/\n$/, ""));
+  return box;
+}
+function renderBodyX(r) {
+  const m = el("div", "item-main");
+  const add = (label, val, cls) => {
+    const d = el("div", "row");
+    d.append(el("span", "mark", label), el("span", cls || "", val));
+    m.append(d);
+    return d;
+  };
+  add("[AUTHOR] ", authorOf(r), "h1");
+  add("[DATE] ", r.date || "（无日期）");
+  add("[TEXT] ", r.text || "（无正文）", "desc");
+  const ur = el("div", "row");
+  ur.append(el("span", "mark", "[URL] "));
+  const a = el("a", "", r.url); a.href = r.url; a.target = "_blank";
+  ur.append(a); m.append(ur);
+  return m;
+}
+function renderBodyArticle(r) {
+  const wrap = el("div", "item-main");
+  if (r.image) {
+    const a = el("a"); a.href = r.image; a.target = "_blank"; a.title = "打开原图";
+    const img = el("img"); img.src = r.image; img.alt = "封面"; img.referrerPolicy = "no-referrer";
+    a.append(img); wrap.append(a);
+  }
+  const m = el("div", "col");
+  const add = (label, val, cls) => {
+    const d = el("div", "row");
+    d.append(el("span", "mark", label), el("span", cls || "", val));
+    m.append(d);
+    return d;
+  };
+  add("[H1] ", r.h1 || "（无 H1）", "h1");
+  add("[TITLE] ", r.title || "（无 TITLE）");
+  const de = add("[DESCRIPTION] ", r.description || "（无描述）", "desc");
+  const co = el("div", "row");
+  co.append(el("span", "mark", "[COVER] "));
+  if (r.image) { const ca = el("a", "", r.image); ca.href = r.image; ca.target = "_blank"; co.append(ca); }
+  else co.append("（无封面）");
+  const ur = el("div", "row");
+  ur.append(el("span", "mark", "[URL] "));
+  const ua = el("a", "", r.url); ua.href = r.url; ua.target = "_blank";
+  ur.append(ua);
+  m.append(co, ur);
+  wrap.append(m);
+  return wrap;
+}
+
+async function webExtract(url) {
+  const base = OPT.worker.trim().replace(/\/+$/, "");
+  if (!base) return { url, error: "Worker 未配置：请重新部署文章提取服务" };
+  try {
+    const res = await fetch(base + "?url=" + encodeURIComponent(url));
+    if (!res.ok) return { url, error: "Worker 故障（HTTP " + res.status + "）：请检查 Cloudflare Workers 部署" };
+    const data = await res.json();
+    if (data.error) return { url, error: "Worker 返回：" + data.error };
+    return {
+      url, kind: data.kind || "article",
+      h1: data.h1 || "", title: data.title || "", description: data.description || "",
+      image: data.image || "", author: data.author || "", handle: data.handle || "",
+      date: data.date || "", text: data.text || ""
+    };
+  } catch {
+    return { url, error: "Worker 连接失败：服务未响应或被拦截，请检查 Cloudflare Workers 部署" };
+  }
+}
+async function ytbFetchBatch(ids, onProgress) {
+  const items = [], missing = [];
+  let err = "";
+  for (let i = 0; i < ids.length; i += YTB_BATCH) {
+    const batch = ids.slice(i, i + YTB_BATCH);
+    if (onProgress) onProgress(Math.min(i + YTB_BATCH, ids.length), ids.length);
+    try {
+      const res = await fetch(YTB_API + batch.join(","), {headers:{"X-Pro-Token":YTB_TOKEN}});
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      const map = new Map((data.items || []).map(x => [x.id, x]));
+      for (const id of batch) {
+        const it = map.get(id);
+        if (!it) { missing.push(id); continue; }
+        const s = it.snippet || {};
+        const sec = secOf(it.contentDetails && it.contentDetails.duration);
+        const isShort = sec !== null && sec <= SHORT_MAX_SEC;
+        const r = {
+          id, url: "https://www.youtube.com/watch?v=" + id, sec, dur: durOf(sec),
+          type: isShort ? "Shorts" : "Long-form", typeCn: isShort ? "Shorts" : "长视频",
+          title: s.title || "", rawDescription: s.description || "",
+          description: maskUrls(s.description || ""), tags: s.tags || [], text: ""
+        };
+        r.text = toTextYtb(r);
+        items.push(r);
+      }
+    } catch (e) { err = e.message; missing.push(...batch); }
+  }
+  return { items, missing, err };
+}
+async function webFetchBatch(urls, onProgress) {
+  const items = [], errors = [];
+  for (let i = 0; i < urls.length; i += 3) {
+    const batch = urls.slice(i, i + 3);
+    if (onProgress) onProgress(Math.min(i + 3, urls.length), urls.length);
+    await Promise.all(batch.map(async (url, k) => {
+      const r = await webExtract(url);
+      if (r.error) errors.push({ url, error: r.error });
+      else items.push(r);
+    }));
+  }
+  return { items, errors };
+}
+
+const ADAPTERS = {
+  youtube: {
+    label: "YouTube", unit: "条",
+    demo: [
+      "https://www.youtube.com/watch?v=wM3Z8uy4NF8",
+      "https://www.youtube.com/watch?v=8Mfv7eGzw6k",
+      "https://www.youtube.com/watch?v=_7ENDYxn2u0",
+      "https://www.youtube.com/watch?v=EsKW1StgcpY",
+      "https://www.youtube.com/watch?v=oOyAXTEGNRk",
+      "https://www.youtube.com/watch?v=vnwFDfkGhYI"
+    ],
+    spec: "3 列 · 行高 190", fetchInfo: "50 条/批",
+    testUrl: "https://www.youtube.com/watch?v=wM3Z8uy4NF8",
+    keyOf: r => r.id,
+    parse(txt) {
+      const keys = [], bad = [];
+      for (const line of txt.split(/\r?\n/)) {
+        const s = line.trim();
+        if (!s) continue;
+        const found = ytbIdsOf(s);
+        if (!found.length) { bad.push(s); continue; }
+        for (const id of found) if (!keys.includes(id)) keys.push(id);
+      }
+      return { keys, bad };
+    },
+    fetchKeys: (keys, p) => ytbFetchBatch(keys, p),
+    rebuild(items) {
+      for (const r of items) { r.description = maskUrls(r.rawDescription); r.text = toTextYtb(r); }
+    },
+    copyText(r, i) { return r.error ? r.url : rowTextYtb(r, i) + "\t"; },
+    renderItem(r, i, ctx) {
+      const card = el("div", "item");
+      const h = el("div", "item-head");
+      h.append(el("span", "idx", String(i + 1)), el("span", "id", r.id),
+        el("span", "tag " + (r.type === "Shorts" ? "shorts" : "long"), r.typeCn),
+        el("span", "dur", r.dur));
+      const acts = el("div", "acts");
+      const cb = el("button", "mini", "复制");
+      cb.onclick = async () => toast(await copy(this.copyText(r, ctx.displayIdx ?? i)) ? "已复制 #" + (i + 1) : "复制失败", "ok");
+      const rb = el("button", "mini", "重试");
+      rb.onclick = () => retryOne("youtube", r.id);
+      const db = el("button", "icon", "×");
+      db.title = "删除"; db.onclick = () => delOne("youtube", r.id);
+      acts.append(cb, rb, db); h.append(acts); card.append(h, renderBodyYtb(r));
+      return card;
+    },
+    buildSheets(arr) {
+      if (OPT.groupMode === "split" && !ytbExportItems(arr).length) {
+        ACTIVE_GROUP = ACTIVE_GROUP === "long" ? "shorts" : "long";
+      }
+      const list = ytbExportItems(arr);
+      const rows = [];
+      if (OPT.instruction) rows.push({prompt:true, cells:[PROMPT_YTB]});
+      rows.push({head:true, cells:HEAD_YTB});
+      list.forEach((r, i) => rows.push({cells:[r.url, rowTextYtb(r, i), ""]}));
+      return [{ name:"待译稿", rows, widths:[42,100,100], promptHeight:190, suffix:groupSuffix() }];
+    },
+    filename(ext) { return "youtube-localize" + groupSuffix() + "." + ext; }
+  },
+  x: {
+    label: "X 推文", unit: "条",
+    demo: ["https://x.com/HitpawEdimakor/status/2132303769992118636"],
+    spec: "3 列 · 行高 260", fetchInfo: "3 并发 · 单条重试",
+    testUrl: "https://x.com/HitpawEdimakor/status/2132303769992118636",
+    keyOf: r => r.url,
+    parse(txt) {
+      const keys = [], bad = [];
+      for (const u of txt.split(/\s+/).filter(Boolean)) {
+        const url = normalizeUrl(u);
+        if (!looksLikeX(url)) { bad.push(u); continue; }
+        if (!keys.includes(url)) keys.push(url);
+      }
+      return { keys, bad };
+    },
+    fetchKeys: (urls, p) => webFetchBatch(urls, p),
+    copyText(r) { return r.error ? r.url : [r.url, r.text || "", ""].join("\t"); },
+    renderItem(r, i) {
+      const card = el("div", "item");
+      const h = el("div", "item-head");
+      h.append(el("span", "idx", "#" + (i + 1)), el("span", "slug", slugOf(r.url)));
+      const acts = el("div", "acts");
+      const cb = el("button", "mini", "复制");
+      cb.onclick = async () => toast(await copy(this.copyText(r)) ? "已复制 #" + (i + 1) : "复制失败", "ok");
+      if (r.error) {
+        const rb = el("button", "mini", "重试");
+        rb.onclick = () => retryOne("x", r.url);
+      }
+      const db = el("button", "icon", "×");
+      db.title = "删除"; db.onclick = () => delOne("x", r.url);
+      acts.append(cb, db); if (r.error) acts.insertBefore(rb, db);
+      h.append(acts); card.append(h);
+      if (r.error) {
+        const m = el("div", "item-main");
+        const line = el("div", "col");
+        const em = el("span", "", "提取失败：" + r.error);
+        em.style.color = "var(--red)";
+        line.append(em, el("div", "", r.url));
+        m.append(line); card.append(m);
+      } else card.append(renderBodyX(r));
+      return card;
+    },
+    buildSheets(arr) {
+      const rows = [];
+      if (OPT.instruction) rows.push({prompt:true, cells:[PROMPT_X]});
+      rows.push({head:true, cells:HEAD_X});
+      arr.forEach(r => rows.push({cells:[r.url, r.text || "", ""]}));
+      return [{ name:"X推文德语", rows, widths:[38,52,52], promptHeight:260 }];
+    },
+    filename(ext) { return "x-posts-de." + ext; }
+  },
+  article: {
+    label: "文章", unit: "篇",
+    demo: [
+      "https://edimakor.hitpaw.de/video-editing-tips/remove-objects-from-video.html",
+      "https://edimakor.hitpaw.de/video-editing-tips/popular-internet-memes.html",
+      "https://edimakor.hitpaw.de/video-editing-tips/graduation-video-ideas.html",
+      "https://edimakor.hitpaw.de/video-editing-tips/how-to-make-a-gif-from-video.html"
+    ],
+    spec: "2 列 · 行高 260", fetchInfo: "3 并发 · 单条重试",
+    testUrl: "https://edimakor.hitpaw.de/video-editing-tips/remove-objects-from-video.html",
+    keyOf: r => r.url,
+    parse(txt) {
+      const keys = [], bad = [];
+      for (const u of txt.split(/\s+/).filter(Boolean)) {
+        const url = normalizeUrl(u);
+        if (looksLikeYtb(url) || looksLikeX(url)) { bad.push(u); continue; }
+        if (!keys.includes(url)) keys.push(url);
+      }
+      return { keys, bad };
+    },
+    fetchKeys: (urls, p) => webFetchBatch(urls, p),
+    copyText(r) { return r.error ? r.url : rowTextArticle(r); },
+    renderItem(r, i) {
+      const card = el("div", "item");
+      const h = el("div", "item-head");
+      h.append(el("span", "idx", "#" + (i + 1)), el("span", "slug", slugOf(r.url)));
+      const acts = el("div", "acts");
+      const cb = el("button", "mini", "复制");
+      cb.onclick = async () => toast(await copy(this.copyText(r)) ? "已复制 #" + (i + 1) : "复制失败", "ok");
+      if (r.error) {
+        const rb = el("button", "mini", "重试");
+        rb.onclick = () => retryOne("article", r.url);
+      }
+      const db = el("button", "icon", "×");
+      db.title = "删除"; db.onclick = () => delOne("article", r.url);
+      acts.append(cb, db); if (r.error) acts.insertBefore(rb, db);
+      h.append(acts); card.append(h);
+      if (r.error) {
+        const m = el("div", "item-main");
+        const line = el("div", "col");
+        const em = el("span", "", "提取失败：" + r.error);
+        em.style.color = "var(--red)";
+        line.append(em, el("div", "", r.url));
+        m.append(line); card.append(m);
+      } else card.append(renderBodyArticle(r));
+      return card;
+    },
+    buildSheets(arr) {
+      const rows = [];
+      if (OPT.instruction) rows.push({prompt:true, cells:[PROMPT_ARTICLE, ""]});
+      arr.forEach(r => rows.push({cells:[rowTextArticle(r), ""]}));
+      return [{ name:"X推文待写", rows, widths:[100,100], promptHeight:260 }];
+    },
+    filename(ext) { return "article-x-posts." + ext; }
+  }
+};
+
+/* ============================ UI 调度 ============================ */
+function loadOpt() {
+  try {
+    const y = JSON.parse(localStorage.getItem("lxe_opt") || "{}");
+    Object.assign(OPT, { groupMode:y.groupMode, placeholder:y.placeholder, highlight:y.highlight });
+    const a = JSON.parse(localStorage.getItem("articleExportOpt") || "{}");
+    if (typeof a.instruction === "boolean") OPT.instruction = a.instruction;
+    if (typeof a.worker === "string" && a.worker.trim()) {
+      try {
+        const u = new URL(a.worker.trim());
+        if (/^https?:$/.test(u.protocol) && !u.search && !u.hash) OPT.worker = u.origin + u.pathname.replace(/\/+$/, "") + "/";
+      } catch {}
+    }
+    if (a.mode === "x" || a.mode === "article") OPT.mode = a.mode;
+  } catch {}
+  try {
+    const b = JSON.parse(localStorage.getItem("bf_opt") || "{}");
+    Object.assign(OPT, b);
+  } catch {}
+  try {
+    DRAFTS = JSON.parse(localStorage.getItem("bf_drafts") || "{}");
+    if (!DRAFTS.youtube && localStorage.getItem("lxe_input")) DRAFTS.youtube = localStorage.getItem("lxe_input");
+  } catch {}
+  MODE = OPT.mode || "auto";
+  if (!["auto","youtube","x","article"].includes(MODE)) MODE = "auto";
+  ACTIVE_EXPORT = MODE === "auto" ? "youtube" : MODE;
+  syncUi();
+  $("input").value = DRAFTS[MODE] || "";
+}
+function saveOpt() {
+  OPT.mode = MODE;
+  DRAFTS[MODE] = $("input").value;
+  try {
+    localStorage.setItem("bf_opt", JSON.stringify(OPT));
+    localStorage.setItem("bf_drafts", JSON.stringify(DRAFTS));
+  } catch {}
+}
+function syncUi() {
+  document.querySelectorAll("#modeBar button").forEach(b => b.classList.toggle("on", b.dataset.mode === MODE));
+  const hint = {
+    auto: "按域名自动归类，一次提取分别处理",
+    youtube: "只识别 YouTube 链接（watch / shorts / youtu.be / 11 位 ID）",
+    x: "只识别 X 推文链接，3 列导出",
+    article: "只识别文章链接，2 列导出"
+  };
+  $("modeHint").textContent = hint[MODE];
+  $("inputLabel").textContent = MODE === "auto"
+    ? "粘贴链接，每行一条（YouTube / X / 文章可混贴）"
+    : "粘贴 " + ADAPTERS[MODE].label + " 链接，每行一条";
+  $("input").placeholder = MODE === "auto"
+    ? "https://www.youtube.com/watch?v=...&#10;https://x.com/HitpawEdimakor/status/...&#10;https://edimakor.hitpaw.de/..."
+    : ADAPTERS[MODE].demo[0];
+  document.querySelectorAll(".opt-group").forEach(g => {
+    g.hidden = MODE !== "auto" && !(MODE === "youtube" && g.dataset.for === "youtube")
+      && !(g.dataset.for === "web" && (MODE === "x" || MODE === "article"));
+  });
+  $("groupMode").value = OPT.groupMode;
+  $("placeholder").value = OPT.placeholder;
+  $("highlight").checked = OPT.highlight;
+  $("instruction").checked = OPT.instruction;
+  $("inputWorker").value = OPT.worker;
+}
+function setMode(m) {
+  if (MODE === m) return;
+  DRAFTS[MODE] = $("input").value;
+  MODE = m;
+  $("input").value = DRAFTS[MODE] || "";
+  if (MODE !== "auto") ACTIVE_EXPORT = MODE;
+  else if (!RESULTS[ACTIVE_EXPORT].length) ACTIVE_EXPORT = PLATFORMS.find(p => RESULTS[p].length) || "youtube";
+  saveOpt(); syncUi(); renderAll();
+}
+function classify(txt) {
+  const groups = { youtube:[], x:[], article:[] }, bad = [];
+  const lines = txt.split(/\s+/).filter(Boolean);
+  if (MODE === "auto") {
+    for (const u of lines) {
+      const url = normalizeUrl(u);
+      if (ytbIdsOf(u).length) groups.youtube.push(...ytbIdsOf(u));
+      else if (looksLikeX(url)) groups.x.push(url);
+      else if (/^https?:\/\//i.test(u)) groups.article.push(url);
+      else bad.push(u);
+    }
+    for (const p of PLATFORMS) groups[p] = [...new Set(groups[p])];
+  } else {
+    const r = ADAPTERS[MODE].parse(txt);
+    groups[MODE] = r.keys; bad.push(...r.bad);
+  }
+  return { groups, bad };
+}
+function showFailures() {
+  const lines = [];
+  for (const p of PLATFORMS) {
+    const f = FAILS[p];
+    if (!f) continue;
+    (f.bad || []).forEach(s => lines.push("[" + ADAPTERS[p].label + "] 无法识别：" + s));
+    (f.missing || []).forEach(s => lines.push("[" + ADAPTERS[p].label + "] 未找到：" + s));
+    (f.errors || []).forEach(e => lines.push("[" + ADAPTERS[p].label + "] " + e.url + " → " + e.error));
+    if (f.err) lines.push("[" + ADAPTERS[p].label + "] 请求失败：" + f.err);
+  }
+  $("failPanel").hidden = !lines.length;
+  $("failTitle").textContent = "异常 " + lines.length + " 项";
+  $("failList").replaceChildren(...lines.map(s => el("li", "", s)));
+}
+function renderAll() {
+  const list = $("list");
+  list.replaceChildren();
+  const active = MODE === "auto" ? PLATFORMS : [MODE];
+  let total = 0;
+  for (const p of active) {
+    const arr = RESULTS[p], ad = ADAPTERS[p];
+    const block = el("div", "block");
+    const head = el("div", "block-head");
+    head.append(el("span", "", ad.label), el("span", "badge", arr.length + " " + ad.unit),
+      el("span", "spec", ad.spec + " · " + ad.fetchInfo));
+    const right = el("span", "右");
+    right.textContent = arr.length ? "复制 / 重试 / ×" : "";
+    head.append(right);
+    block.append(head);
+    if (p === "youtube" && arr.length) {
+      const tabs = el("div", "group-tabs");
+      [["long","长视频",arr.filter(r => r.type !== "Shorts").length],
+       ["shorts","Shorts",arr.filter(r => r.type === "Shorts").length]].forEach(([key,label,n]) => {
+        if (!n) return;
+        const b = el("button", "mini" + (ACTIVE_GROUP === key ? " on" : ""), `${label} (${n})`);
+        b.onclick = () => { ACTIVE_GROUP = key; saveOpt(); renderAll(); };
+        tabs.append(b);
+      });
+      block.append(tabs);
+    }
+    if (!arr.length) block.append(el("div", "empty", "暂无结果"));
+    else arr.forEach((r, i) => block.append(ad.renderItem(r, i, { displayIdx: i })));
+    list.append(block);
+    total += arr.length;
+  }
+  const shown = active.reduce((s,p) => s + RESULTS[p].filter(r => !r.error).length, 0);
+  $("status").textContent = `${total} 条 · 成功 ${shown}`;
+  showFailures();
+  refreshExport();
+}
+function activeSheets() {
+  const sheets = [];
+  for (const p of PLATFORMS) {
+    const arr = RESULTS[p].filter(r => !r.error);
+    if (arr.length) sheets.push(...ADAPTERS[p].buildSheets(arr));
+  }
+  return sheets;
+}
+function refreshExport() {
+  const avail = PLATFORMS.filter(p => RESULTS[p].some(r => !r.error));
+  if (!avail.includes(ACTIVE_EXPORT)) ACTIVE_EXPORT = avail[0] || "youtube";
+  const tabs = $("platformTabs");
+  const multi = avail.length > 1 && MODE === "auto";
+  tabs.hidden = !multi;
+  tabs.replaceChildren();
+  if (multi) avail.forEach(p => {
+    const b = el("button", "mini" + (ACTIVE_EXPORT === p ? " on" : ""),
+      ADAPTERS[p].label + " " + RESULTS[p].filter(r => !r.error).length);
+    b.onclick = () => { ACTIVE_EXPORT = p; refreshExport(); };
+    tabs.append(b);
+  });
+  const ok = avail.length > 0;
+  $("xlsxBtn").disabled = $("copyAllBtn").disabled = $("csvBtn").disabled = !ok;
+  $("exportStatus").textContent = "";
+  if (!ok) {
+    $("exportMeta").textContent = "提取成功后可导出";
+    $("exportTable").replaceChildren();
+    $("previewSummary").textContent = "预览表格";
+    return;
+  }
+  const sheets = ADAPTERS[ACTIVE_EXPORT].buildSheets(RESULTS[ACTIVE_EXPORT].filter(r => !r.error));
+  const s = sheets[0];
+  const n = s.rows.filter(r => !r.prompt && !r.head).length;
+  const scope = multi ? ADAPTERS[ACTIVE_EXPORT].label + " · " : "";
+  $("exportMeta").textContent = `${scope}${n} 行 × ${s.widths.length} 列${OPT.instruction ? " · 含指令行" : ""}${multi ? " · Excel 含 " + avail.length + " 个 sheet" : ""}`;
+  $("previewSummary").textContent = `预览 ${s.name}（${s.widths.length} 列）`;
+  const tbl = $("exportTable");
+  tbl.replaceChildren();
+  const head = el("tr", el("thead", tbl));
+  (s.rows.find(r => r.head)?.cells || ["A · 源数据", "B · 留空"].slice(0, s.widths.length)).forEach(h => el("th", head, h));
+  const tb = el("tbody", tbl);
+  s.rows.filter(r => !r.head).forEach(r => {
+    const tr = el("tr", tb);
+    if (r.prompt) tr.className = "prompt-row";
+    r.cells.forEach((v, ci) => {
+      const td = el("td", tr, v);
+      if (r.prompt) td.colSpan = s.widths.length;
+      else if (ci === s.widths.length - 1) td.className = "empty-col";
+    });
+  });
+}
+async function run() {
+  saveOpt();
+  const { groups, bad } = classify($("input").value);
+  const targets = PLATFORMS.filter(p => groups[p].length);
+  if (!targets.length) { toast("没有可识别的链接", "warn"); return; }
+  for (const p of PLATFORMS) FAILS[p] = { bad: [], missing: [], err: "", errors: [] };
+  if (MODE !== "auto") FAILS[MODE].bad = bad;
+  else {
+    for (const u of bad) {
+      const p = looksLikeYtb(u) ? "youtube" : (looksLikeX(normalizeUrl(u)) ? "x" : "article");
+      FAILS[p].bad.push(u);
+    }
+  }
+  $("runBtn").disabled = true;
+  $("meta").textContent = `识别 ${targets.reduce((s,p) => s + groups[p].length, 0)} 条 · 异常 ${bad.length} 条`;
+  renderAll();
+  await Promise.all(targets.map(async p => {
+    const ad = ADAPTERS[p];
+    const f = FAILS[p];
+    const out = await ad.fetchKeys(groups[p], (done, total) => {
+      $("status").textContent = `${ad.label} 提取中 ${done}/${total}`;
+    });
+    RESULTS[p] = out.items || [];
+    f.missing = out.missing || [];
+    f.err = out.err || "";
+    f.errors = out.errors || [];
+    if (p === "youtube") ADAPTERS.youtube.rebuild(RESULTS[p]);
+    if (!RESULTS[p].some(r => !r.error)) toast(ad.label + " 无有效结果", "warn");
+    renderAll();
+  }));
+  $("runBtn").disabled = false;
+  const summary = targets.map(p => ADAPTERS[p].label + " " + RESULTS[p].filter(r => !r.error).length).join(" · ");
+  $("status").textContent = "完成：" + summary;
+  $("meta").textContent = `识别 ${targets.reduce((s,p) => s + groups[p].length, 0)} 条 · 异常 ${bad.length} 条`;
+  toast("完成 ✓ · " + summary, "ok");
+  renderAll();
+}
+async function retryOne(platform, key) {
+  const idx = RESULTS[platform].findIndex(r => ADAPTERS[platform].keyOf(r) === key);
+  if (idx < 0) return;
+  let res;
+  if (platform === "youtube") {
+    const out = await ytbFetchBatch([key]);
+    res = out.items[0] || { id:key, error: out.err || "未找到" };
+    if (!res.error) ADAPTERS.youtube.rebuild([res]);
+  } else res = await webExtract(key);
+  RESULTS[platform][idx] = res;
+  FAILS[platform].errors = FAILS[platform].errors.filter(e => e.url !== key);
+  FAILS[platform].missing = (FAILS[platform].missing || []).filter(x => x !== key);
+  renderAll();
+  toast(res.error ? "重试失败：" + res.error : "重试成功 ✓", res.error ? "warn" : "ok");
+}
+function delOne(platform, key) {
+  const idx = RESULTS[platform].findIndex(r => ADAPTERS[platform].keyOf(r) === key);
+  if (idx >= 0) { RESULTS[platform].splice(idx, 1); renderAll(); }
+}
+function buildActiveSheets() {
+  const avail = PLATFORMS.filter(p => RESULTS[p].some(r => !r.error));
+  if (!avail.length) return [];
+  return avail.length === 1 ? ADAPTERS[avail[0]].buildSheets(RESULTS[avail[0]].filter(r => !r.error)) : activeSheets();
+}
+function setExportStatus(msg) { $("exportStatus").textContent = msg || ""; }
+
+document.querySelectorAll("#modeBar button").forEach(b => b.onclick = () => setMode(b.dataset.mode));
+$("runBtn").onclick = run;
+$("input").onkeydown = e => { if ((e.ctrlKey || e.metaKey) && e.key === "Enter") run(); };
+$("demoBtn").onclick = () => {
+  const list = MODE === "auto"
+    ? [...ADAPTERS.youtube.demo.slice(0,2), ...ADAPTERS.x.demo, ...ADAPTERS.article.demo.slice(0,2)]
+    : ADAPTERS[MODE].demo;
+  $("input").value = list.join("\n");
+  saveOpt();
+  toast("已填入 " + list.length + " 条示例", "muted");
+};
+$("clearBtn").onclick = () => {
+  $("input").value = "";
+  RESULTS = { youtube: [], x: [], article: [] };
+  FAILS = { youtube: { bad: [], missing: [], err: "" }, x: { errors: [] }, article: { errors: [] } };
+  saveOpt(); renderAll();
+  $("status").textContent = "0 条"; $("meta").textContent = "";
+  toast("已清空", "muted");
+};
+$("testBtn").onclick = async () => {
+  const targets = MODE === "auto" ? ["youtube", "x"] : (MODE === "article" ? ["article"] : [MODE]);
+  $("status").textContent = "测试中…";
+  const msgs = [];
+  for (const p of targets) {
+    const r = p === "youtube" ? await ytbFetchBatch([ytbIdsOf(ADAPTERS.youtube.testUrl)[0]]) : await webExtract(ADAPTERS[p].testUrl);
+    const ok = p === "youtube" ? (r.items && r.items.length > 0 && !r.err) : !r.error;
+    msgs.push(ADAPTERS[p].label + (ok ? " OK" : " 失败：" + (p === "youtube" ? (r.err || "未找到") : r.error)));
+  }
+  $("status").textContent = msgs.join(" · ");
+  toast(msgs.join(" · "), msgs.some(m => m.includes("失败")) ? "warn" : "ok");
+};
+$("groupMode").onchange = e => { OPT.groupMode = e.target.value; saveOpt(); renderAll(); };
+$("placeholder").onchange = e => { OPT.placeholder = e.target.value; saveOpt(); ADAPTERS.youtube.rebuild(RESULTS.youtube); renderAll(); };
+$("highlight").onchange = e => { OPT.highlight = e.target.checked; saveOpt(); renderAll(); };
+$("instruction").onchange = e => { OPT.instruction = e.target.checked; saveOpt(); refreshExport(); };
+$("inputWorker").onchange = e => {
+  const v = e.target.value.trim();
+  try {
+    const u = new URL(v);
+    if (!/^https?:$/.test(u.protocol) || u.search || u.hash) throw new Error();
+    OPT.worker = u.origin + u.pathname.replace(/\/+$/, "") + "/";
+  } catch { toast("Worker 地址无效", "warn"); }
+  e.target.value = OPT.worker; saveOpt();
+};
+$("xlsxBtn").onclick = () => {
+  const sheets = buildActiveSheets();
+  if (!sheets.length) return;
+  const name = sheets.length > 1 ? "batch-fetch.xlsx" : ADAPTERS[PLATFORMS.find(p => RESULTS[p].some(r => !r.error))].filename("xlsx");
+  downloadBlob(buildXlsx(sheets), name);
+  setExportStatus("已下载 Excel" + (sheets.length > 1 ? "（" + sheets.length + " 个 sheet）" : ""));
+  toast("Excel 已下载 ✓", "ok");
+};
+$("copyAllBtn").onclick = async () => {
+  const sheets = ADAPTERS[ACTIVE_EXPORT].buildSheets(RESULTS[ACTIVE_EXPORT].filter(r => !r.error));
+  if (!sheets.length) return;
+  const ok = await copy(exportTsv(sheets[0].rows));
+  const msg = ok ? "已复制 " + ADAPTERS[ACTIVE_EXPORT].label + " 表格" : "复制失败";
+  $("status").textContent = msg; setExportStatus(msg);
+  toast(msg, ok ? "ok" : "warn");
+};
+$("csvBtn").onclick = () => {
+  const sheets = ADAPTERS[ACTIVE_EXPORT].buildSheets(RESULTS[ACTIVE_EXPORT].filter(r => !r.error));
+  if (!sheets.length) return;
+  download(exportCsv(sheets[0].rows), ADAPTERS[ACTIVE_EXPORT].filename("csv"), "text/csv");
+  setExportStatus("已下载 CSV");
+  toast("CSV 已下载 ✓", "ok");
+};
+loadOpt();
+renderAll();
+</script>
+</body>
+</html>
