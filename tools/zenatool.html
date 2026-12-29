@@ -1241,7 +1241,7 @@ https://edimakor.hitpaw.de/video-editing-tips/example.html    Video-Tipps`,
     replaceDesc:"Vollständigen HTML-Code einfügen · nur definierte Links werden ersetzt",
     replacePlaceholder:"Hier den vollständigen HTML-Code einfügen...",
     replaceButton:"Links ersetzen",
-    hTitleBtn:"📋 H-Title einfügen & kopieren",
+    hTitleBtn:"📋 H-Title kopieren",
     replaceClear:"Leeren",
     replaceEmptyResult:"Noch kein Ergebnis.",
     replaceEmptyOutput:"Der ersetzte HTML-Code wird hier angezeigt.",
@@ -1322,7 +1322,7 @@ https://edimakor.hitpaw.es/video-editing-tips/example.html    Consejos de edici�
     replaceDesc:"Pega el código HTML completo · solo se reemplazarán los enlaces definidos",
     replacePlaceholder:"Pega aquí el código HTML completo...",
     replaceButton:"Reemplazar enlaces",
-    hTitleBtn:"📋 Insertar y copiar H-Title",
+    hTitleBtn:"📋 Copiar H-Title",
     replaceClear:"Limpiar",
     replaceEmptyResult:"Aún no hay resultados.",
     replaceEmptyOutput:"El código HTML reemplazado aparecerá aquí.",
@@ -2162,7 +2162,7 @@ function copyReplacedHtml(){
 }
 
 
-/* H-Title 视频标题块：一键填入 → 按当前规则替换 → 自动复制结果 */
+/* H-Title 视频标题块：独立模板，点击原样复制到剪贴板（不走替换规则） */
 const H_TITLE_HTML = `<div class="h-title d-flex flex-wrap align-items-center justify-content-center mx-auto">
 <span class="text-gradient">Sie</span>
 <div class="video-box position-relative">
@@ -2178,13 +2178,9 @@ playsinline data-loaded="true"></video>
 <span class="text-light">verwandeln</span>
 </div>`;
 
-function applyHTitleTemplate(){
+function copyHTitleHtml(){
 
-  document.getElementById("htmlReplaceInput").value = H_TITLE_HTML;
-
-  replaceHtmlLinks();
-
-  copyReplacedHtml();
+  copyText(H_TITLE_HTML);
 
 }
 
@@ -2528,7 +2524,7 @@ document.getElementById("pcTrendInput").addEventListener("input", () => {
 /* Replacer */
 
 document.getElementById("replaceButton").addEventListener("click", replaceHtmlLinks);
-document.getElementById("hTitleBtn").addEventListener("click", applyHTitleTemplate);
+document.getElementById("hTitleBtn").addEventListener("click", copyHTitleHtml);
 document.getElementById("replaceClearButton").addEventListener("click", clearHtmlReplacer);
 
 /* 规则：解锁 / 编辑 / 恢复默认 */
