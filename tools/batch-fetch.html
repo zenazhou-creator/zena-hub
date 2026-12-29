@@ -966,7 +966,8 @@ function refreshExport() {
   if (!avail.includes(ACTIVE_EXPORT)) ACTIVE_EXPORT = avail[0] || "youtube";
   const tabs = $("platformTabs");
   const multi = avail.length > 1 && MODE === "auto";
-  tabs.hidden = !ok;
+  const ok = avail.length > 0;
+  tabs.hidden = !multi;
   tabs.replaceChildren();
   if (multi) avail.forEach(p => {
     const b = el("button", "mini" + (ACTIVE_EXPORT === p ? " on" : ""),
@@ -974,7 +975,6 @@ function refreshExport() {
     b.onclick = () => { ACTIVE_EXPORT = p; refreshExport(); };
     tabs.append(b);
   });
-  const ok = avail.length > 0;
   $("xlsxBtn").disabled = $("copyAllBtn").disabled = $("csvBtn").disabled = !ok;
   $("exportStatus").textContent = "";
   if (!ok) {
@@ -991,17 +991,21 @@ function refreshExport() {
   $("previewSummary").textContent = `预览 ${s.name}（${s.widths.length} 列）`;
   const tbl = $("exportTable");
   tbl.replaceChildren();
-  const head = el("tr", el("thead", tbl));
-  (s.rows.find(r => r.head)?.cells || ["A · 源数据", "B · 留空"].slice(0, s.widths.length)).forEach(h => el("th", head, h));
-  const tb = el("tbody", tbl);
+  const thead = el("thead"), head = el("tr");
+  thead.append(head); tbl.append(thead);
+  (s.rows.find(r => r.head)?.cells || ["A · 源数据", "B · 留空"].slice(0, s.widths.length))
+    .forEach(h => head.append(el("th", "", h)));
+  const tb = el("tbody"); tbl.append(tb);
   s.rows.filter(r => !r.head).forEach(r => {
-    const tr = el("tr", tb);
+    const tr = el("tr");
     if (r.prompt) tr.className = "prompt-row";
     r.cells.forEach((v, ci) => {
-      const td = el("td", tr, v);
+      const td = el("td", "", v);
       if (r.prompt) td.colSpan = s.widths.length;
       else if (ci === s.widths.length - 1) td.className = "empty-col";
+      tr.append(td);
     });
+    tb.append(tr);
   });
 }
 async function run() {
