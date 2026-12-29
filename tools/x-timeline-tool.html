@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>X 时间线抓取 · 区间脚本生成器</title>
+<style>
+:root{
+  --bg:#faf8ff; --card:#fff; --ink:#2f2349; --muted:#7e709c;
+  --purple:#7850d4; --purple-soft:#f1eaff; --purple-line:#e5daf8;
+  --mint:#27a888; --mint-soft:#e6f7f1; --amber:#9a5b00; --amber-soft:#fff4d9;
+  --red:#cf4d68; --red-soft:#fdeef2;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{max-width:880px;margin:0 auto;padding:24px 18px 56px;font:14px/1.6 system-ui,"微软雅黑",sans-serif;color:var(--ink);background:var(--bg)}
+header{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--purple-line)}
+h1{font-size:20px;font-weight:600;display:flex;align-items:center;gap:9px}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;background:var(--purple)}
+.sub{font-size:12px;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--purple-line);border-radius:14px;padding:16px 18px;margin-bottom:12px;box-shadow:0 4px 16px rgba(110,70,190,.05)}
+.card h2{font-size:14px;font-weight:600;color:var(--purple);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.step{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--purple);color:#fff;font-size:11px;font-weight:600;flex:none}
+.seg{display:inline-flex;gap:4px;background:var(--purple-soft);border:1px solid var(--purple-line);border-radius:10px;padding:3px;margin-bottom:14px}
+.seg button{font:inherit;font-size:13px;padding:5px 16px;border:0;border-radius:7px;background:transparent;color:var(--muted);cursor:pointer}
+.seg button.on{background:var(--purple);color:#fff}
+.pane[hidden]{display:none}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+label{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:7px}
+label b{color:var(--ink);font-weight:600}
+input[type=date],input[type=month],input[type=text]{font:inherit;font-size:13px;color:var(--ink);background:#fdfcff;border:1px solid var(--purple-line);border-radius:9px;padding:6px 10px}
+input[type=checkbox]{accent-color:var(--purple);width:15px;height:15px}
+button.btn{font:inherit;font-size:13px;cursor:pointer;border:1px solid var(--purple-line);border-radius:9px;padding:6px 14px;background:var(--purple-soft);color:var(--purple);transition:background .15s,transform .1s}
+button.btn:hover{background:#e7dcff}
+button.btn:active{transform:translateY(1px)}
+button.btn.primary{background:var(--purple);border-color:var(--purple);color:#fff}
+button.btn.primary:hover{background:#6742c4}
+button.btn.mini{padding:4px 10px;font-size:12px}
+.hint{font-size:12px;color:var(--muted);margin-top:6px}
+.summary{margin-bottom:12px;padding:10px 12px;border-radius:10px;background:var(--mint-soft);border:1px solid #bfe7d8;color:#146b55;font-size:13px;font-weight:600}
+.summary span{font-weight:400;color:var(--muted);font-size:12px;margin-left:8px}
+.badge{display:inline-block;padding:1px 8px;border-radius:99px;font-size:11px;font-weight:600;background:var(--purple-soft);color:var(--purple)}
+.badge.ok{background:var(--mint-soft);color:#146b55}
+.badge.err{background:var(--red-soft);color:var(--red)}
+textarea{width:100%;height:200px;resize:vertical;font:12px/1.55 Consolas,"微软雅黑",monospace;color:var(--ink);background:#fdfcff;border:1px solid var(--purple-line);border-radius:9px;padding:10px;margin-top:10px}
+ol.steps{margin-left:18px;font-size:12.5px;color:var(--muted)}
+ol.steps li{margin-bottom:4px}
+ol.steps b{color:var(--ink)}
+code{font-family:Consolas,monospace;background:var(--purple-soft);color:var(--purple);padding:1px 5px;border-radius:4px}
+.toast-wrap{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:99;pointer-events:none}
+.toast{padding:8px 16px;border-radius:10px;font-size:13px;background:var(--mint-soft);border:1px solid #bfe7d8;color:#146b55;box-shadow:0 6px 20px rgba(74,65,84,.12);animation:in .18s ease-out}
+.toast.warn{background:var(--amber-soft);border-color:#eecf9b;color:var(--amber)}
+@keyframes in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+[hidden]{display:none!important}
+@media(max-width:600px){body{padding:16px 12px 40px}.seg button{padding:5px 12px}}
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="dot"></span>X 时间线抓取 · 区间脚本生成器</h1>
+  <span class="sub">选区间 → 一键复制 → 粘到 X 控制台</span>
+</header>
+
+<section class="card">
+  <h2><span class="step">1</span>选择时间区间（东八区）</h2>
+  <div class="seg" id="seg">
+    <button data-kind="month" class="on">按月</button>
+    <button data-kind="week">按周</button>
+    <button data-kind="custom">自定义区间</button>
+  </div>
+
+  <div class="pane" id="pane-month">
+    <div class="row">
+      <label>月份 <input type="month" id="monthVal"></label>
+      <button class="btn mini" data-quick="thisMonth">本月</button>
+      <button class="btn mini" data-quick="lastMonth">上月</button>
+      <label><input type="checkbox" id="monthUntilNow">到今天为止（含本月至今）</label>
+    </div>
+    <div class="hint">生成该月 1 日 00:00 至月末 23:59:59；勾「到今天为止」则终点留空=至今。</div>
+  </div>
+
+  <div class="pane" id="pane-week" hidden>
+    <div class="row">
+      <label>选一周内任意一天 <input type="date" id="weekVal"></label>
+      <button class="btn mini" data-quick="thisWeek">本周</button>
+      <button class="btn mini" data-quick="lastWeek">上周</button>
+      <label><input type="checkbox" id="weekUntilNow">到今天为止</label>
+    </div>
+    <div class="hint">自动换算为周一 00:00 ~ 周日 23:59:59，不用手算日期。</div>
+  </div>
+
+  <div class="pane" id="pane-custom" hidden>
+    <div class="row">
+      <label>起点 <input type="date" id="startVal"></label>
+      <label>终点 <input type="date" id="endVal"></label>
+    </div>
+    <div class="hint">起点留空 = 不限起点；终点留空 = 至今。均按当天 00:00 / 23:59:59 计算。</div>
+  </div>
+</section>
+
+<section class="card">
+  <h2><span class="step">2</span>抓取选项</h2>
+  <div class="row">
+    <label>账号 <input type="text" id="owner" value="" placeholder="留空 = 当前页面账号" style="width:190px" spellcheck="false"></label>
+    <label><input type="checkbox" id="onlyOwner" checked>仅原发（不含转推）</label>
+    <label><input type="checkbox" id="detailViews" checked>逐条读详情页查看次数</label>
+  </div>
+  <div class="hint">账号留空时自动识别你打开的 <code>x.com/&lt;账号&gt;</code> 页面（跑在自己主页即抓自己账号），也可手填指定账号。关掉「查看次数」只抓主页点赞/转帖/回复，速度快很多；书签数 X 不公开。</div>
+</section>
+
+<section class="card">
+  <h2><span class="step">3</span>生成并复制脚本</h2>
+  <div class="summary" id="rangeSummary">— <span id="checkBadge" class="badge"></span></div>
+  <div class="row">
+    <button class="btn primary" id="copyBtn">生成并复制脚本</button>
+    <button class="btn" id="genBtn">仅生成预览</button>
+    <span class="hint" style="margin:0">生成时自动做 JS 语法校验，格式不会错</span>
+  </div>
+  <textarea id="out" readonly spellcheck="false" placeholder="点上方按钮生成脚本…"></textarea>
+</section>
+
+<section class="card">
+  <h2>使用方法</h2>
+  <ol class="steps">
+    <li>浏览器登录并打开主页 <code id="ownerUrl">https://x.com/&lt;你的账号&gt;</code>（脚本按这个页面识别账号）</li>
+    <li>按 <code>F12</code> → <code>Console / 控制台</code></li>
+    <li>粘贴脚本回车（首次若提示 <code>allow pasting</code>，先手动输入它再粘）</li>
+    <li>结束后 <code>时间 / 主题 / 链接 / 点赞 / 浏览查看 / 转发 / 回复 / 书签</code> 的 TSV 自动复制</li>
+  </ol>
+</section>
+
+<div id="toastBox" class="toast-wrap"></div>
+
+<script type="text/plain" id="tpl">
+(async () => {
+  const rows = new Map();
+  // ========= 配置 =========
+  // 日期填 "YYYY-MM-DD"（东八区）；END_DATE 留空 = 至今；START_DATE 留空 = 不限起点
+  const START_DATE = "2026-12-21";
+  const END_DATE = "";
+  const OWNER = "";          // 留空 = 自动识别当前打开的 x.com/<账号> 主页
+  const ONLY_OWNER = true;
+  const DETAIL_VIEWS = true;   // 逐条打开详情页读「查看次数」；关掉则只抓主页指标
+  const DETAIL_MAX_WAIT = 10000;
+  const MAX_SCROLL = 100;
+  const WAIT_MS = 900;
+  const MAX_IDLE = 10;
+  // ========================
+  const bound = (s, isEnd) => s ? new Date(s + (isEnd ? "T23:59:59+08:00" : "T00:00:00+08:00")).getTime() : (isEnd ? Date.now() : 0);
+  const START_MS = bound(START_DATE, false);
+  const END_MS = bound(END_DATE, true);
+  const rangeText = `${START_DATE || "起点不限"} ~ ${END_DATE || "至今"}`;
+  const TWITTER_EPOCH = 1288834974657;
+  const RESERVED = new Set(["home","explore","notifications","messages","i","search","settings","compose","hashtag","intent","login","about","privacy","tos"]);
+  const resolveOwner = () => {
+    if (OWNER) return OWNER.replace(/^@/, "");
+    const seg = (location.pathname.match(/^\/([A-Za-z0-9_]{1,15})(?:\/|$)/) || [])[1];
+    if (seg && !RESERVED.has(seg.toLowerCase())) return seg;
+    const sw = document.querySelector('[data-testid="SideNav_AccountSwitcher_Button"]');
+    const m = ((sw && sw.innerText) || "").match(/@([A-Za-z0-9_]{1,15})/);
+    return m ? m[1] : "";
+  };
+  const OWNER_EFF = resolveOwner();
+  if (!OWNER_EFF) {
+    alert("无法自动识别账号：请先打开 https://x.com/<你的账号> 再运行，或在脚本顶部填写 OWNER");
+    return;
+  }
+  console.log("目标账号：@" + OWNER_EFF + " | 区间：" + rangeText);
+  const timeOf = id => new Date(Number(BigInt(id) >> 22n) + TWITTER_EPOCH).getTime();
+  const pad = n => String(n).padStart(2, "0");
+  const fmt = ms => {
+    const d = new Date(ms + 8 * 3600e3);
+    return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
+  };
+  const REL = /^(\d+\s*(秒|分钟|小时|天|周|月|年)|刚刚|昨天|今天|\d{1,2}月\d{1,2}日)/;
+  const TAIL = /^(\d+:\d{2}|\d+(?:[.,]\d+)?[KMB]?|[\d,.]+)$/;
+  const topicOf = a => {
+    const langs = [...a.querySelectorAll("div[lang],span[lang]")]
+      .map(e => (e.innerText || "").trim())
+      .filter(s => s.length > 15 && !s.startsWith("@"));
+    if (langs.length) return langs.sort((x, y) => y.length - x.length)[0].replace(/\s*\n\s*/g, " / ");
+    const lines = (a.innerText || "").split("\n").map(s => s.trim()).filter(Boolean);
+    const body = lines.filter((s, i) => i >= 3 && !REL.test(s) && !TAIL.test(s));
+    return (body.length ? body : lines.slice(3)).join(" / ");
+  };
+  const num = s => {
+    const t = String(s || "");
+    const m = t.match(/(?<![:\d])(\d+(?:[.,]\d+)?)\s*([KMB])?(?![\d:])/i);
+    return m ? m[0].trim() : "";
+  };
+  const METRICS = {
+    likes: /次点赞|点赞|\/likes\b|likes?|gefällt/i,
+    views: /\d[\d.,KMB万亿]*\s*次(查看|浏览|展示)|\/analytics\b|views?\s*\d|impression|aufrufe/i,
+    reposts: /次转帖|转帖|\/retweets\b|repost|retweet|weiter/i,
+    replies: /条回复|回复|\/replies\b|replies|reply|antwort/i,
+    bookmarks: /书签|\/bookmarks\b|bookmark|merken/i
+  };
+  function metricsOf(a) {
+    const out = { likes: "", views: "", reposts: "", replies: "", bookmarks: "" };
+    const nodes = [...a.querySelectorAll("a[href],button[aria-label],div[aria-label]")];
+    for (const [k, re] of Object.entries(METRICS)) {
+      const hit = nodes.find(e => re.test((e.getAttribute("href") || "") + " " + (e.getAttribute("aria-label") || "")));
+      if (hit) out[k] = num((hit.getAttribute("aria-label") || "") + " " + (hit.innerText || ""));
+    }
+    return out;
+  }
+
+  let idle = 0, sawOlder = false, domMax = 0, now = Date.now(), probe = "";
+  for (let i = 0; i < MAX_SCROLL; i++) {
+    const before = rows.size;
+    const arts = document.querySelectorAll("article");
+    domMax = Math.max(domMax, arts.length);
+    arts.forEach(a => {
+      const linkEl = [...a.querySelectorAll('a[href*="/status/"]')]
+        .find(e => /\/status\/\d+/.test(e.getAttribute("href") || ""));
+      if (!linkEl) return;
+      const href = linkEl.getAttribute("href").split("?")[0];
+      const m = href.match(/\/([^/]+)\/status\/(\d+)/);
+      if (!m) return;
+      if (ONLY_OWNER && m[1].toLowerCase() !== OWNER_EFF.toLowerCase()) return;
+      const ms = timeOf(m[2]);
+      if (isNaN(ms) || ms > END_MS || ms > now) return;
+      if (START_MS && ms < START_MS) { if (rows.size > 0) sawOlder = true; return; }
+      const link = "https://x.com" + (href.startsWith("/") ? href : "/" + href.replace(/^https?:\/\/[^/]+/i, ""));
+      rows.set(m[2], { ms, topic: topicOf(a), link, ...metricsOf(a) });
+    });
+    if (!probe && arts.length) {
+      probe = [...arts[0].querySelectorAll("a[href],button[aria-label]")]
+        .map(e => (e.getAttribute("href") || "") + " | " + (e.getAttribute("aria-label") || "") + " | " + (e.innerText || "").replace(/\n/g, " "))
+        .filter(s => s.replace(/[|\s]/g, ""))
+        .slice(0, 40).join("\n");
+    }
+    console.log(`[${i + 1}/${MAX_SCROLL}] article ${arts.length} | 命中 ${rows.size} | 已早于起点 ${sawOlder}`);
+    if (rows.size === before) idle++; else idle = 0;
+    if ((sawOlder && rows.size > 0) || idle >= MAX_IDLE) break;
+    window.scrollBy(0, Math.round(window.innerHeight * 0.8));
+    await new Promise(r => setTimeout(r, WAIT_MS));
+  }
+
+  const list = [...rows.values()].sort((a, b) => a.ms - b.ms);
+
+  if (DETAIL_VIEWS && list.length) {
+    const win = window.open("about:blank", "xdetail", "width=900,height=820");
+    if (!win) {
+      alert("弹窗被浏览器拦截：请先允许 x.com 弹出窗口，再重新运行脚本");
+    } else {
+      const VIEW_RE = /(\d[\d.,KMB万亿]*)\s*(?:次查看|次浏览|次展示|次观看|views?|impressions?)/i;
+      const NOISE = /查看媒体|查看翻译|查看图片|查看对话|查看所有/;
+      const sleep = ms => new Promise(r2 => setTimeout(r2, ms));
+      const firstDiag = [];
+      let hit = 0;
+      for (let i = 0; i < list.length; i++) {
+        const r = list[i];
+        const target = (r.link.match(/\/status\/(\d+)/) || [])[1] || "";
+        let view = "", diag = "", urlOk = false, readyAt = 0;
+        try { win.location.href = r.link; } catch { console.log("详情跳转失败：" + r.link); continue; }
+        const t0 = Date.now();
+        while (Date.now() - t0 < DETAIL_MAX_WAIT) {
+          try {
+            const d = win.document;
+            const href = d && d.location ? d.location.href : "";
+            // 必须等到弹窗真正加载目标帖子，避免读到上一条的残留 DOM
+            if (target && href.includes("/status/" + target)) {
+              if (!urlOk) urlOk = true;
+              const articles = [...d.querySelectorAll("article")];
+              const roots = articles.length ? articles : (d.body ? [d.body] : []);
+              const cands = [];
+              for (const root of roots) {
+                for (const e of root.querySelectorAll("[aria-label],a[href],span,div")) {
+                  const s = ((e.getAttribute("aria-label") || "") + " " + (e.innerText || "")).replace(/\s+/g, " ").trim();
+                  if (VIEW_RE.test(s) && !NOISE.test(s)) cands.push(s);
+                }
+                if (cands.length) break;
+              }
+              const uniq = [...new Set(cands)].sort((a, b) => a.length - b.length);
+              if (uniq.length) {
+                const m = VIEW_RE.exec(uniq[0]);
+                view = m ? m[1] : "";
+                diag = uniq[0];
+                if (i === 0) firstDiag.push(...uniq.slice(0, 6));
+                break;
+              }
+              if (!readyAt) readyAt = Date.now();
+              if (Date.now() - readyAt > 3000) break;
+            }
+          } catch {}
+          await sleep(350);
+        }
+        r.views = view || r.views;
+        if (view) hit++;
+        console.log(`[详情 ${i + 1}/${list.length}] ${target} | URL ${urlOk ? "✓" : "✗"} → 查看次数: ${view || "未显示"}${diag ? " (" + diag + ")" : ""}`);
+      }
+      const vals = list.map(r => r.views);
+      if (vals.length > 1 && vals.every(v => v === vals[0])) {
+        console.warn("⚠ 所有帖子查看次数相同：" + vals[0] + "，若不符合实际请贴上面每行的 URL 状态与诊断文本");
+      }
+      console.log("-- 详情页查看次数诊断（首条）--\n" + (firstDiag.join("\n") || "无匹配节点"));
+      console.log(`详情页命中 ${hit}/${list.length}`);
+      win.close();
+    }
+  }
+
+  const cols = ["时间", "主题", "链接", "点赞", "浏览/查看", "转发", "回复", "书签"];
+  const keys = ["ms", "topic", "link", "likes", "views", "reposts", "replies", "bookmarks"];
+  const cell = (r, k) => k === "ms" ? fmt(r.ms) : (r[k] || "");
+  const tsv = cols.join("\t") + "\n" + list.map(r => keys.map(k => cell(r, k)).join("\t")).join("\n");
+  const counts = Object.fromEntries(["likes", "views", "reposts", "replies", "bookmarks"].map(k => [k, list.filter(r => r[k]).length]));
+  console.table(list.map(r => Object.fromEntries(keys.map((k, i) => [cols[i], cell(r, k)]))));
+  console.log("指标命中数：" + JSON.stringify(counts));
+  console.log("-- 首条帖子指标节点 --\n" + probe);
+  let copied = false;
+  try { await navigator.clipboard.writeText(tsv); copied = true; } catch {}
+  if (!copied) console.log(tsv);
+  alert(`抓取完成：@${OWNER_EFF} ${list.length} 条（${rangeText}） | 指标命中 ${JSON.stringify(counts)}${copied ? "，TSV 已复制" : "，请从 Console 复制"}`);
+})();
+</script>
+<script>
+const $ = id => document.getElementById(id);
+const TPL = $("tpl").textContent.trim();
+const pad = n => String(n).padStart(2, "0");
+const fmt = d => `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
+const today = () => fmt(new Date(Date.now() + 8 * 3600e3));
+const asUTC = s => new Date(s + "T00:00:00Z");
+const monthAdd = (s, delta) => {
+  const [y, m] = s.split("-").map(Number);
+  const d = new Date(Date.UTC(y, m - 1 + delta, 1));
+  return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}`;
+};
+const monthEnd = s => {
+  const [y, m] = s.split("-").map(Number);
+  return fmt(new Date(Date.UTC(y, m, 0)));
+};
+const weekRange = s => {
+  const d = asUTC(s);
+  const dow = (d.getUTCDay() + 6) % 7;
+  const mon = new Date(d.getTime() - dow * 86400e3);
+  const sun = new Date(mon.getTime() + 6 * 86400e3);
+  return [fmt(mon), fmt(sun)];
+};
+const shiftDay = (s, delta) => fmt(new Date(asUTC(s).getTime() + delta * 86400e3));
+
+let KIND = "month";
+function init() {
+  $("monthVal").value = today().slice(0, 7);
+  $("weekVal").value = today();
+  render();
+}
+function render() {
+  $("ownerUrl").textContent = "https://x.com/" + ($("owner").value.trim().replace(/^@/, "") || "<你的账号>");
+  let s = "", e = "";
+  if (KIND === "month") {
+    const m = $("monthVal").value;
+    s = m ? m + "-01" : "";
+    e = $("monthUntilNow").checked ? "" : (m ? monthEnd(m) : "");
+  } else if (KIND === "week") {
+    const w = $("weekVal").value;
+    const r = w ? weekRange(w) : ["", ""];
+    s = r[0]; e = $("weekUntilNow").checked ? "" : r[1];
+  } else {
+    s = $("startVal").value; e = $("endVal").value;
+  }
+  const check = $("checkBadge");
+  if (s && e && s > e) {
+    $("rangeSummary").innerHTML = `区间无效：起点晚于终点 <span></span>`;
+    check.className = "badge err"; check.textContent = "日期错误";
+    $("rangeSummary").append(check);
+    return null;
+  }
+  const text = `${s || "起点不限"} ~ ${e || "至今"}`;
+  $("rangeSummary").textContent = "区间：" + text + " ";
+  check.className = "badge ok"; check.textContent = "格式 OK";
+  $("rangeSummary").append(check);
+  return { s, e };
+}
+function build() {
+  const r = render();
+  if (!r) { toast("起点不能晚于终点", "warn"); return ""; }
+  const owner = $("owner").value.trim().replace(/^@/, "");
+  let code = TPL;
+  const set = (name, val) => {
+    const re = new RegExp(`(const ${name} = )[^;]+;`);
+    if (!re.test(code)) throw new Error("模板缺少配置 " + name);
+    code = code.replace(re, `$1${JSON.stringify(val)};`);
+  };
+  set("START_DATE", r.s);
+  set("END_DATE", r.e);
+  set("OWNER", owner);
+  set("ONLY_OWNER", $("onlyOwner").checked);
+  set("DETAIL_VIEWS", $("detailViews").checked);
+  try { new Function(code); } catch (err) { toast("脚本校验失败：" + err.message, "warn"); return ""; }
+  $("out").value = code;
+  return code;
+}
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch {}
+  const ta = document.createElement("textarea");
+  ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.append(ta); ta.select();
+  let ok = false;
+  try { ok = document.execCommand("copy"); } catch {}
+  ta.remove();
+  return ok;
+}
+let toastTimer;
+function toast(msg, kind) {
+  const box = $("toastBox");
+  box.innerHTML = `<div class="toast ${kind || ""}">${msg}</div>`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => box.innerHTML = "", 2800);
+}
+$("seg").addEventListener("click", e => {
+  const b = e.target.closest("button[data-kind]");
+  if (!b) return;
+  KIND = b.dataset.kind;
+  [...$("seg").children].forEach(x => x.classList.toggle("on", x === b));
+  ["month", "week", "custom"].forEach(k => $("pane-" + k).hidden = k !== KIND);
+  render();
+});
+document.querySelectorAll("[data-quick]").forEach(b => b.addEventListener("click", () => {
+  const q = b.dataset.quick;
+  if (q === "thisMonth") $("monthVal").value = today().slice(0, 7);
+  if (q === "lastMonth") $("monthVal").value = monthAdd(today().slice(0, 7), -1);
+  if (q === "thisWeek") $("weekVal").value = today();
+  if (q === "lastWeek") $("weekVal").value = shiftDay(today(), -7);
+  render();
+}));
+["monthVal","monthUntilNow","weekVal","weekUntilNow","startVal","endVal","owner","onlyOwner","detailViews"]
+  .forEach(id => $(id).addEventListener("input", render));
+$("genBtn").addEventListener("click", () => { if (build()) toast("脚本已生成，可手动复制"); });
+$("copyBtn").addEventListener("click", async () => {
+  const code = build();
+  if (!code) return;
+  const ok = await copy(code);
+  toast(ok ? "脚本已复制，粘到 X 控制台回车即可" : "已生成，请从下方文本框手动复制", ok ? "" : "warn");
+});
+init();
+</script>
+</body>
+</html>
