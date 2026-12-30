@@ -811,24 +811,54 @@ tr:last-child td{ border-bottom:0; }
 .toast{
   position:fixed;
   left:50%;
-  bottom:18px;
-  transform:translate(-50%,15px);
-  padding:7px 11px;
-  border-radius:7px;
+  top:14px;
+  bottom:auto;
+  transform:translate(-50%,-8px);
+  padding:8px 12px;
+  border-radius:8px;
   background:#292433;
   color:#fff;
-  font-size:9px;
+  font-size:10px;
   box-shadow:0 8px 25px rgba(30,20,50,.2);
   opacity:0;
   pointer-events:none;
   transition:.2s ease;
   z-index:9999;
+  display:flex;
+  align-items:center;
+  gap:10px;
 }
 
 .toast.show{
   opacity:1;
   transform:translate(-50%,0);
+  pointer-events:auto;
 }
+
+.toast-undo,
+.replacer-undo{
+  border:0;
+  border-radius:5px;
+  padding:3px 8px;
+  background:#e7dcff;
+  color:#5e3ebc;
+  font-size:9px;
+  font-weight:750;
+  cursor:pointer;
+}
+
+.toast-undo:hover,
+.replacer-undo:hover{ background:#d8c6ff; }
+
+.replacer-undo{
+  background:#f1eaff;
+  border:1px solid #d8caf6;
+}
+
+.replacer-undo[hidden]{ display:none; }
+
+#htmlReplaceInput{ cursor:text; }
+#htmlReplaceInput:hover{ border-color:#b9a9ec; }
 
 
 /* =========================
@@ -1073,17 +1103,17 @@ https://edimakor.hitpaw.de/video-editing-tips/example.html    Video-Tipps"></tex
         <div class="card-number">⑤</div>
         <h2 id="replaceTitle">HTML Code Batch Replacer</h2>
       </div>
-      <p class="card-desc" id="replaceDesc">Vollständigen HTML-Code einfügen · nur definierte Links werden ersetzt</p>
+      <p class="card-desc" id="replaceDesc">Klicken ins Feld → automatisch einfügen · Ergebnis sofort</p>
     </div>
   </div>
 
   <textarea
     id="htmlReplaceInput"
-    placeholder="Hier den vollständigen HTML-Code einfügen..."></textarea>
+    placeholder="Hier klicken zum automatischen Einfügen..."></textarea>
 
   <div class="actions">
-    <button type="button" class="btn btn-primary" id="replaceButton">Links ersetzen</button>
     <button type="button" class="btn btn-soft" id="replaceClearButton">Leeren</button>
+    <button type="button" class="replacer-undo" id="replaceUndoBtn" hidden>↶ Rückgängig</button>
   </div>
 
   <div id="replaceResult" class="replace-result">Noch kein Ergebnis.</div>
@@ -1187,11 +1217,18 @@ function resetClick(el){
    GENERAL
 ========================================================= */
 
-function showToast(message){
+function showToast(message, undoable){
 
   const toast = document.getElementById("toast");
 
-  toast.textContent = message;
+  toast.innerHTML =
+    escapeHtml(message) +
+    (undoable ? ' <button type="button" class="toast-undo" id="toastUndoBtn">Undo</button>' : "");
+
+  if(undoable){
+    const btn = document.getElementById("toastUndoBtn");
+    if(btn) btn.addEventListener("click", undoLast);
+  }
 
   toast.classList.add("show");
 
@@ -1199,7 +1236,7 @@ function showToast(message){
 
   toastTimer = setTimeout(() => {
     toast.classList.remove("show");
-  }, 1600);
+  }, undoable ? 3500 : 1600);
 
 }
 
@@ -1304,9 +1341,15 @@ https://edimakor.hitpaw.de/video-editing-tips/example.html    Video-Tipps`,
     pcEmpty:"Artikel oben eingeben",
 
     replaceTitle:"HTML Code Batch Replacer",
-    replaceDesc:"Vollständigen HTML-Code einfügen · nur definierte Links werden ersetzt",
-    replacePlaceholder:"Hier den vollständigen HTML-Code einfügen...",
-    replaceButton:"Links ersetzen",
+    replaceDesc:"Klicken ins Feld → automatisch einfügen · Ergebnis sofort",
+    replacePlaceholder:"Hier klicken zum automatischen Einfügen...",
+    replaceUndo:"↶ Rückgängig",
+    replacePasted:"Eingefügt",
+    replacePasteEmpty:"Zwischenablage ist leer",
+    replacePasteSame:"Inhalt ist identisch",
+    replacePasteFail:"Einfügen blockiert · bitte manuell einfügen",
+    replaceUndoDone:"Rückgängig ✓",
+    replaceCleared:"Geleert",
     hTitleTitle:"H-Title Video Block",
     hTitleDesc:"Klicken zum Kopieren des HTML-Codes",
     replaceClear:"Leeren",
@@ -1386,9 +1429,15 @@ https://edimakor.hitpaw.es/video-editing-tips/example.html    Consejos de edici�
     pcEmpty:"Introduce artículos arriba",
 
     replaceTitle:"Reemplazador de código HTML",
-    replaceDesc:"Pega el código HTML completo · solo se reemplazarán los enlaces definidos",
-    replacePlaceholder:"Pega aquí el código HTML completo...",
-    replaceButton:"Reemplazar enlaces",
+    replaceDesc:"Haz clic en el campo → pegar automáticamente · resultado al instante",
+    replacePlaceholder:"Haz clic aquí para pegar automáticamente...",
+    replaceUndo:"↶ Deshacer",
+    replacePasted:"Pegado",
+    replacePasteEmpty:"El portapapeles está vacío",
+    replacePasteSame:"El contenido es idéntico",
+    replacePasteFail:"Pegado bloqueado · pega manualmente",
+    replaceUndoDone:"Deshecho ✓",
+    replaceCleared:"Limpiado",
     hTitleTitle:"Bloque de vídeo H-Title",
     hTitleDesc:"Haz clic para copiar el código HTML",
     replaceClear:"Limpiar",
@@ -1950,7 +1999,7 @@ function renderReplaceUI(){
   document.getElementById("replaceTitle").textContent = config.replaceTitle;
   document.getElementById("replaceDesc").textContent = config.replaceDesc;
   document.getElementById("htmlReplaceInput").placeholder = config.replacePlaceholder;
-  document.getElementById("replaceButton").textContent = config.replaceButton;
+  updateReplacerUndoUi();
   document.getElementById("hTitleTitle").textContent = config.hTitleTitle;
   document.getElementById("hTitleDesc").textContent = config.hTitleDesc;
   document.getElementById("replaceClearButton").textContent = config.replaceClear;
@@ -2108,7 +2157,93 @@ function replaceAllExact(source, search, replacement){
 }
 
 
-function replaceHtmlLinks(){
+/* 粘贴 / 清空可回退栈（仅针对 Replacer 输入） */
+const replacerUndo = [];
+
+function updateReplacerUndoUi(){
+
+  const btn = document.getElementById("replaceUndoBtn");
+
+  if(!btn) return;
+
+  btn.hidden = replacerUndo.length === 0;
+  btn.textContent = UI[currentLang].replaceUndo +
+    (replacerUndo.length ? " (" + replacerUndo.length + ")" : "");
+
+}
+
+function snapshotReplacer(){
+
+  const input = document.getElementById("htmlReplaceInput");
+
+  replacerUndo.push({
+    value:input.value,
+    start:input.selectionStart,
+    end:input.selectionEnd
+  });
+
+  if(replacerUndo.length > 30) replacerUndo.shift();
+
+  updateReplacerUndoUi();
+
+}
+
+function undoLast(){
+
+  const s = replacerUndo.pop();
+
+  if(!s) return false;
+
+  const input = document.getElementById("htmlReplaceInput");
+
+  input.value = s.value;
+
+  replaceHtmlLinks(true);
+
+  try{
+    input.focus();
+    input.setSelectionRange(s.start, s.end);
+  }catch{}
+
+  updateReplacerUndoUi();
+
+  showToast(UI[currentLang].replaceUndoDone);
+
+  return true;
+
+}
+
+async function pasteIntoReplacer(){
+
+  const input = document.getElementById("htmlReplaceInput");
+
+  const config = UI[currentLang];
+
+  let txt = "";
+
+  try{ txt = await navigator.clipboard.readText(); }
+  catch{ showToast(config.replacePasteFail); return; }
+
+  if(!txt || !txt.trim()){ showToast(config.replacePasteEmpty); return; }
+
+  if(txt === input.value){ showToast(config.replacePasteSame); return; }
+
+  snapshotReplacer();
+
+  input.value = txt;
+
+  const total = replaceHtmlLinks(true);
+
+  showToast(
+    config.replacePasted +
+    (total ? " · " + total + " " + (currentLang === "de" ? (total === 1 ? "Link" : "Links") : (total === 1 ? "enlace" : "enlaces")) : ""),
+    true
+  );
+
+}
+
+
+function replaceHtmlLinks(silent){
 
   const config = UI[currentLang];
 
@@ -2116,9 +2251,17 @@ function replaceHtmlLinks(){
 
   if(!input.trim()){
 
+    if(silent){
+      const outputBox = document.getElementById("replaceOutput");
+      outputBox.textContent = config.replaceEmptyOutput;
+      resetClick(outputBox);
+      document.getElementById("replaceResult").textContent = config.replaceEmptyResult;
+      return 0;
+    }
+
     showToast(config.replaceNoInput);
 
-    return;
+    return 0;
 
   }
 
@@ -2194,17 +2337,17 @@ function replaceHtmlLinks(){
 
     `;
 
-  showToast(
+  if(!silent){
+    showToast(
+      total
+        ? currentLang === "de"
+          ? `${total} ${total === 1 ? "Link" : "Links"} ersetzt`
+          : `${total} enlaces reemplazados`
+        : config.replaceNoLinks
+    );
+  }
 
-    total
-
-      ? currentLang === "de"
-        ? `${total} ${total === 1 ? "Link" : "Links"} ersetzt`
-        : `${total} enlaces reemplazados`
-
-      : config.replaceNoLinks
-
-  );
+  return total;
 
 }
 
@@ -2213,7 +2356,11 @@ function clearHtmlReplacer(){
 
   const config = UI[currentLang];
 
-  document.getElementById("htmlReplaceInput").value = "";
+  const input = document.getElementById("htmlReplaceInput");
+
+  if(input.value) snapshotReplacer();
+
+  input.value = "";
 
   const outputBox = document.getElementById("replaceOutput");
 
@@ -2222,6 +2369,8 @@ function clearHtmlReplacer(){
   resetClick(outputBox);
 
   document.getElementById("replaceResult").textContent = config.replaceEmptyResult;
+
+  showToast(config.replaceCleared, replacerUndo.length > 0);
 
 }
 
@@ -2501,6 +2650,8 @@ function setLanguage(lang){
 
   renderAll();
 
+  replaceHtmlLinks(true);
+
 }
 
 
@@ -2618,15 +2769,44 @@ document.getElementById("pcTrendInput").addEventListener("input", () => {
 
 });
 
-/* Replacer */
+/* Replacer：点击自动粘贴 · 实时出结果 · 可回退 */
 
-document.getElementById("replaceButton").addEventListener("click", replaceHtmlLinks);
+const replacerInput = document.getElementById("htmlReplaceInput");
+
+replacerInput.addEventListener("click", () => {
+
+  /* 用户正在选中文本时，不覆盖，方便手动复制 */
+  if(replacerInput.selectionStart !== replacerInput.selectionEnd) return;
+
+  pasteIntoReplacer();
+
+});
+
+replacerInput.addEventListener("input", () => replaceHtmlLinks(true));
+
+replacerInput.addEventListener("keydown", event => {
+
+  if((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "z" && replacerUndo.length){
+    event.preventDefault();
+    undoLast();
+  }
+
+});
+
+document.getElementById("replaceUndoBtn").addEventListener("click", undoLast);
 document.getElementById("replaceClearButton").addEventListener("click", clearHtmlReplacer);
 
-/* 规则：解锁 / 编辑 / 恢复默认 */
+/* 规则：解锁 / 编辑 / 恢复默认（变化后即时刷新结果） */
 
-document.getElementById("rulesLockBtn").addEventListener("click", toggleRulesLock);
-document.getElementById("rulesResetBtn").addEventListener("click", resetRules);
+document.getElementById("rulesLockBtn").addEventListener("click", () => {
+  toggleRulesLock();
+  replaceHtmlLinks(true);
+});
+
+document.getElementById("rulesResetBtn").addEventListener("click", () => {
+  resetRules();
+  replaceHtmlLinks(true);
+});
 
 document.getElementById("replaceRules").addEventListener("input", event => {
 
@@ -2639,6 +2819,7 @@ document.getElementById("replaceRules").addEventListener("input", event => {
   if(rule){
     rule[parseInt(target.dataset.side,10)] = target.value;
     saveRules();
+    replaceHtmlLinks(true);
   }
 
 });
