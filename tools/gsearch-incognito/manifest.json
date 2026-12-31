@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "gsearch Incognito Opener",
+  "version": "1.0.0",
+  "description": "Open Google search links from gsearch in an incognito window.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAtRm/YloN6T1EFgP0P6b0QbaYa9GKc9lrCyCUDgLA7bbd1McyXcGV4apvW+3TyXGnz/e1zOHirAqsLj+PjMPQVDZJZBU/bghO+IVuxRhe8fYZbiMnYrc2PW/UjGBAoL4lauCSUdoNQfu23I5mWwx8ojp/gBkienamT/qiyAtQ0yVp+Pd7WCtfUlEcN988vb5W2fK1GzvZLvAf4EnPxo0Dvp6/Q3UnLsjv7GmA4nMfJvLRn++FzS2OzuwjHEozN0Jezhsa5zcZ+lBP1C3nx6eyyPNFHPadGyk43fe63U2hTlxc8pGKjchIuQvGS72LmKkS159wrMqrPo75GGx9Fqd9twIDAQAB",
+  "permissions": ["tabs"],
+  "externally_connectable": {
+    "matches": [
+      "https://effizienz-kit.pages.dev/*",
+      "https://zenazhou-creator.github.io/*",
+      "http://localhost/*"
+    ]
+  },
+  "background": {
+    "service_worker": "background.js"
+  }
+}
