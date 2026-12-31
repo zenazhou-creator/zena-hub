@@ -15,6 +15,7 @@ tailwind.config={theme:{extend:{fontFamily:{sans:['Inter','system-ui','sans-seri
 .inp{@apply w-full bg-white border border-line rounded-lg px-3 py-2 text-sm text-ink min-h-[36px] focus:outline-none focus:border-acc focus:ring-2 focus:ring-acc/25 disabled:opacity-40}
 .btn{@apply inline-flex items-center justify-center gap-1.5 min-h-[36px] px-3 rounded-lg border border-line bg-white text-ink text-sm font-medium hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acc/40 transition-colors}
 .btn-p{@apply bg-acc text-white border-acc hover:bg-acch}
+.btn-xs{@apply min-h-[30px] px-2.5 text-xs}
 .seg{@apply inline-flex items-center min-h-[36px] px-3 rounded-lg border border-line bg-white text-sm font-medium text-ink hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acc/40}
 .seg[aria-pressed=true]{@apply bg-acc text-white border-acc}
 .tab{@apply min-h-[32px] px-3 rounded-md text-sm font-medium text-sub hover:bg-white/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acc/40}
@@ -24,6 +25,11 @@ tailwind.config={theme:{extend:{fontFamily:{sans:['Inter','system-ui','sans-seri
 .h{@apply text-base font-semibold text-ink mb-3 flex items-baseline gap-2}
 .h i{@apply not-italic text-sm text-acc font-bold}
 }
+.row-lv1{background:#F3EEFF}.row-lv2{background:#EAF3FF}.row-lv3{background:#EAF8F0}.row-lv4{background:#FFF3E6}.row-lv5{background:#FFEDF3}
+.lv-dot{width:10px;height:10px;border-radius:999px;display:inline-block;border:1px solid rgba(45,40,61,.12)}
+.kw-hit{cursor:pointer}
+.kw-hit:hover{text-decoration:underline;text-decoration-color:#7E69AB;text-underline-offset:3px}
+.row:focus-visible{outline:2px solid #7E69AB;outline-offset:-2px}
 </style>
 </head>
 <body class="bg-bg text-ink font-sans text-sm antialiased min-h-screen p-3 md:p-6" style="background-image:radial-gradient(at 0 0,#F3F0F9,transparent 50%),radial-gradient(at 100% 100%,rgba(226,221,240,.6),transparent 50%);background-attachment:fixed">
@@ -41,11 +47,22 @@ tailwind.config={theme:{extend:{fontFamily:{sans:['Inter','system-ui','sans-seri
 <section class="card" aria-labelledby="h1">
   <h2 id="h1" class="h"><i>1</i>Keywords</h2>
   <label for="kw" class="sr-only">Keywords, one per line</label>
-  <textarea id="kw" rows="6" spellcheck="false" class="inp font-mono" placeholder="One keyword per line. Pasting a spreadsheet column works too; only the first column is used."></textarea>
+  <textarea id="kw" rows="5" spellcheck="false" class="inp font-mono" placeholder="Click here to auto-paste from clipboard, or type one keyword per line."></textarea>
+  <div id="pasteChoice" class="hidden mt-2 flex flex-wrap items-center gap-2 rounded-lg border border-line bg-muted px-3 py-2">
+    <span class="text-sub">Clipboard has new keywords. Current box is not empty:</span>
+    <button class="btn btn-xs btn-p" data-pc="replace">Replace</button>
+    <button class="btn btn-xs" data-pc="append">Append</button>
+    <button class="btn btn-xs" data-pc="cancel">Cancel</button>
+  </div>
   <div class="mt-2 flex flex-wrap items-center justify-between gap-2">
     <p id="kwNote" class="text-sm text-sub">No keywords yet.</p>
-    <div class="flex gap-2"><button id="demo" class="btn">Load demo</button><button id="clear" class="btn">Clear</button></div>
+    <div class="flex gap-2">
+      <button id="undo" class="btn btn-xs" disabled title="Undo last keyword change (Ctrl+Z)">↩ Undo</button>
+      <button id="demo" class="btn btn-xs">Load demo</button>
+      <button id="clear" class="btn btn-xs">Clear</button>
+    </div>
   </div>
+  <p class="hint mt-2 text-xs text-sub">Click the box to auto-paste from clipboard (local only, never uploaded). Auto-clean: lowercase, hyphens → spaces, dedupe. <span id="extHint" class="text-acc">Incognito extension: not connected</span></p>
 </section>
 
 <section class="card" aria-labelledby="h2">
@@ -57,7 +74,7 @@ tailwind.config={theme:{extend:{fontFamily:{sans:['Inter','system-ui','sans-seri
   </div>
   <div id="custom" class="hidden"><label><span class="lbl">Custom hl</span><input id="hlc" class="inp" placeholder="e.g. pl"></label><label><span class="lbl">Custom gl</span><input id="glc" class="inp" placeholder="e.g. pl"></label></div>
 
-  <details class="mt-4">
+  <details class="mt-3">
     <summary class="btn w-fit cursor-pointer">Advanced filters</summary>
     <div class="grid sm:grid-cols-2 md:grid-cols-3 gap-3 mt-3">
       <label><span class="lbl">Search type</span><select id="tbm" class="inp"><option value="">Web</option><option value="isch">Images</option><option value="vid">Videos</option><option value="nws">News</option></select></label>
@@ -73,9 +90,9 @@ tailwind.config={theme:{extend:{fontFamily:{sans:['Inter','system-ui','sans-seri
   </details>
 
   <div id="chips" class="flex flex-wrap gap-1.5 mt-3"></div>
-  <div class="mt-3 rounded-lg bg-muted border border-line p-3">
-    <div class="lbl">Preview of the first link</div>
-    <code id="preview" class="block font-mono text-xs break-all text-acch">Add a keyword to see the link.</code>
+  <div class="mt-3 rounded-lg bg-muted border border-line p-3 flex flex-wrap items-center justify-between gap-2">
+    <div class="min-w-0"><div class="lbl">Preview of the first link</div><code id="preview" class="block font-mono text-xs break-all text-acch">Add a keyword to see the link.</code></div>
+    <span id="cfgSummary" class="text-xs font-mono text-sub bg-white border border-line rounded px-2 py-1 whitespace-nowrap">de-DE · Web · 0 keywords</span>
   </div>
 </section>
 
@@ -86,11 +103,22 @@ tailwind.config={theme:{extend:{fontFamily:{sans:['Inter','system-ui','sans-seri
       <span id="count" class="text-sm font-medium text-sub">0 / 0 opened</span>
     </div>
     <div class="flex flex-wrap items-center gap-2">
-      <button id="next" class="btn btn-p" title="Ctrl/Cmd + Enter">Open next</button>
-      <button id="all" class="btn">Open all pending</button>
-      <button id="copyAll" class="btn">Copy all links</button>
-      <button id="csv" class="btn">Export CSV</button>
-      <button id="reset" class="btn">Reset status</button>
+      <button id="next" class="btn btn-p btn-xs" title="Ctrl/Cmd + Enter">Open next</button>
+      <button id="all" class="btn btn-xs">Open all pending</button>
+      <button id="copyAll" class="btn btn-xs">Copy all links</button>
+      <button id="csv" class="btn btn-xs">Export CSV</button>
+      <button id="reset" class="btn btn-xs">Reset status</button>
+      <button id="resetColor" class="btn btn-xs" title="Reset all 5-color marks">Reset colors</button>
+    </div>
+    <div id="bulkBar" class="flex flex-wrap items-center gap-2 rounded-lg bg-muted border border-line px-3 py-2">
+      <span id="selCount" class="text-xs font-semibold text-acc">0 selected</span>
+      <button id="selAll" class="btn btn-xs">All</button>
+      <button id="selInv" class="btn btn-xs">Invert</button>
+      <button id="selPending" class="btn btn-xs">Pending only</button>
+      <span class="hidden sm:inline text-line">|</span>
+      <button id="openChecked" class="btn btn-p btn-xs">Open selected</button>
+      <button id="copyChecked" class="btn btn-xs">Copy selected</button>
+      <button id="csvChecked" class="btn btn-xs">Export selected CSV</button>
     </div>
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div id="tabs" class="inline-flex gap-1 p-1 rounded-lg bg-muted border border-line">
@@ -101,12 +129,12 @@ tailwind.config={theme:{extend:{fontFamily:{sans:['Inter','system-ui','sans-seri
     </div>
   </div>
   <ul id="list" class="divide-y divide-line"></ul>
-  <p class="p-4 text-sm text-sub border-t border-line">Opening many tabs at once may be blocked by your browser. If that happens, allow pop-ups for this page, then click Open all pending again.</p>
+  <p class="p-4 text-sm text-sub border-t border-line">Click a keyword to copy its link and cycle 5 colors · hover for URL, double-click to expand · check rows for batch actions · <kbd>C</kbd> copy active row, <kbd>Space</kbd> toggle check, <kbd>Ctrl+Shift+C</kbd> copy selected, <kbd>Ctrl+Enter</kbd> open next.</p>
 </section>
 
 <section class="card !py-3 flex flex-wrap items-center justify-between gap-2">
   <div class="flex flex-wrap items-center gap-2"><span class="font-semibold">Recent searches</span><span id="hist" class="flex flex-wrap gap-1.5"></span></div>
-  <button id="clearHist" class="btn">Clear history</button>
+  <button id="clearHist" class="btn btn-xs">Clear history</button>
 </section>
 </main>
 
@@ -117,17 +145,68 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const LANGS=[['de','German (de)'],['es','Spanish (es)'],['en','English (en)'],['fr','French (fr)'],['it','Italian (it)'],['pt','Portuguese (pt)'],['nl','Dutch (nl)'],['zh-CN','Chinese Simplified (zh-CN)'],['zh-TW','Chinese Traditional (zh-TW)'],['ja','Japanese (ja)'],['ko','Korean (ko)'],['ru','Russian (ru)'],['custom','Custom code...']];
 const CTRY=[['de','Germany (DE)'],['at','Austria (AT)'],['ch','Switzerland (CH)'],['es','Spain (ES)'],['mx','Mexico (MX)'],['ar','Argentina (AR)'],['co','Colombia (CO)'],['us','United States (US)'],['gb','United Kingdom (GB)'],['fr','France (FR)'],['it','Italy (IT)'],['nl','Netherlands (NL)'],['cn','China (CN)'],['tw','Taiwan (TW)'],['jp','Japan (JP)'],['custom','Custom code...']];
 const PRESETS=[['Germany','de','de'],['Austria','de','at'],['Switzerland','de','ch'],['Spain','es','es'],['Mexico','es','mx'],['US','en','us'],['UK','en','gb']];
+const LV_COLORS=['','#8B6FD6','#5B9BD5','#4BB98A','#E8A34A','#E47BA3'];
+const EXT_ID='mkafdcgjicoolfmpdkfaljkljccmiige';
+const STATE_KEY='gsug_state_v2';
 const fill=(el,a)=>el.innerHTML=a.map(([v,t])=>`<option value="${v}">${t}</option>`).join('');
 const [kw,hl,gl,hlc,glc,tbm,tf,num,site,inurl,intitle,ft,exact,pws]=['kw','hl','gl','hlc','glc','tbm','tf','num','site','inurl','intitle','ft','exact','pws'].map($);
 fill(hl,LANGS);fill(gl,CTRY);hl.value='de';gl.value='de';
 
-let visited=new Set(store.get('gsug_visited',[])),items=[],filter='all',dupes=0,chipFns=[];
-const saveVisited=()=>store.set('gsug_visited',[...visited]);
+let state=store.get(STATE_KEY,{visited:{}});
+if(!state||typeof state!=='object'||!state.visited)state={visited:{}};
+const legacy=store.get('gsug_visited',[]);
+if(Array.isArray(legacy)&&legacy.length){
+  legacy.forEach(u=>{try{const q=new URL(u).searchParams.get('q');if(q&&!state.visited[q])state.visited[q]={openedAt:'',level:0}}catch{}});
+  store.set(STATE_KEY,state);
+}
+const saveState=()=>store.set(STATE_KEY,state);
+const isVisited=k=>!!state.visited[k];
+const markVisited=k=>{const e=state.visited[k]||{openedAt:'',level:0};e.openedAt=new Date().toISOString();state.visited[k]=e;saveState()};
+const getLevel=k=>state.visited[k]?.level||0;
+const setLevel=(k,l)=>{const e=state.visited[k]||{openedAt:'',level:0};e.level=l;state.visited[k]=e;saveState()};
+
+let checked=new Set();
+try{checked=new Set(store.get('gsug_checked',[])||[])}catch{}
+const saveChecked=()=>{try{sessionStorage.setItem('gsug_checked',JSON.stringify([...checked]))}catch{}};
+let items=[],filter='all',dupes=0,chipFns=[],undoStack=[],activeIndex=0,extConnected=false,lastPasteInfo=null,pasteBusy=false;
+
 const region=()=>({hl:hl.value==='custom'?(hlc.value.trim()||'de'):hl.value,gl:gl.value==='custom'?(glc.value.trim()||'de'):gl.value});
 const clean=s=>s.trim().replace(/^https?:\/\//,'').replace(/\/$/,'');
+const norm=s=>String(s||'').toLowerCase().replace(/-/g,' ').replace(/\s+/g,' ').trim();
 
-function parse(){const seen=new Set(),out=[];dupes=0;
-  kw.value.split('\n').forEach(l=>{const k=l.split('\t')[0].trim();if(!k)return;const key=k.toLowerCase();if(seen.has(key)){dupes++;return}seen.add(key);out.push(k)});return out}
+function normalizeKeywords(raw){
+  const seen=new Set(),out=[];let cleanCount=0,dupesFound=0;
+  String(raw||'').replace(/^\uFEFF/,'').split(/\r?\n/).forEach(line=>{
+    let s=line;
+    if(s.includes('\t'))s=s.split('\t')[0];
+    else if(s.includes(','))s=s.split(',')[0];
+    s=norm(s.replace(/^["']+|["']+$/g,'').trim());
+    if(!s)return;
+    cleanCount++;
+    if(seen.has(s)){dupesFound++;return}
+    seen.add(s);out.push(s);
+  });
+  return{items:out,cleanCount,dupes:dupesFound};
+}
+function pushUndo(){undoStack.push(kw.value);if(undoStack.length>10)undoStack.shift();updateUndoUI()}
+function updateUndoUI(){$('undo').disabled=!undoStack.length}
+function undo(){if(!undoStack.length)return toast('Nothing to undo.');kw.value=undoStack.pop();updateUndoUI();rebuild();toast('Reverted keywords.')}
+function applyKeywords(raw,mode='replace'){
+  const r=normalizeKeywords(raw);
+  if(mode==='append'){
+    const cur=normalizeKeywords(kw.value).items;
+    const seen=new Set(cur),add=[];r.items.forEach(k=>{if(!seen.has(k)){seen.add(k);add.push(k)}});
+    pushUndo();kw.value=[...cur,...add].join('\n');
+    toast(`Added ${add.length} · deduped ${r.dupes + (r.items.length-add.length)}.`);
+  }else{
+    pushUndo();kw.value=r.items.join('\n');
+    toast(`Imported ${r.cleanCount} · deduped ${r.dupes} · lowercased & hyphens → spaces.`);
+  }
+  lastPasteInfo=raw;rebuild();
+}
+function parse(){
+  const r=normalizeKeywords(kw.value);dupes=r.dupes;return r.items;
+}
 
 function build(k){
   let q=exact.checked?`"${k}"`:k;
@@ -153,6 +232,9 @@ function chips(){const c=[],add=(l,f)=>c.push([l,f]);
 
 function rebuild(){
   const ks=parse();items=ks.map(build);
+  const validKws=new Set(items.map(i=>i.kw));
+  [...checked].forEach(k=>{if(!validKws.has(k))checked.delete(k)});
+  saveChecked();
   $('badge').textContent=items.length+(items.length===1?' query':' queries');
   $('kwNote').textContent=items.length?`${items.length} keyword${items.length===1?'':'s'}`+(dupes?` · ${dupes} duplicate${dupes===1?'':'s'} removed`:''):'No keywords yet.';
   $('custom').className=(hl.value==='custom'||gl.value==='custom')?'grid grid-cols-2 gap-3 mt-3':'hidden';
@@ -161,30 +243,35 @@ function rebuild(){
   chipFns=chips();
   $('chips').innerHTML=chipFns.map(([l],i)=>`<span class="chip">${esc(l)}<button class="w-5 h-5 rounded-full hover:bg-line focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acc/40" data-c="${i}" aria-label="Remove filter ${esc(l)}">&times;</button></span>`).join('');
   $('preview').textContent=items[0]?items[0].url:'Add a keyword to see the link.';
+  $('cfgSummary').textContent=`${r.hl}-${r.gl} · ${tbm.selectedOptions[0].text} · ${tf.selectedOptions[0].text} · ${items.length} keyword${items.length===1?'':'s'}`;
   render()}
 
 function render(){
   const term=$('q').value.toLowerCase().trim();
   document.querySelectorAll('#tabs .tab').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===filter));
   const rows=items.map((it,i)=>[it,i]).filter(([it])=>{
-    const v=visited.has(it.url);
+    const v=isVisited(it.kw);
     if(filter==='pending'&&v)return false;if(filter==='visited'&&!v)return false;
     return !term||it.kw.toLowerCase().includes(term)||it.url.toLowerCase().includes(term)});
-  $('list').innerHTML=rows.length?rows.map(([it,i])=>{const v=visited.has(it.url);return `
-  <li class="flex items-start gap-3 px-4 py-3 ${v?'bg-muted/60':''}" data-i="${i}">
-    <span class="w-7 pt-0.5 text-right text-sub tabular-nums">${i+1}</span>
-    <span class="mt-1.5 w-2.5 h-2.5 rounded-full shrink-0 ${v?'bg-emerald-500':'bg-line border border-acc/40'}" title="${v?'Visited':'Pending'}"></span>
+  $('list').innerHTML=rows.length?rows.map(([it,i])=>{
+    const v=isVisited(it.kw),lv=getLevel(it.kw),sel=checked.has(it.kw);
+    return `
+  <li class="row flex items-start gap-2.5 px-4 py-2.5 ${lv?'row-lv'+lv:(v?'bg-muted/60':'')}" data-i="${i}" tabindex="0">
+    <input type="checkbox" class="chk mt-1.5 w-4 h-4 accent-acc shrink-0" data-i="${i}" ${sel?'checked':''} aria-label="Select ${esc(it.kw)}">
+    <span class="w-6 pt-0.5 text-right text-sub tabular-nums text-xs">${i+1}</span>
+    <span class="lv-dot mt-1.5 shrink-0" style="background:${lv?LV_COLORS[lv]:'#E2DDF0'}" title="${lv?'Color '+lv+'/5':'Click keyword to mark'}"></span>
     <div class="min-w-0 flex-1">
-      <div class="font-medium break-words ${v?'text-sub':''}">${esc(it.kw)}</div>
-      ${it.q!==it.kw?`<div class="font-mono text-xs text-acc break-words">${esc(it.q)}</div>`:''}
+      <div class="kw-hit font-medium break-words ${v?'text-sub':''}" data-a="copy" title="${esc(it.url)}">${esc(it.kw)}</div>
+      ${it.q!==it.kw?`<div class="font-mono text-[11px] text-acc break-words">${esc(it.q)}</div>`:''}
       <div class="url hidden mt-1 font-mono text-xs text-sub break-all">${esc(it.url)}</div>
     </div>
-    <span class="hidden sm:inline text-xs font-mono text-sub bg-muted border border-line rounded px-1.5 py-0.5">${esc(it.hl)}-${esc(it.gl)}</span>
-    <button class="btn" data-a="copy" aria-label="Copy link for ${esc(it.kw)}">Copy</button>
-    <button class="btn" data-a="show" aria-label="Show link for ${esc(it.kw)}">Link</button>
-    <button class="btn btn-p" data-a="open" aria-label="Open search for ${esc(it.kw)}">Open</button>
+    <span class="hidden sm:inline text-xs font-mono text-sub" title="${v&&state.visited[it.kw].openedAt?state.visited[it.kw].openedAt.slice(0,16).replace('T',' '):'Not opened'}">${v?'✓':'·'}</span>
+    <button class="btn btn-p btn-xs shrink-0" data-a="open" aria-label="Open search for ${esc(it.kw)}">Open</button>
   </li>`}).join(''):`<li class="px-4 py-10 text-center text-sub">${items.length?'Nothing matches this filter.':'Add keywords above and your links will appear here.'}</li>`;
-  $('count').textContent=`${items.filter(it=>visited.has(it.url)).length} / ${items.length} opened`}
+  $('count').textContent=`${items.filter(it=>isVisited(it.kw)).length} / ${items.length} opened`;
+  $('selCount').textContent=`${checked.size} selected`;
+  activeIndex=Math.min(activeIndex,Math.max(0,items.length-1));
+}
 
 function toast(m,err){const t=$('toast');t.textContent=m;t.className=t.className.replace(/bg-\S+/,err?'bg-rose-700':'bg-ink');
   t.classList.remove('opacity-0','-translate-y-3');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.add('opacity-0','-translate-y-3'),2600)}
@@ -192,52 +279,158 @@ async function copy(t,m='Copied'){
   try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch{}a.remove();if(!ok){toast('Copy failed. Select the text and copy it manually.',1);return}}
   toast(m)}
 
-function openUrl(it){const w=window.open(it.url,'_blank');if(!w)return false;w.opener=null;visited.add(it.url);addHist(it.kw);return true}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function openUrls(list){
+  let ok=0;
+  if(extConnected){
+    try{
+      const r=await chrome.runtime.sendMessage(EXT_ID,{type:'open',urls:list.map(x=>x.url)});
+      if(r&&r.ok){list.forEach(x=>{markVisited(x.kw);addHist(x.kw)});saveChecked();render();toast(`Opened ${list.length} incognito tab${list.length===1?'':'s'}.`);return true}
+    }catch{extConnected=false;updateExtUI()}
+  }
+  for(const it of list){
+    const w=window.open(it.url,'_blank');
+    if(w){w.opener=null;markVisited(it.kw);ok++;addHist(it.kw);await sleep(200)}
+  }
+  saveChecked();render();
+  toast(ok===list.length?`Opened ${ok} tab${ok===1?'':'s'}.`:`Opened ${ok} of ${list.length}. Allow pop-ups and try again.`,ok!==list.length);
+  return ok>0;
+}
 function openNext(){
-  const it=items.find(x=>!visited.has(x.url));
+  const it=items.find(x=>!isVisited(x.kw));
   if(!items.length)return toast('Add keywords first.',1);
   if(!it)return toast('Every link has been opened.');
-  if(!openUrl(it))return toast('Pop-up blocked. Allow pop-ups for this page and try again.',1);
-  saveVisited();render();toast('Opened: '+it.kw)}
+  return openUrls([it]);
+}
 function openAll(){
-  const p=items.filter(x=>!visited.has(x.url));
+  const p=items.filter(x=>!isVisited(x.kw));
   if(!p.length)return toast(items.length?'Nothing pending.':'Add keywords first.',1);
   if(p.length>8&&!confirm(`Open ${p.length} tabs at once? Your browser may block some of them.`))return;
-  let ok=0;p.forEach(it=>{if(openUrl(it))ok++});
-  saveVisited();render();
-  toast(ok===p.length?`Opened ${ok} tab${ok===1?'':'s'}.`:`Opened ${ok} of ${p.length}. The rest were blocked; allow pop-ups and click again.`,ok!==p.length)}
+  return openUrls(p);
+}
+function openSelected(){
+  const p=items.filter(x=>checked.has(x.kw));
+  if(!p.length)return toast('Select rows first.',1);
+  if(p.length>8&&!confirm(`Open ${p.length} selected tabs at once?`))return;
+  return openUrls(p);
+}
+function copySelected(){
+  const p=items.filter(x=>checked.has(x.kw));
+  if(!p.length)return toast('Select rows first.',1);
+  return copy(p.map(x=>x.url).join('\n'),`${p.length} link${p.length===1?'':'s'} copied.`);
+}
+function markCopy(it){
+  const lv=(getLevel(it.kw)%5)+1;
+  setLevel(it.kw,lv);
+  copy(it.url,`Link copied · color ${lv}/5.`);
+  render();
+}
 
 const cell=s=>{s=String(s);if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
-function exportCsv(){
-  if(!items.length)return toast('Nothing to export.',1);
-  const rows=[['Keyword','Query','HL','GL','URL','Status'],...items.map(d=>[d.kw,d.q,d.hl,d.gl,d.url,visited.has(d.url)?'Visited':'Pending'])];
+function exportCsv(list){
+  if(!list.length)return toast('Nothing to export.',1);
+  const rows=[['Keyword','Query','HL','GL','URL','Status','OpenedAt'],...list.map(d=>[d.kw,d.q,d.hl,d.gl,d.url,isVisited(d.kw)?'Visited':'Pending',state.visited[d.kw]?.openedAt||''])];
   const blob=new Blob(['\uFEFF'+rows.map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`google_urls_${new Date().toISOString().slice(0,10)}.csv`;
   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('CSV exported.')}
 
 function addHist(k){let h=store.get('gsug_history',[]).filter(x=>x.toLowerCase()!==k.toLowerCase());h.unshift(k);store.set('gsug_history',h.slice(0,8));renderHist()}
 function renderHist(){const h=store.get('gsug_history',[]);
-  $('hist').innerHTML=h.length?h.map(k=>`<button class="btn !min-h-[30px] font-mono text-xs" data-h="${esc(k)}">${esc(k)}</button>`).join(''):'<span class="text-sub">Nothing yet.</span>'}
+  $('hist').innerHTML=h.length?h.map(k=>`<button class="btn btn-xs font-mono text-xs" data-h="${esc(k)}">${esc(k)}</button>`).join(''):'<span class="text-sub">Nothing yet.</span>'}
+
+function updateExtUI(){
+  $('extHint').textContent=extConnected?'Incognito extension: connected':'Incognito extension: not connected';
+  $('openChecked').textContent=extConnected?'Incognito open selected':'Open selected';
+}
+async function detectExt(){
+  if(!window.chrome?.runtime?.sendMessage)return;
+  try{const r=await chrome.runtime.sendMessage(EXT_ID,{type:'ping'});extConnected=!!(r&&r.ok)}catch{extConnected=false}
+  updateExtUI();
+}
+
+async function autoPaste(){
+  if(pasteBusy||!navigator.clipboard?.readText)return;
+  if(navigator.userActivation&&!navigator.userActivation.isActive)return;
+  pasteBusy=true;
+  try{
+    const text=await navigator.clipboard.readText();
+    if(!text||!text.trim())return;
+    if(text===lastPasteInfo)return;
+    const r=normalizeKeywords(text);
+    if(!r.items.length)return;
+    const next=r.items.join('\n');
+    if(next===normalizeKeywords(kw.value).items.join('\n')){lastPasteInfo=text;return}
+    if(!kw.value.trim()){applyKeywords(text,'replace')}
+    else{$('pasteChoice').classList.remove('hidden');$('pasteChoice').dataset.text=text}
+  }catch(e){toast('Clipboard access denied — click the box and press Ctrl+V.',1)}
+  finally{pasteBusy=false}
+}
 
 $('presets').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const[,h,g]=PRESETS[b.dataset.p];hl.value=h;gl.value=g;rebuild()});
 $('chips').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;chipFns[b.dataset.c][1]();rebuild()});
+$('pasteChoice').addEventListener('click',e=>{
+  const b=e.target.closest('[data-pc]');if(!b)return;
+  const mode=b.dataset.pc,text=$('pasteChoice').dataset.text||'';
+  $('pasteChoice').classList.add('hidden');
+  if(mode!=='cancel')applyKeywords(text,mode);
+});
 $('list').addEventListener('click',e=>{
-  const b=e.target.closest('[data-a]');if(!b)return;const li=b.closest('li'),it=items[li.dataset.i];
-  if(b.dataset.a==='copy')copy(it.url,'Link copied.');
-  else if(b.dataset.a==='show')li.querySelector('.url').classList.toggle('hidden');
-  else{if(!openUrl(it))return toast('Pop-up blocked. Allow pop-ups for this page and try again.',1);saveVisited();render()}});
-$('hist').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;const k=b.dataset.h,cur=kw.value.split('\n').map(s=>s.trim());if(!cur.includes(k)){kw.value=(kw.value.trim()?kw.value.replace(/\s+$/,'')+'\n':'')+k;rebuild()}});
+  const li=e.target.closest('li.row');if(!li)return;
+  const i=Number(li.dataset.i),it=items[i];if(!it)return;
+  activeIndex=i;
+  if(e.target.matches('.chk')){
+    if(e.target.checked)checked.add(it.kw);else checked.delete(it.kw);
+    saveChecked();$('selCount').textContent=`${checked.size} selected`;return;
+  }
+  const b=e.target.closest('[data-a]');if(!b)return;
+  if(b.dataset.a==='copy')markCopy(it);
+  else if(!openUrls([it]))toast('Pop-up blocked. Allow pop-ups for this page and try again.',1);
+});
+$('list').addEventListener('dblclick',e=>{
+  const li=e.target.closest('li.row');if(!li)return;
+  const u=li.querySelector('.url');if(u)u.classList.toggle('hidden');
+});
+$('list').addEventListener('mouseover',e=>{const li=e.target.closest('li.row');if(li&&li.dataset.i!=null)activeIndex=Number(li.dataset.i)});
+$('list').addEventListener('focusin',e=>{const li=e.target.closest('li.row');if(li&&li.dataset.i!=null)activeIndex=Number(li.dataset.i)});
+$('hist').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;const k=b.dataset.h,cur=kw.value.split('\n').map(s=>s.trim());if(!cur.includes(k)){pushUndo();kw.value=(kw.value.trim()?kw.value.replace(/\s+$/,'')+'\n':'')+k;rebuild()}});
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){filter=b.dataset.f;render()}});
+kw.addEventListener('pointerdown',autoPaste);
+kw.addEventListener('blur',()=>{if(!$('pasteChoice').classList.contains('hidden'))return;const r=normalizeKeywords(kw.value);const next=r.items.join('\n');if(next!==kw.value){pushUndo();kw.value=next;rebuild()}});
 [kw,hl,gl,hlc,glc,tbm,tf,num,site,inurl,intitle,ft,exact,pws].forEach(el=>{el.addEventListener('input',rebuild);el.addEventListener('change',rebuild)});
 $('q').addEventListener('input',render);
-$('demo').onclick=()=>{kw.value='foto mit musik hinterlegen\nbilder mit musik unterlegen\ndiashow mit musik erstellen';rebuild()};
-$('clear').onclick=()=>{kw.value='';rebuild();kw.focus()};
-$('next').onclick=openNext;$('all').onclick=openAll;$('csv').onclick=exportCsv;
+$('undo').onclick=undo;
+$('demo').onclick=()=>{applyKeywords('foto mit musik hinterlegen\nbilder mit musik unterlegen\ndiashow mit musik erstellen','replace')};
+$('clear').onclick=()=>{if(!kw.value.trim())return;pushUndo();kw.value='';rebuild();kw.focus()};
+$('next').onclick=openNext;$('all').onclick=openAll;$('csv').onclick=()=>exportCsv(items);
 $('copyAll').onclick=()=>items.length?copy(items.map(i=>i.url).join('\n'),`${items.length} link${items.length===1?'':'s'} copied.`):toast('Nothing to copy.',1);
-$('reset').onclick=()=>{visited.clear();saveVisited();render();toast('Status reset.')};
+$('reset').onclick=()=>{state.visited={};saveState();render();toast('Status reset.')};
+$('resetColor').onclick=()=>{Object.values(state.visited).forEach(e=>e.level=0);saveState();render();toast('Colors reset.')};
+$('selAll').onclick=()=>{items.forEach(it=>checked.add(it.kw));saveChecked();render()};
+$('selInv').onclick=()=>{items.forEach(it=>{if(checked.has(it.kw))checked.delete(it.kw);else checked.add(it.kw)});saveChecked();render()};
+$('selPending').onclick=()=>{checked.clear();items.filter(it=>!isVisited(it.kw)).forEach(it=>checked.add(it.kw));saveChecked();render()};
+$('openChecked').onclick=openSelected;
+$('copyChecked').onclick=copySelected;
+$('csvChecked').onclick=()=>exportCsv(items.filter(it=>checked.has(it.kw)));
 $('clearHist').onclick=()=>{store.set('gsug_history',[]);renderHist()};
-document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();openNext()}});
-renderHist();rebuild();
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();openNext();return}
+  if((e.ctrlKey||e.metaKey)&&e.shiftKey&&e.key.toLowerCase()==='c'){e.preventDefault();copySelected();return}
+  const inField=/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);
+  if(inField){
+    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&document.activeElement===kw){e.preventDefault();undo()}
+    return;
+  }
+  const it=items[activeIndex];
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+    e.preventDefault();activeIndex=Math.max(0,Math.min(items.length-1,activeIndex+(e.key==='ArrowDown'?1:-1)));
+    const li=$('list').querySelector(`li.row[data-i="${activeIndex}"]`);if(li)li.focus();return;
+  }
+  if(!it)return;
+  if(e.key.toLowerCase()==='c'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();markCopy(it)}
+  else if(e.code==='Space'){e.preventDefault();if(checked.has(it.kw))checked.delete(it.kw);else checked.add(it.kw);saveChecked();render()}
+  else if(e.key==='Escape'){checked.clear();saveChecked();render()}
+});
+renderHist();rebuild();detectExt();
 </script>
-</body>
+<!-- Cloudflare Pages Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b2f8a329e1c2428494f63ebdac88c6d2"}'></script></body>
 </html>
